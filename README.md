@@ -24,6 +24,8 @@ The App Defense Alliance’s initial set of profiles are specific to the archite
 * CASA - application security requirements and associated test guide applicable to developers of web apps and web-accessible APIs (previously referred to as the Web App Profile)
 * MASA - application security requirements and associated test guide applicable to developers that build apps that run on Android, Meta Quest, or Apple iOS devices (previously referred to as the Mobile App Profile)
 * Cloud - security configuration requirements relevant to the use of IaaS and PaaS services offered by Amazon Web Services (AWS), Google Cloud Platform (GCP), and Microsoft Azure
+* DASA - application security requirements and associated test guide applicable to developers of desktop applications for Windows, macOS, and Linux
+* AI Agent - security requirements and associated test guide applicable to developers of AI Agents, certified at AL2 together with the MASA, DASA, or CASA profile for the Agent's deployment architecture: [AI Agent Specification](AI%20Profile/AI%20Agent%20Specification.md), [AI Agent Test Guide](AI%20Profile/AI%20Agent%20Test%20Guide.md), and the [AI Agent–Tool Interface Contract](AI%20Profile/AI%20Agent-Tool%20Interface%20Contract.md)
 
 In the future, the App Defense Alliance may pursue pursue new profiles (e.g., for new software types) or profile extensions that are applicable to specific subclasses of applications (e.g., for VPN apps).
 
