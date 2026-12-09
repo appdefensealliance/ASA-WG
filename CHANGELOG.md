@@ -5,7 +5,7 @@ All notable changes to the ASA-WG standards will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.3.0] - 2026-12-09
+## [2.3.0] - 2026-12-08
 
 ### Added — AI Agent Profile
 - Initial **AI Agent** profile: `AI Profile/AI Agent Specification.md` and `AI Profile/AI Agent Test Guide.md` — security requirements and assessment methodology for AI Agents across six domains (Model & Data Integrity, Agent Governance, Input/Output Security, Infrastructure & Resource Management, Privacy & User Trust, AI Tool Interface). An Agent is certified at AL2 together with the released underlying profile for its deployment architecture: MASA (mobile), DASA (desktop), or CASA (web).
