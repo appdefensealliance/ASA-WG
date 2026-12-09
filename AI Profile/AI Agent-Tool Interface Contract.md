@@ -1,4 +1,7 @@
 # AI Agent–Tool Interface Contract
+Version 2.3.0 - 2026-12-09
+
+> **Version history** is maintained via [GitHub Releases](https://github.com/appdefensealliance/ASA-WG/releases) and [`CHANGELOG.md`](../CHANGELOG.md).
 
 The AI Tool minimum combines the secure web application baseline established by
 published CASA with leading security practices informed by market research.
