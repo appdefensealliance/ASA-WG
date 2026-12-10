@@ -276,7 +276,7 @@ Version 1.0 - 10-OCT 24
 
 [2.11.9 Ensure Fewer Than 5 Users Have Global Administrator Assignment](#2119-ensure-fewer-than-5-users-have-global-administrator-assignment)
 
-[2.11.10 Ensure That 'Subscription Entering AAD Directory' and 'Subscription Leaving AAD Directory' Have 2-3 Owners](#21110-ensure-that-subscription-entering-aad-directory-and-subscription-leaving-aad-directory-have-2-3-owners)
+[2.11.10 Ensure There Are Between 2 and 3 Subscription Owners](#21110-ensure-there-are-between-2-and-3-subscription-owners)
 
 [2.11.5 Ensure That Service Account Has No Admin Privileges](#2115-ensure-that-service-account-has-no-admin-privileges)
 
@@ -508,7 +508,7 @@ Version 1.0 - 10-OCT 24
 
 [4.3.11 Ensure that All Subnets Have a Network Security Group Associated](#4311-ensure-that-all-subnets-have-a-network-security-group-associated)
 
-[4.3.12 Ensure Application Gateway has WAF Enabled and Uses OWASP 3.2 or Higher Rule Set with No Disabled Rules](#4312-ensure-application-gateway-has-waf-enabled-and-uses-owasp-32-or-higher-rule-set-with-no-disabled-rules)
+[4.3.12 Ensure the SSL Policy Min Protocol Version is Set to TLSv1_2 or Higher on Azure Application Gateway](#4312-ensure-the-ssl-policy-min-protocol-version-is-set-to-tlsv1_2-or-higher-on-azure-application-gateway)
 
 [4.3.13 Ensure Application Gateway Uses HTTP/2](#4313-ensure-application-gateway-uses-http2)
 
@@ -5363,7 +5363,7 @@ Evidence or test output indicates that fewer than 5 users have Global Administra
 
 ---
 
-### 2.11.10 Ensure That 'Subscription Entering AAD Directory' and 'Subscription Leaving AAD Directory' Have 2-3 Owners
+### 2.11.10 Ensure There Are Between 2 and 3 Subscription Owners
 **Platform:** Azure
 
 **Rationale:** Azure subscriptions should have between 2 and 3 owners to ensure proper access management. Having only one owner creates a single point of failure where loss of that account could result in loss of administrative access. Having too many owners increases the attack surface and the risk of unauthorized changes. Maintaining 2-3 owners provides adequate redundancy while limiting exposure.
@@ -10031,10 +10031,10 @@ Evidence or test output indicates that all subnets have a Network Security Group
 
 ---
 
-### 4.3.12 Ensure Application Gateway has WAF Enabled and Uses OWASP 3.2 or Higher Rule Set with No Disabled Rules
+### 4.3.12 Ensure the SSL Policy Min Protocol Version is Set to TLSv1_2 or Higher on Azure Application Gateway
 **Platform:** Azure
 
-**Rationale:** Azure Application Gateway with Web Application Firewall (WAF) provides centralized protection of web applications from common exploits and vulnerabilities. The WAF should use the latest OWASP rule set to ensure comprehensive protection. Having TLS policies configured properly ensures secure communication. Disabling WAF rules reduces the security coverage and may leave applications vulnerable to known attack patterns.
+**Rationale:** The SSL policy on an Azure Application Gateway sets the TLS protocol versions and cipher suites the gateway accepts from clients. Allowing TLS 1.0 or 1.1 exposes traffic to known protocol weaknesses and downgrade attacks. Requiring TLSv1_2 or higher as the minimum protocol version keeps connections to the gateway on protocols that are still considered secure.
 
 **External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 7.12
 
@@ -10043,24 +10043,22 @@ Evidence or test output indicates that all subnets have a Network Security Group
 **From Azure Portal**
 
 1. Go to `Application Gateways`
-2. For each Application Gateway, click on `Web application firewall`
-3. Ensure WAF is enabled and set to `Prevention` mode
-4. Verify the OWASP rule set version is 3.2 or higher
-5. Check that no rules are disabled
+2. For each Application Gateway, open `Listeners` and then `SSL settings` (or `SSL policy`)
+3. Ensure that the `Min protocol version` is `TLSv1_2` or `TLSv1_3`, or that a predefined policy whose minimum protocol version is TLSv1_2 or higher is selected
 
 **From Azure CLI**
 
-List all Application Gateways and their WAF configuration:
+List all Application Gateways and their SSL policy:
 
 ```
-az network application-gateway list --query "[].{name:name, wafConfig:webApplicationFirewallConfiguration, sslPolicy:sslPolicy}"
+az network application-gateway list --query "[].{name:name, sslPolicy:sslPolicy}"
 ```
 
-Ensure that `webApplicationFirewallConfiguration.enabled` is `true`, `firewallMode` is `Prevention`, and the rule set version is 3.2 or higher.
+Ensure that `sslPolicy.minProtocolVersion` is `TLSv1_2` or `TLSv1_3` for a custom policy. For a predefined policy (`sslPolicy.policyType` is `Predefined`), confirm in Microsoft's documentation of predefined SSL policies that the policy named in `sslPolicy.policyName` has a minimum protocol version of TLSv1_2 or higher.
 
 **Verification**
 
-Evidence or test output indicates that all Application Gateways have WAF enabled with OWASP 3.2 or higher rule set and no disabled rules.
+Evidence or test output indicates that the SSL policy minimum protocol version is TLSv1_2 or higher on all Azure Application Gateways.
 
 
 ---
