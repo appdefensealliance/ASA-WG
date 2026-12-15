@@ -79,6 +79,7 @@ PAIRS = {
     "Cloud": {
         "spec": "Cloud App and Config Profile/Cloud App and Config Specification.md",
         "guides": {
+            "Alibaba Cloud": "Cloud App and Config Profile/Test Guides/Alibaba Cloud Test Guide.md",
             "AWS": "Cloud App and Config Profile/Test Guides/AWS Test Guide.md",
             "Azure": "Cloud App and Config Profile/Test Guides/Azure Test Guide.md",
             "Google": "Cloud App and Config Profile/Test Guides/Google Cloud Test Guide.md",

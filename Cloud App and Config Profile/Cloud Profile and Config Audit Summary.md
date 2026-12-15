@@ -19,6 +19,8 @@ Version 1.0 - 10-OCT 24
 
 [5 IBM Cloud](#5-ibm-cloud)
 
+[6 Alibaba Cloud](#6-alibaba-cloud)
+
 
 # Overview
 This document provides a summary of the audit requirements sorted by platforms and is meant to be used as a supplement to the Cloud App and Config Specification and Cloud App and Config Test Guide.
@@ -320,3 +322,58 @@ This document provides a summary of the audit requirements sorted by platforms a
 | [6.4.3](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#643-ensure-ibm-cloud-databases-disk-encryption-is-enabled-with-customer-managed-keys) | 4.1 | Ensure IBM Cloud Databases disk encryption is enabled with customer managed keys |
 | [6.5.8](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#658-ensure-network-access-to-ibm-cloud-databases-service-is-set-to-be-exposed-on-private-end-points-only) | 4.2 | Ensure network access to IBM Cloud Databases service is set to be exposed on "Private end points only" |
 | [6.7.4](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#674-ensure-incoming-connections-are-limited-to-allowed-sources) | 4.3 | Ensure incoming connections are limited to allowed sources |
+
+
+# 6 Alibaba Cloud
+| Spec | CIS 2.0.1 | Description |
+|---|---|----------|
+| [1.4.6](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#146-ensure-that-unattached-disks-are-encrypted) | 4.1 | Ensure that 'Unattached disks' are encrypted |
+| [1.4.7](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#147-ensure-that-virtual-machines-disk-are-encrypted) | 4.2 | Ensure that 'Virtual Machine's disk' are encrypted |
+| [2.7.19](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2719-ensure-no-root-account-access-key-exists) | 1.2 | Ensure no root account access key exists |
+| [2.7.20](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2720-ensure-ram-policies-that-allow-full--administrative-privileges-are-not-created) | 1.15 | Ensure RAM policies that allow full "*:*" administrative privileges are not created |
+| [2.8.21](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2821-ensure-access-keys-are-rotated-every-90-days-or-less) | 1.6 | Ensure access keys are rotated every 90 days or less |
+| [2.8.22](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2822-ensure-ram-password-policy-requires-at-least-one-uppercase-letter) | 1.7 | Ensure RAM password policy requires at least one uppercase letter |
+| [2.8.23](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2823-ensure-ram-password-policy-requires-at-least-one-lowercase-letter) | 1.8 | Ensure RAM password policy requires at least one lowercase letter |
+| [2.8.24](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2824-ensure-ram-password-policy-require-at-least-one-symbol) | 1.9 | Ensure RAM password policy require at least one symbol |
+| [2.8.25](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2825-ensure-ram-password-policy-require-at-least-one-number) | 1.10 | Ensure RAM password policy require at least one number |
+| [2.8.26](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2826-ensure-ram-password-policy-requires-minimum-length-of-14-or-greater) | 1.11 | Ensure RAM password policy requires minimum length of 14 or greater |
+| [2.8.27](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2827-ensure-ram-password-policy-expires-passwords-in-365-days-or-greater) | 1.13 | Ensure RAM password policy expires passwords in 365 days or greater |
+| [2.8.28](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2828-ensure-ram-password-policy-temporarily-blocks-logon-after-5-incorrect-logon-attempts-within-an-hour) | 1.14 | Ensure RAM password policy temporarily blocks logon after 5 incorrect logon attempts within an hour |
+| [2.9.4](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#294-ensure-ram-password-policy-prevents-password-reuse) | 1.12 | Ensure RAM password policy prevents password reuse |
+| [2.10.9](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2109-ensure-users-not-logged-on-for-90-days-or-longer-are-disabled-for-console-logon) | 1.5 | Ensure users not logged on for 90 days or longer are disabled for console logon |
+| [2.11.17](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#21117-avoid-the-use-of-the-root-account) | 1.1 | Avoid the use of the "root" account |
+| [2.14.12](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#21412-ensure-that-multi-factor-authentication-is-enabled-for-all-ram-users-that-have-a-console-password) | 1.4 | Ensure that multi-factor authentication is enabled for all RAM users that have a console password |
+| [2.16.4](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2164-ensure-mfa-is-enabled-for-the-root-account) | 1.3 | Ensure MFA is enabled for the "root" account |
+| [2.18.8](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#2188-ensure-ram-policies-are-attached-only-to-groups-or-roles) | 1.16 | Ensure RAM policies are attached only to groups or roles |
+| [3.4.2](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#342-ensure-that-logging-is-enabled-for-oss-buckets) | 5.3 | Ensure that logging is enabled for OSS buckets |
+| [3.5.3](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#353-ensure-the-oss-used-to-store-actiontrail-logs-is-not-publicly-accessible) | 2.2 | Ensure the OSS used to store ActionTrail logs is not publicly accessible |
+| [3.7.3](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#373-ensure-that-the-latest-os-patches-for-all-virtual-machines-are-applied) | 4.5 | Ensure that the latest OS Patches for all Virtual Machines are applied |
+| [3.9.28](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3928-ensure-log-monitoring-and-alerts-are-set-up-for-ram-role-changes) | 2.10 | Ensure log monitoring and alerts are set up for RAM Role changes |
+| [3.9.29](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3929-ensure-log-monitoring-and-alerts-are-set-up-for-vpc-network-route-changes) | 2.12 | Ensure log monitoring and alerts are set up for VPC network route changes |
+| [3.9.30](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3930-ensure-log-monitoring-and-alerts-are-set-up-for-vpc-changes) | 2.13 | Ensure log monitoring and alerts are set up for VPC changes |
+| [3.9.31](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3931-ensure-log-monitoring-and-alerts-are-set-up-for-oss-permission-changes) | 2.14 | Ensure log monitoring and alerts are set up for OSS permission changes |
+| [3.9.32](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3932-ensure-log-monitoring-and-alerts-are-set-up-for-rds-instance-configuration-changes) | 2.15 | Ensure log monitoring and alerts are set up for RDS instance configuration changes |
+| [3.9.33](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3933-ensure-a-log-monitoring-and-alerts-are-set-up-for-unauthorized-api-calls) | 2.16 | Ensure a log monitoring and alerts are set up for unauthorized API calls |
+| [3.9.34](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3934-ensure-a-log-monitoring-and-alerts-are-set-up-for-management-console-sign-in-without-mfa) | 2.17 | Ensure a log monitoring and alerts are set up for Management Console sign-in without MFA |
+| [3.9.35](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3935-ensure-a-log-monitoring-and-alerts-are-set-up-for-usage-of-root-account) | 2.18 | Ensure a log monitoring and alerts are set up for usage of "root" account |
+| [3.9.36](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#3936-ensure-a-log-monitoring-and-alerts-are-set-up-for-oss-bucket-policy-changes) | 2.21 | Ensure a log monitoring and alerts are set up for OSS bucket policy changes |
+| [3.10.11](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#31011-ensure-audit-logs-for-multiple-cloud-resources-are-integrated-with-log-service) | 2.3 | Ensure audit logs for multiple cloud resources are integrated with Log Service |
+| [3.11.20](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#31120-ensure-that-actiontrail-are-configured-to-export-copies-of-all-log-entries) | 2.1 | Ensure that ActionTrail are configured to export copies of all Log entries |
+| [3.11.21](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#31121-ensure-virtual-network-flow-log-service-is-enabled) | 2.5 | Ensure virtual network flow log service is enabled |
+| [4.2.11](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#4211-ensure-legacy-networks-does-not-exist) | 3.1 | Ensure legacy networks does not exist |
+| [4.2.12](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#4212-ensure-routing-tables-for-vpc-peering-are-least-access) | 3.4 | Ensure routing tables for VPC peering are "least access" |
+| [4.3.31](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#4331-ensure-the-security-group-are-configured-with-fine-grained-rules) | 3.5 | Ensure the security group are configured with fine grained rules |
+| [4.3.32](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#4332-ensure-no-security-groups-allow-ingress-from-00000-to-port-22) | 4.3 | Ensure no security groups allow ingress from 0.0.0.0/0 to port 22 |
+| [4.3.33](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#4333-ensure-no-security-groups-allow-ingress-from-00000-to-port-3389) | 4.4 | Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| [5.3.3](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#533-ensure-that-secure-transfer-required-is-set-to-enabled) | 5.4 | Ensure that 'Secure transfer required' is set to 'Enabled' |
+| [5.3.4](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#534-ensure-that-url-signature-is-allowed-only-over-https) | 5.6 | Ensure that URL signature is allowed only over https |
+| [5.5.11](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#5511-ensure-that-oss-bucket-is-not-anonymously-or-publicly-accessible) | 5.1 | Ensure that OSS bucket is not anonymously or publicly accessible |
+| [5.5.12](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#5512-ensure-that-there-are-no-publicly-accessible-objects-in-storage-buckets) | 5.2 | Ensure that there are no publicly accessible objects in storage buckets |
+| [5.6.2](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#562-ensure-that-the-shared-url-signature-expires-within-an-hour) | 5.5 | Ensure that the shared URL signature expires within an hour |
+| [6.3.12](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#6312-ensure-that-rds-instance-requires-all-incoming-connections-to-use-ssl) | 6.1 | Ensure that RDS instance requires all incoming connections to use SSL |
+| [6.4.4](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#644-ensure-that-tde-is-set-to-enabled-for-applicable-database-instance) | 6.5 | Ensure that 'TDE' is set to 'Enabled' for applicable database instance |
+| [6.5.9](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#659-ensure-that-rds-instances-are-not-open-to-the-world) | 6.2 | Ensure that RDS Instances are not open to the world |
+| [6.14.2](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#6142-ensure-that-auditing-retention-is-greater-than-6-months) | 6.4 | Ensure that 'Auditing' Retention is 'greater than 6 months' |
+| [6.15.13](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#61513-ensure-parameter-log_connections-is-set-to-on-for-postgresql-database) | 6.7 | Ensure parameter 'log_connections' is set to 'ON' for PostgreSQL Database |
+| [6.15.14](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#61514-ensure-server-parameter-log_disconnections-is-set-to-on-for-postgresql-database-server) | 6.8 | Ensure server parameter 'log_disconnections' is set to 'ON' for PostgreSQL Database Server |
+| [6.15.15](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#61515-ensure-server-parameter-log_duration-is-set-to-on-for-postgresql-database-server) | 6.9 | Ensure server parameter 'log_duration' is set to 'ON' for PostgreSQL Database Server |
