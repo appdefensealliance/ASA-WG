@@ -7,7 +7,7 @@
 | Platform | Test Guide | CIS Benchmark Baseline | Active Requirements |
 | --- | --- | --- | ---: |
 | **Alibaba Cloud** | [Alibaba Cloud Test Guide](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md) | CIS Alibaba Cloud Foundation Benchmark v2.0.1 | 50 |
-| **AWS** | [AWS Test Guide](Test%20Guides/AWS%20Test%20Guide.md) | CIS Amazon Web Services Foundations Benchmark v7.0.0 | 45 |
+| **AWS** | [AWS Test Guide](Test%20Guides/AWS%20Test%20Guide.md) | CIS Amazon Web Services Foundations Benchmark v7.1.0 | 43 |
 | **Azure** | [Azure Test Guide](Test%20Guides/Azure%20Test%20Guide.md) | CIS Microsoft Azure Foundations v5.0.0, Compute Services v2.0.0, Database Services v2.0.0 | 171 |
 | **Google** | [Google Cloud Test Guide](Test%20Guides/Google%20Cloud%20Test%20Guide.md) | CIS Google Cloud Platform Foundation Benchmark v4.0.0 | 59 |
 | **IBM Cloud** | [IBM Cloud Test Guide](Test%20Guides/IBM%20Cloud%20Test%20Guide.md) | CIS IBM Cloud Foundations Benchmark v2.0.0 | 50 |
