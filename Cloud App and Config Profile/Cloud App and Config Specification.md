@@ -210,7 +210,7 @@ The App Defense Alliance Application Security Assessment Working Group (ASA WG) 
 
 # Overview
 
-This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, Microsoft Azure, Oracle Cloud Infrastructure (OCI), IBM Cloud, and Alibaba Cloud. This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
+This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, Microsoft Azure, Oracle Cloud Infrastructure (OCI), IBM Cloud, Alibaba Cloud, and Tencent Cloud. This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
 
 
 # Applicability
@@ -227,6 +227,7 @@ Detailed evidence requirements, audit procedures, and verification criteria are 
 - **Google:** [`Test Guides/Google Cloud Test Guide.md`](Test%20Guides/Google%20Cloud%20Test%20Guide.md)
 - **IBM Cloud:** [`Test Guides/IBM Cloud Test Guide.md`](Test%20Guides/IBM%20Cloud%20Test%20Guide.md)
 - **OCI:** [`Test Guides/OCI Test Guide.md`](Test%20Guides/OCI%20Test%20Guide.md)
+- **Tencent Cloud:** [`Test Guides/Tencent Cloud Test Guide.md`](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md)
 
 
 # Acknowledgements
@@ -241,6 +242,7 @@ This profile builds upon the work of the Center for Internet Security (CIS), spe
 6. [CIS Oracle Cloud Infrastructure Foundations Benchmark v3.1.2](https://workbench.cisecurity.org/benchmarks)
 7. [CIS IBM Cloud Foundations Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
 8. [CIS Alibaba Cloud Foundation Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
+9. [CIS Tencent Cloud Foundation Benchmark v1.0.1](https://workbench.cisecurity.org/benchmarks)
 
 # Licensing
 This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.](https://creativecommons.org/licenses/by-nc-sa/4.0/)
@@ -248,7 +250,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 # Coverage Notes
 
-This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, and Alibaba Cloud (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
+This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, Alibaba Cloud, and Tencent Cloud (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
 
 
 # 1 Compute
@@ -354,6 +356,8 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 | 1.4.5 | Azure | Ensure Encryption at Host Is Enabled for Virtual Machines |
 | 1.4.6 | Alibaba Cloud | Ensure that 'Unattached disks' are encrypted |
 | 1.4.7 | Alibaba Cloud | Ensure that 'Virtual Machine's disk' are encrypted |
+| 1.4.8 | Tencent Cloud | Ensure that 'Unattached disks' are encrypted |
+| 1.4.9 | Tencent Cloud | Ensure that 'Virtual Machine's disk' are encrypted |
 
 ---
 
@@ -645,6 +649,8 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 2.7.18 | IBM Cloud | Ensure access settings to secrets follow least privilege rule and allow access for a limited time to applications and non-administrative users as needed |
 | 2.7.19 | Alibaba Cloud | Ensure no root account access key exists |
 | 2.7.20 | Alibaba Cloud | Ensure RAM policies that allow full "*:*" administrative privileges are not created |
+| 2.7.21 | Tencent Cloud | Ensure no root account access key exists |
+| 2.7.22 | Tencent Cloud | Ensure CAM policies that allow full "*:*" administrative privileges are not created |
 
 
 ---
@@ -692,6 +698,14 @@ Establish and maintain a secure configuration process for enterprise assets (end
 | 2.8.26 | Alibaba Cloud | Ensure RAM password policy requires minimum length of 14 or greater |
 | 2.8.27 | Alibaba Cloud | Ensure RAM password policy expires passwords in 365 days or greater |
 | 2.8.28 | Alibaba Cloud | Ensure RAM password policy temporarily blocks logon after 5 incorrect logon attempts within an hour |
+| 2.8.29 | Tencent Cloud | Ensure access keys are rotated every 90 days or less |
+| 2.8.30 | Tencent Cloud | Ensure CAM password policy requires at least one uppercase letter |
+| 2.8.31 | Tencent Cloud | Ensure CAM password policy requires at least one lowercase letter |
+| 2.8.32 | Tencent Cloud | Ensure CAM password policy require at least one special character |
+| 2.8.33 | Tencent Cloud | Ensure CAM password policy require at least one digit |
+| 2.8.34 | Tencent Cloud | Ensure CAM password policy requires minimum length of 14 or greater |
+| 2.8.35 | Tencent Cloud | Ensure CAM password policy expires passwords in 365 days |
+| 2.8.36 | Tencent Cloud | Ensure CAM password policy temporarily blocks logon after 5 incorrect logon attempts within an hour |
 
 ---
 
@@ -714,6 +728,7 @@ Malicious users automate login attempts using username and password databases fr
 | 2.9.2 | Azure | Ensure that a Custom Bad Password List is set to 'Enforce' for your Organization |
 | 2.9.3 | OCI | Ensure IAM password policy prevents password reuse |
 | 2.9.4 | Alibaba Cloud | Ensure RAM password policy prevents password reuse |
+| 2.9.5 | Tencent Cloud | Ensure CAM password policy prevents password reuse |
 
 ---
 
@@ -741,6 +756,7 @@ Ensuring that dormant accounts are disabled when they're no longer needed reduce
 | 2.10.7 | IBM Cloud | Ensure API keys unused for 180 days are detected and optionally disabled |
 | 2.10.8 | IBM Cloud | Ensure Inactive User Accounts are Suspended |
 | 2.10.9 | Alibaba Cloud | Ensure users not logged on for 90 days or longer are disabled for console logon |
+| 2.10.10 | Tencent Cloud | Ensure users not logged on for 90 days or longer are disabled for console logon |
 
 ---
 
@@ -776,6 +792,7 @@ As a matter of good practice, users who can take administrative actions should u
 | 2.11.15 | IBM Cloud | Ensure Minimal Number of Service IDs are Granted Administrative Privileges |
 | 2.11.16 | IBM Cloud | Ensure the account owner can login only from a list of authorized countries/IP ranges |
 | 2.11.17 | Alibaba Cloud | Avoid the use of the "root" account |
+| 2.11.18 | Tencent Cloud | Avoid the use of the "root" account |
 
 
 ---
@@ -847,6 +864,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 | 2.14.10 | Azure | Ensure that 'multifactor authentication' is 'enabled' for all users |
 | 2.14.11 | OCI | Ensure MFA is enabled for all users with a console password |
 | 2.14.12 | Alibaba Cloud | Ensure that multi-factor authentication is enabled for all RAM users that have a console password |
+| 2.14.13 | Tencent Cloud | Ensure that multi-factor authentication is enabled for all CAM users that have a console password |
 
 ---
 
@@ -891,6 +909,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 | 2.16.2 | IBM Cloud | Ensure multi-factor authentication (MFA) is enabled for the account owner and all administrative users |
 | 2.16.3 | IBM Cloud | Ensure multi-factor authentication (MFA) is enabled at the account level |
 | 2.16.4 | Alibaba Cloud | Ensure MFA is enabled for the "root" account |
+| 2.16.5 | Tencent Cloud | Ensure Multi-factor Authentication is enabled for the "root" account |
 
 ---
 
@@ -937,6 +956,7 @@ Standardizing the mechanism for granting cloud permissions reduces the risk of a
 | 2.18.6 | IBM Cloud | Ensure IAM users with the same level of access are members of access groups and IAM policies are assigned only to access groups or Trusted Profiles |
 | 2.18.7 | IBM Cloud | Ensure IAM Does Not Allow Public Access to Cloud Services |
 | 2.18.8 | Alibaba Cloud | Ensure RAM policies are attached only to groups or roles |
+| 2.18.9 | Tencent Cloud | Ensure CAM policies are attached only to groups or roles |
 
 ---
 
@@ -1022,6 +1042,7 @@ Organizations need reliable forensic information about access, modification, and
 |---|-----|----------|
 | 3.4.1 | AWS | Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket |
 | 3.4.2 | Alibaba Cloud | Ensure that logging is enabled for OSS buckets |
+| 3.4.3 | Tencent Cloud | Ensure that logging is enabled for COS buckets |
 
 ---
 
@@ -1043,6 +1064,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 3.5.1 | AWS | REMOVED — Retired in CIS v7.0.0; covered by 5.5.1 (S3 Block Public Access) |
 | 3.5.2 | Azure | REMOVED — Not in CIS Azure Foundations v5.0.0 L1 |
 | 3.5.3 | Alibaba Cloud | Ensure the OSS used to store ActionTrail logs is not publicly accessible |
+| 3.5.4 | Tencent Cloud | Ensure the COS used to store CloudAudit logs is not publicly accessible |
 
 ---
 
@@ -1173,6 +1195,14 @@ Logs may contain indications of compromise, so it's important to review logs reg
 | 3.9.34 | Alibaba Cloud | Ensure a log monitoring and alerts are set up for Management Console sign-in without MFA |
 | 3.9.35 | Alibaba Cloud | Ensure a log monitoring and alerts are set up for usage of "root" account |
 | 3.9.36 | Alibaba Cloud | Ensure a log monitoring and alerts are set up for OSS bucket policy changes |
+| 3.9.37 | Tencent Cloud | Ensure log monitoring and alerts are set up for CAM Role changes |
+| 3.9.38 | Tencent Cloud | Ensure log monitoring and alerts are set up for VPC network route changes |
+| 3.9.39 | Tencent Cloud | Ensure log monitoring and alerts are set up for VPC changes |
+| 3.9.40 | Tencent Cloud | Ensure log monitoring and alerts are set up for COS permission changes |
+| 3.9.41 | Tencent Cloud | Ensure log monitoring and alerts are set up for CDB instance configuration changes |
+| 3.9.42 | Tencent Cloud | Ensure a log monitoring and alerts are set up to monitor Management Console sign-in without MFA |
+| 3.9.43 | Tencent Cloud | Ensure a log monitoring and alerts are set up to monitor the usage of "root" account |
+| 3.9.44 | Tencent Cloud | Ensure a log monitoring and alerts are set up to monitor COS bucket policy changes |
 
 
 ---
@@ -1203,6 +1233,7 @@ Having log files of what actions have taken place by users and also system event
 | 3.10.9 | IBM Cloud | Enable audit logging for IBM Cloud Identity and Access Management |
 | 3.10.10 | IBM Cloud | Ensure auditing is configured in the IBM Cloud account |
 | 3.10.11 | Alibaba Cloud | Ensure audit logs for multiple cloud resources are integrated with Log Service |
+| 3.10.12 | Tencent Cloud | Ensure audit logs for multiple cloud resources are integrated with Cloud Log Service |
 
 ---
 
@@ -1242,6 +1273,8 @@ Detailed logs with timestamps provide a record of user activity, system events, 
 | 3.11.19 | Azure | Ensure Diagnostics Logs Are Enabled for Batch Accounts |
 | 3.11.20 | Alibaba Cloud | Ensure that ActionTrail are configured to export copies of all Log entries |
 | 3.11.21 | Alibaba Cloud | Ensure virtual network flow log service is enabled |
+| 3.11.22 | Tencent Cloud | Ensure that CloudAudit is configured to export all operational log records |
+| 3.11.23 | Tencent Cloud | Ensure virtual network flow log service is enabled |
 
 
 ---
@@ -1299,6 +1332,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 | 4.2.10 | IBM Cloud | Ensure DDoS protection is Active on IBM Cloud Internet Services |
 | 4.2.11 | Alibaba Cloud | Ensure legacy networks does not exist |
 | 4.2.12 | Alibaba Cloud | Ensure routing tables for VPC peering are "least access" |
+| 4.2.13 | Tencent Cloud | Ensure routing tables for VPC peering are "least access" |
 
 ---
 
@@ -1350,6 +1384,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 | 4.3.31 | Alibaba Cloud | Ensure the security group are configured with fine grained rules |
 | 4.3.32 | Alibaba Cloud | Ensure no security groups allow ingress from 0.0.0.0/0 to port 22 |
 | 4.3.33 | Alibaba Cloud | Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| 4.3.34 | Tencent Cloud | Ensure the security groups are configured with fine grained rules |
 
 
 ---
@@ -1423,6 +1458,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 | 5.3.2 | Azure | Ensure the "Minimum TLS version" for storage accounts is set to "Version 1.2" |
 | 5.3.3 | Alibaba Cloud | Ensure that 'Secure transfer required' is set to 'Enabled' |
 | 5.3.4 | Alibaba Cloud | Ensure that URL signature is allowed only over https |
+| 5.3.5 | Tencent Cloud | Ensure that 'Secure transfer required' is set to 'Enabled' |
 
 ---
 
@@ -1477,6 +1513,8 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 5.5.10 | IBM Cloud | Ensure Public (anonymous) Access to IBM Cloud Object Storage buckets is Disabled |
 | 5.5.11 | Alibaba Cloud | Ensure that OSS bucket is not anonymously or publicly accessible |
 | 5.5.12 | Alibaba Cloud | Ensure that there are no publicly accessible objects in storage buckets |
+| 5.5.13 | Tencent Cloud | Ensure that COS bucket is not anonymously or publicly accessible |
+| 5.5.14 | Tencent Cloud | Ensure that there are no publicly accessible objects in storage buckets |
 
 ---
 
@@ -1617,6 +1655,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 | 6.3.10 | Azure | Ensure 'ssl_min_protocol_version' Is Set to TLSv1.2 for PostgreSQL Flexible Server |
 | 6.3.11 | Azure | Ensure Minimum TLS Version Is Set to 1.2 for Azure SQL Database |
 | 6.3.12 | Alibaba Cloud | Ensure that RDS instance requires all incoming connections to use SSL |
+| 6.3.13 | Tencent Cloud | Ensure TencentDB for MySQL instance requires all incoming connections to use SSL |
 
 
 ---
@@ -1642,6 +1681,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 | 6.4.2 | Azure | Ensure that 'Data encryption' is set to 'On' on a SQL Database |
 | 6.4.3 | IBM Cloud | Ensure IBM Cloud Databases disk encryption is enabled with customer managed keys |
 | 6.4.4 | Alibaba Cloud | Ensure that 'TDE' is set to 'Enabled' for applicable database instance |
+| 6.4.5 | Tencent Cloud | Ensure TencentDB for MySQL instance has TDE (Transparent Data Encryption) set to 'Enabled' |
 
 ---
 
@@ -1671,6 +1711,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 6.5.7 | Azure | Ensure Local Authentication Is Disabled for Cosmos DB |
 | 6.5.8 | IBM Cloud | Ensure network access to IBM Cloud Databases service is set to be exposed on "Private end points only" |
 | 6.5.9 | Alibaba Cloud | Ensure that RDS Instances are not open to the world |
+| 6.5.10 | Tencent Cloud | Ensure TencentDB for MySQL instance does not allow public access |
 
 ---
 
@@ -1863,6 +1904,7 @@ Once configured, logs may generate large volumes of data. Organizations must ens
 |---|-----|----------|
 | 6.14.1 | Azure | Ensure Server Parameter 'log_retention_days' is greater than 3 days for PostgreSQL Database Server |
 | 6.14.2 | Alibaba Cloud | Ensure that 'Auditing' Retention is 'greater than 6 months' |
+| 6.14.3 | Tencent Cloud | Ensure 'Auditing Retention' for TencentDB for MySQL instance is greater than 6 months |
 
 ---
 

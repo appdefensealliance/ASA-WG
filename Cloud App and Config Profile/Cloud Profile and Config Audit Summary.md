@@ -21,6 +21,8 @@ Version 1.0 - 10-OCT 24
 
 [6 Alibaba Cloud](#6-alibaba-cloud)
 
+[7 Tencent Cloud](#7-tencent-cloud)
+
 
 # Overview
 This document provides a summary of the audit requirements sorted by platforms and is meant to be used as a supplement to the Cloud App and Config Specification and Cloud App and Config Test Guide.
@@ -377,3 +379,48 @@ This document provides a summary of the audit requirements sorted by platforms a
 | [6.15.13](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#61513-ensure-parameter-log_connections-is-set-to-on-for-postgresql-database) | 6.7 | Ensure parameter 'log_connections' is set to 'ON' for PostgreSQL Database |
 | [6.15.14](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#61514-ensure-server-parameter-log_disconnections-is-set-to-on-for-postgresql-database-server) | 6.8 | Ensure server parameter 'log_disconnections' is set to 'ON' for PostgreSQL Database Server |
 | [6.15.15](Test%20Guides/Alibaba%20Cloud%20Test%20Guide.md#61515-ensure-server-parameter-log_duration-is-set-to-on-for-postgresql-database-server) | 6.9 | Ensure server parameter 'log_duration' is set to 'ON' for PostgreSQL Database Server |
+
+
+# 7 Tencent Cloud
+| Spec | CIS 1.0.1 | Description |
+|---|---|----------|
+| [1.4.8](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#148-ensure-that-unattached-disks-are-encrypted) | 4.8 | Ensure that 'Unattached disks' are encrypted |
+| [1.4.9](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#149-ensure-that-virtual-machines-disk-are-encrypted) | 4.9 | Ensure that 'Virtual Machine's disk' are encrypted |
+| [2.7.21](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2721-ensure-no-root-account-access-key-exists) | 1.2 | Ensure no root account access key exists |
+| [2.7.22](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2722-ensure-cam-policies-that-allow-full--administrative-privileges-are-not-created) | 1.15 | Ensure CAM policies that allow full "*:*" administrative privileges are not created |
+| [2.8.29](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2829-ensure-access-keys-are-rotated-every-90-days-or-less) | 1.6 | Ensure access keys are rotated every 90 days or less |
+| [2.8.30](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2830-ensure-cam-password-policy-requires-at-least-one-uppercase-letter) | 1.7 | Ensure CAM password policy requires at least one uppercase letter |
+| [2.8.31](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2831-ensure-cam-password-policy-requires-at-least-one-lowercase-letter) | 1.8 | Ensure CAM password policy requires at least one lowercase letter |
+| [2.8.32](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2832-ensure-cam-password-policy-require-at-least-one-special-character) | 1.9 | Ensure CAM password policy require at least one special character |
+| [2.8.33](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2833-ensure-cam-password-policy-require-at-least-one-digit) | 1.10 | Ensure CAM password policy require at least one digit |
+| [2.8.34](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2834-ensure-cam-password-policy-requires-minimum-length-of-14-or-greater) | 1.11 | Ensure CAM password policy requires minimum length of 14 or greater |
+| [2.8.35](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2835-ensure-cam-password-policy-expires-passwords-in-365-days) | 1.13 | Ensure CAM password policy expires passwords in 365 days |
+| [2.8.36](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2836-ensure-cam-password-policy-temporarily-blocks-logon-after-5-incorrect-logon-attempts-within-an-hour) | 1.14 | Ensure CAM password policy temporarily blocks logon after 5 incorrect logon attempts within an hour |
+| [2.9.5](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#295-ensure-cam-password-policy-prevents-password-reuse) | 1.12 | Ensure CAM password policy prevents password reuse |
+| [2.10.10](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#21010-ensure-users-not-logged-on-for-90-days-or-longer-are-disabled-for-console-logon) | 1.5 | Ensure users not logged on for 90 days or longer are disabled for console logon |
+| [2.11.18](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#21118-avoid-the-use-of-the-root-account) | 1.1 | Avoid the use of the "root" account |
+| [2.14.13](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#21413-ensure-that-multi-factor-authentication-is-enabled-for-all-cam-users-that-have-a-console-password) | 1.4 | Ensure that multi-factor authentication is enabled for all CAM users that have a console password |
+| [2.16.5](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2165-ensure-multi-factor-authentication-is-enabled-for-the-root-account) | 1.3 | Ensure Multi-factor Authentication is enabled for the "root" account |
+| [2.18.9](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#2189-ensure-cam-policies-are-attached-only-to-groups-or-roles) | 1.16 | Ensure CAM policies are attached only to groups or roles |
+| [3.4.3](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#343-ensure-that-logging-is-enabled-for-cos-buckets) | 4.3 | Ensure that logging is enabled for COS buckets |
+| [3.5.4](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#354-ensure-the-cos-used-to-store-cloudaudit-logs-is-not-publicly-accessible) | 2.2 | Ensure the COS used to store CloudAudit logs is not publicly accessible |
+| [3.9.37](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3937-ensure-log-monitoring-and-alerts-are-set-up-for-cam-role-changes) | 2.9 | Ensure log monitoring and alerts are set up for CAM Role changes |
+| [3.9.38](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3938-ensure-log-monitoring-and-alerts-are-set-up-for-vpc-network-route-changes) | 2.11 | Ensure log monitoring and alerts are set up for VPC network route changes |
+| [3.9.39](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3939-ensure-log-monitoring-and-alerts-are-set-up-for-vpc-changes) | 2.12 | Ensure log monitoring and alerts are set up for VPC changes |
+| [3.9.40](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3940-ensure-log-monitoring-and-alerts-are-set-up-for-cos-permission-changes) | 2.13 | Ensure log monitoring and alerts are set up for COS permission changes |
+| [3.9.41](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3941-ensure-log-monitoring-and-alerts-are-set-up-for-cdb-instance-configuration-changes) | 2.14 | Ensure log monitoring and alerts are set up for CDB instance configuration changes |
+| [3.9.42](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3942-ensure-a-log-monitoring-and-alerts-are-set-up-to-monitor-management-console-sign-in-without-mfa) | 2.15 | Ensure a log monitoring and alerts are set up to monitor Management Console sign-in without MFA |
+| [3.9.43](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3943-ensure-a-log-monitoring-and-alerts-are-set-up-to-monitor-the-usage-of-root-account) | 2.16 | Ensure a log monitoring and alerts are set up to monitor the usage of "root" account |
+| [3.9.44](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#3944-ensure-a-log-monitoring-and-alerts-are-set-up-to-monitor-cos-bucket-policy-changes) | 2.18 | Ensure a log monitoring and alerts are set up to monitor COS bucket policy changes |
+| [3.10.12](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#31012-ensure-audit-logs-for-multiple-cloud-resources-are-integrated-with-cloud-log-service) | 2.3 | Ensure audit logs for multiple cloud resources are integrated with Cloud Log Service |
+| [3.11.22](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#31122-ensure-that-cloudaudit-is-configured-to-export-all-operational-log-records) | 2.1 | Ensure that CloudAudit is configured to export all operational log records |
+| [3.11.23](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#31123-ensure-virtual-network-flow-log-service-is-enabled) | 2.4 / 3.2 | Ensure virtual network flow log service is enabled |
+| [4.2.13](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#4213-ensure-routing-tables-for-vpc-peering-are-least-access) | 3.3 | Ensure routing tables for VPC peering are "least access" |
+| [4.3.34](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#4334-ensure-the-security-groups-are-configured-with-fine-grained-rules) | 3.4 | Ensure the security groups are configured with fine grained rules |
+| [5.3.5](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#535-ensure-that-secure-transfer-required-is-set-to-enabled) | 4.4 | Ensure that 'Secure transfer required' is set to 'Enabled' |
+| [5.5.13](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#5513-ensure-that-cos-bucket-is-not-anonymously-or-publicly-accessible) | 4.1 | Ensure that COS bucket is not anonymously or publicly accessible |
+| [5.5.14](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#5514-ensure-that-there-are-no-publicly-accessible-objects-in-storage-buckets) | 4.2 | Ensure that there are no publicly accessible objects in storage buckets |
+| [6.3.13](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#6313-ensure-tencentdb-for-mysql-instance-requires-all-incoming-connections-to-use-ssl) | 5.1 | Ensure TencentDB for MySQL instance requires all incoming connections to use SSL |
+| [6.4.5](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#645-ensure-tencentdb-for-mysql-instance-has-tde-transparent-data-encryption-set-to-enabled) | 5.5 | Ensure TencentDB for MySQL instance has TDE (Transparent Data Encryption) set to 'Enabled' |
+| [6.5.10](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#6510-ensure-tencentdb-for-mysql-instance-does-not-allow-public-access) | 5.2 | Ensure TencentDB for MySQL instance does not allow public access |
+| [6.14.3](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#6143-ensure-auditing-retention-for-tencentdb-for-mysql-instance-is-greater-than-6-months) | 5.4 | Ensure 'Auditing Retention' for TencentDB for MySQL instance is greater than 6 months |
