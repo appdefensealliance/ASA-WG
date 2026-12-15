@@ -210,12 +210,12 @@ The App Defense Alliance Application Security Assessment Working Group (ASA WG) 
 
 # Overview
 
-This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, and Microsoft Azure. This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
+This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, Microsoft Azure, and Oracle Cloud Infrastructure (OCI). This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
 
 
 # Applicability
 
-This document is intended for system and application administrators, security specialists, auditors, help desk, platform deployment, and/or DevOps personnel who plan to develop, deploy, assess, or secure solutions in the cloud.
+This document is intended for system and application administrators, security specialists, auditors, help desk, platform deployment, and/or DevOps personnel who plan to develop, deploy, assess, or secure solutions in the cloud. An application is assessed against every listed cloud platform it uses to host, store, or process in-scope confidential data; platforms not used by the application are not applicable.
 
 ## Per-Provider Test Guides
 
@@ -224,6 +224,7 @@ Detailed evidence requirements, audit procedures, and verification criteria are 
 - **AWS:** [`Test Guides/AWS Test Guide.md`](Test%20Guides/AWS%20Test%20Guide.md)
 - **Azure:** [`Test Guides/Azure Test Guide.md`](Test%20Guides/Azure%20Test%20Guide.md)
 - **Google:** [`Test Guides/Google Cloud Test Guide.md`](Test%20Guides/Google%20Cloud%20Test%20Guide.md)
+- **OCI:** [`Test Guides/OCI Test Guide.md`](Test%20Guides/OCI%20Test%20Guide.md)
 
 
 # Acknowledgements
@@ -235,6 +236,7 @@ This profile builds upon the work of the Center for Internet Security (CIS), spe
 3. [CIS Microsoft Azure Foundations Benchmark v5.0.0](https://workbench.cisecurity.org/benchmarks/10624)
 4. [CIS Microsoft Azure Compute Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
 5. [CIS Microsoft Azure Database Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
+6. [CIS Oracle Cloud Infrastructure Foundations Benchmark v3.1.2](https://workbench.cisecurity.org/benchmarks)
 
 # Licensing
 This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.](https://creativecommons.org/licenses/by-nc-sa/4.0/)
@@ -242,7 +244,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 # Coverage Notes
 
-This release provides full CIS Level 1 coverage for AWS and GCP. Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in this release. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — are planned for a future release.
+This release provides full CIS Level 1 coverage for AWS, GCP, and OCI. Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
 
 
 # 1 Compute
@@ -319,6 +321,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 | 1.3.15 | Azure | Ensure App Service Environment Has Cipher Suite Ordering Configured |
 | 1.3.16 | Azure | Ensure SSL Is Configured for CycleCloud |
 | 1.3.17 | Google | Ensure App Engine Applications Enforce HTTPS Connections |
+| 1.3.18 | OCI | Ensure In-transit Encryption is enabled on Compute Instance |
 
 ---
 
@@ -430,6 +433,7 @@ Uninstalling and disabling unnecessary services reduces the target area of your 
 | Spec | Platform | Description |
 |---|-----|----------|
 | 1.7.1 | Google | Ensure ‘Enable Connecting to Serial Ports’ Is Not Enabled for VM Instance |
+| 1.7.2 | OCI | Ensure Compute Instance Legacy Metadata service endpoint is disabled |
 
 ---
 
@@ -521,6 +525,7 @@ As time goes by -- and processes and people change within an organization -- it'
 | 2.3.1 | AWS | Maintain current contact details |
 | 2.3.2 | AWS | Ensure security contact information is registered |
 | 2.3.5 | Google | Ensure Essential Contacts is Configured for Organization |
+| 2.3.6 | OCI | Ensure all OCI IAM local user accounts have a valid and current email address |
 
 ---
 
@@ -620,6 +625,10 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 2.7.7 | AWS | Ensure access to AWSCloudShellFullAccess is restricted |
 | 2.7.8 | AWS | Ensure AWS resource policies do not allow unrestricted access using "Principal": "*" |
 | 2.7.9 | Google | Ensure KMS Encryption Keys Are Rotated Within a Period of 90 Days |
+| 2.7.10 | OCI | Ensure Instance Principal authentication is used for OCI instances, OCI Cloud Databases and OCI Functions to access OCI resources |
+| 2.7.11 | OCI | Create at least one compartment in your tenancy to store cloud resources |
+| 2.7.12 | OCI | Ensure no resources are created in the root compartment |
+| 2.7.13 | OCI | Ensure customer created Customer Managed Key (CMK) is rotated at least annually |
 
 
 ---
@@ -651,6 +660,13 @@ Establish and maintain a secure configuration process for enterprise assets (end
 | 2.8.10 | Azure | Ensure Basic Auth Publishing Credentials Are Disabled for App Service Slots |
 | 2.8.11 | Azure | Ensure Basic Auth Publishing Credentials Are Disabled for Function Apps |
 | 2.8.12 | Azure | Ensure Basic Auth Publishing Credentials Are Disabled for Function App Slots |
+| 2.8.13 | OCI | Ensure IAM password policy requires minimum length of 14 or greater |
+| 2.8.14 | OCI | Ensure IAM password policy expires passwords within 365 days |
+| 2.8.15 | OCI | Ensure user API keys rotate within 90 days |
+| 2.8.16 | OCI | Ensure user customer secret keys rotate every 90 days |
+| 2.8.17 | OCI | Ensure user auth tokens rotate within 90 days or less |
+| 2.8.18 | OCI | Ensure user IAM Database Passwords rotate within 90 days |
+| 2.8.19 | OCI | Ensure there is only one active API Key for any single OCI IAM user |
 
 ---
 
@@ -671,6 +687,7 @@ Malicious users automate login attempts using username and password databases fr
 |---|-----|----------|
 | 2.9.1 | AWS | Ensure IAM password policy prevents password reuse |
 | 2.9.2 | Azure | Ensure that a Custom Bad Password List is set to 'Enforce' for your Organization |
+| 2.9.3 | OCI | Ensure IAM password policy prevents password reuse |
 
 ---
 
@@ -694,6 +711,7 @@ Ensuring that dormant accounts are disabled when they're no longer needed reduce
 | 2.10.3 | Google | Ensure User-Managed/External Keys for Service Accounts Are Rotated Every 90 Days or Fewer |
 | 2.10.4 | Azure | Ensure Disabled Accounts Do Not Have Permissions |
 | 2.10.5 | Azure | Ensure 'Tenant Creator' Role Assignments Are Reviewed Periodically |
+| 2.10.6 | OCI | Ensure OCI IAM credentials unused for 45 days or more are disabled |
 
 ---
 
@@ -722,6 +740,7 @@ As a matter of good practice, users who can take administrative actions should u
 | 2.11.9 | Azure | Ensure fewer than 5 users have global administrator assignment |
 | 2.11.10 | Azure | Ensure there are between 2 and 3 subscription owners |
 | 2.11.5 | Google | Ensure That Service Account Has No Admin Privileges |
+| 2.11.11 | OCI | Ensure API keys are not created for tenancy administrator users |
 
 
 ---
@@ -791,6 +810,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 | 2.14.8 | Azure | Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Non-Privileged Users |
 | 2.14.9 | AWS | Ensure MFA is enabled for all IAM users that have a console password |
 | 2.14.10 | Azure | Ensure that 'multifactor authentication' is 'enabled' for all users |
+| 2.14.11 | OCI | Ensure MFA is enabled for all users with a console password |
 
 ---
 
@@ -871,6 +891,9 @@ Standardizing the mechanism for granting cloud permissions reduces the risk of a
 |---|-----|----------|
 | 2.18.1 | AWS | Ensure IAM Users Receive Permissions Only Through Groups |
 | 2.18.2 | Azure | Ensure All Non-Privileged Role Assignments Are Reviewed Periodically |
+| 2.18.3 | OCI | Ensure service level admins are created to manage resources of particular service |
+| 2.18.4 | OCI | Ensure permissions on all resources are given only to the tenancy administrator group |
+| 2.18.5 | OCI | Ensure IAM administrators cannot update tenancy Administrators group |
 
 ---
 
@@ -891,6 +914,7 @@ It is necessary to first identify the systems and devices that need to be secure
 | Spec | Platform | Description |
 |---|-----|----------|
 | 3.1.1 | Google | Ensure Cloud Asset Inventory Is Enabled |
+| 3.1.2 | OCI | Ensure default tags are used on resources |
 
 ---
 
@@ -911,6 +935,7 @@ Tools must be tuned to reduce the prevalence of both false negatives and false p
 |---|-----|----------|
 | 3.2.1 | Azure | Ensure That 'Notify about alerts with the following severity' is Set to 'High' |
 | 3.2.2 | Azure | Ensure that 'Notify about attack paths with the following risk level or higher' is enabled |
+| 3.2.3 | OCI | Ensure Cloud Guard is enabled in the root compartment of the tenancy |
 
 ---
 
@@ -1078,6 +1103,19 @@ Logs may contain indications of compromise, so it's important to review logs reg
 | 3.9.13 | AWS | Ensure Network Access Control Lists (NACL) changes are monitored |
 | 3.9.10 | Google | Ensure That Cloud Audit Logging Is Configured Properly |
 | 3.9.11 | Google | Ensure That Cloud DNS Logging Is Enabled for All VPC Networks |
+| 3.9.14 | OCI | Create at least one notification topic and subscription to receive monitoring alerts |
+| 3.9.15 | OCI | Ensure a notification is configured for Identity Provider changes |
+| 3.9.16 | OCI | Ensure a notification is configured for IdP group mapping changes |
+| 3.9.17 | OCI | Ensure a notification is configured for IAM group changes |
+| 3.9.18 | OCI | Ensure a notification is configured for IAM policy changes |
+| 3.9.19 | OCI | Ensure a notification is configured for user changes |
+| 3.9.20 | OCI | Ensure a notification is configured for VCN changes |
+| 3.9.21 | OCI | Ensure a notification is configured for changes to route tables |
+| 3.9.22 | OCI | Ensure a notification is configured for security list changes |
+| 3.9.23 | OCI | Ensure a notification is configured for network security group changes |
+| 3.9.24 | OCI | Ensure a notification is configured for changes to network gateways |
+| 3.9.25 | OCI | Ensure a notification is configured for Oracle Cloud Guard problems detected |
+| 3.9.26 | OCI | Ensure a notification is configured for Local OCI User Authentication |
 
 
 ---
@@ -1191,6 +1229,8 @@ This CIS Control provides guidance for securing hardware and software. As delive
 | 4.2.4 | Google | Ensure That RSASHA1 Is Not Used for the Zone-Signing Key in Cloud DNS DNSSEC |
 | 4.2.5 | AWS | Ensure that EC2 Metadata Service only allows IMDSv2 |
 | 4.2.6 | Azure | Ensure Public IP Addresses Are Evaluated Periodically |
+| 4.2.7 | OCI | Ensure Oracle Integration Cloud (OIC) access is restricted to allowed sources |
+| 4.2.8 | OCI | Ensure Oracle Analytics Cloud (OAC) access is restricted to allowed sources or deployed within a Virtual Cloud Network |
 
 ---
 
@@ -1222,6 +1262,11 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 | 4.3.11 | Azure | Ensure subnets are associated with network security groups |
 | 4.3.12 | Azure | Ensure the SSL policy min protocol version is set to TLSv1_2 or higher on Azure Application Gateway |
 | 4.3.13 | Azure | Ensure HTTP2 is set to Enabled on Azure Application Gateway |
+| 4.3.14 | OCI | Ensure no security lists allow ingress from 0.0.0.0/0 to port 22 |
+| 4.3.15 | OCI | Ensure no security lists allow ingress from 0.0.0.0/0 to port 3389 |
+| 4.3.16 | OCI | Ensure no network security groups allow ingress from 0.0.0.0/0 to port 22 |
+| 4.3.17 | OCI | Ensure no network security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| 4.3.18 | OCI | Ensure the default security list of every VCN restricts all traffic except ICMP within VCN |
 
 
 ---
@@ -1338,6 +1383,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 5.5.4 | Google | Ensure That BigQuery Datasets Are Not Anonymously or Publicly Accessible |
 | 5.5.5 | Azure | Ensure Default to Entra Authorization in the Azure Portal is Enabled for Storage |
 | 5.5.6 | Google | Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled |
+| 5.5.7 | OCI | Ensure no Object Storage buckets are publicly visible |
 
 ---
 
@@ -1573,6 +1619,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 |---|-----|----------|
 | 6.7.1 | Azure | REMOVED — Not in CIS Azure Database Services v2.0.0 L1 |
 | 6.7.2 | Azure | Ensure Cosmos DB Firewall Rules Are Configured |
+| 6.7.3 | OCI | Ensure Oracle Autonomous Shared Databases (ADB) access is restricted to allowed sources or deployed within a Virtual Cloud Network |
 
 ---
 

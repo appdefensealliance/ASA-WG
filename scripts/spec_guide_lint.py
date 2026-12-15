@@ -82,6 +82,7 @@ PAIRS = {
             "AWS": "Cloud App and Config Profile/Test Guides/AWS Test Guide.md",
             "Azure": "Cloud App and Config Profile/Test Guides/Azure Test Guide.md",
             "Google": "Cloud App and Config Profile/Test Guides/Google Cloud Test Guide.md",
+            "OCI": "Cloud App and Config Profile/Test Guides/OCI Test Guide.md",
         },
         "strategy": "cloud_split",
         # Spec audit items are table rows `| D.S.N | Platform | Description |`
