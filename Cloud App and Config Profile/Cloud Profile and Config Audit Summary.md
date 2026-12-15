@@ -17,6 +17,8 @@ Version 1.0 - 10-OCT 24
 
 [4 OCI](#4-oci)
 
+[5 IBM Cloud](#5-ibm-cloud)
+
 
 # Overview
 This document provides a summary of the audit requirements sorted by platforms and is meant to be used as a supplement to the Cloud App and Config Specification and Cloud App and Config Test Guide.
@@ -263,3 +265,58 @@ This document provides a summary of the audit requirements sorted by platforms a
 | [4.3.18](Test%20Guides/OCI%20Test%20Guide.md#4318-ensure-the-default-security-list-of-every-vcn-restricts-all-traffic-except-icmp-within-vcn) | 2.5 | Ensure the default security list of every VCN restricts all traffic except ICMP within VCN |
 | [5.5.7](Test%20Guides/OCI%20Test%20Guide.md#557-ensure-no-object-storage-buckets-are-publicly-visible) | 5.1.1 | Ensure no Object Storage buckets are publicly visible |
 | [6.7.3](Test%20Guides/OCI%20Test%20Guide.md#673-ensure-oracle-autonomous-shared-databases-adb-access-is-restricted-to-allowed-sources-or-deployed-within-a-virtual-cloud-network) | 2.8 | Ensure Oracle Autonomous Shared Databases (ADB) access is restricted to allowed sources or deployed within a Virtual Cloud Network |
+
+
+# 5 IBM Cloud
+| Spec | CIS 2.0.0 | Description |
+|---|---|----------|
+| [2.2.2](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#222-ensure-a-support-access-group-has-been-created-to-manage-incidents-with-ibm-support) | 1.15 | Ensure a support access group has been created to manage incidents with IBM Support |
+| [2.3.7](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#237-ensure-contact-email-is-valid) | 1.9 | Ensure contact email is valid |
+| [2.3.8](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#238-ensure-contact-phone-number-is-valid) | 1.10 | Ensure contact phone number is valid |
+| [2.7.14](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2714-ensure-no-owner-account-api-key-exists) | 1.5 | Ensure no owner account API key exists |
+| [2.7.15](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2715-ensure-trusted-profiles-are-used-in-place-of-serviceids-wherever-feasible) | 1.11 | Ensure Trusted Profiles are used in place of ServiceIDs wherever feasible |
+| [2.7.16](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2716-ensure-context-based-restrictions-are-implemented-to-enforce-secure-conditional-access-to-critical-resources-based-on-network-location-ip-range-or-identity-attributes) | 1.12 | Ensure Context-Based Restrictions are implemented to enforce secure, conditional access to critical resources based on network location, IP range, or identity attributes |
+| [2.7.17](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2717-ensure-limitations-on-external-identity-interactions-are-enabled) | 1.13 | Ensure limitations on External Identity Interactions are Enabled |
+| [2.7.18](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2718-ensure-access-settings-to-secrets-follow-least-privilege-rule-and-allow-access-for-a-limited-time-to-applications-and-non-administrative-users-as-needed) | 8.2.2 | Ensure access settings to secrets follow least privilege rule and allow access for a limited time to applications and non-administrative users as needed |
+| [2.8.20](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2820-ensure-api-keys-are-rotated-every-90-days) | 1.3 | Ensure API keys are rotated every 90 days |
+| [2.10.7](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2107-ensure-api-keys-unused-for-180-days-are-detected-and-optionally-disabled) | 1.2 | Ensure API keys unused for 180 days are detected and optionally disabled |
+| [2.10.8](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2108-ensure-inactive-user-accounts-are-suspended) | 1.19 | Ensure Inactive User Accounts are Suspended |
+| [2.11.12](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#21112-monitor-account-owner-for-frequent-unexpected-or-unauthorized-logins) | 1.1 | Monitor account owner for frequent, unexpected, or unauthorized logins |
+| [2.11.13](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#21113-restrict-user-api-key-creation-and-service-id-creation-in-the-account-via-iam-roles) | 1.4 | Restrict user API key creation and service ID creation in the account via IAM roles |
+| [2.11.14](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#21114-ensure-minimal-number-of-users-are-granted-administrative-privileges) | 1.16 | Ensure Minimal Number of Users are Granted Administrative Privileges |
+| [2.11.15](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#21115-ensure-minimal-number-of-service-ids-are-granted-administrative-privileges) | 1.17 | Ensure Minimal Number of Service IDs are Granted Administrative Privileges |
+| [2.11.16](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#21116-ensure-the-account-owner-can-login-only-from-a-list-of-authorized-countriesip-ranges) | 3.5 | Ensure the account owner can login only from a list of authorized countries/IP ranges |
+| [2.15.3](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2153-ensure-multi-factor-authentication-mfa-is-enabled-for-all-users-in-account) | 1.6 | Ensure multi-factor authentication (MFA) is enabled for all users in account |
+| [2.16.2](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2162-ensure-multi-factor-authentication-mfa-is-enabled-for-the-account-owner-and-all-administrative-users) | 1.7 | Ensure multi-factor authentication (MFA) is enabled for the account owner and all administrative users |
+| [2.16.3](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2163-ensure-multi-factor-authentication-mfa-is-enabled-at-the-account-level) | 1.8 | Ensure multi-factor authentication (MFA) is enabled at the account level |
+| [2.18.6](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2186-ensure-iam-users-with-the-same-level-of-access-are-members-of-access-groups-and-iam-policies-are-assigned-only-to-access-groups-or-trusted-profiles) | 1.14 | Ensure IAM users with the same level of access are members of access groups and IAM policies are assigned only to access groups or Trusted Profiles |
+| [2.18.7](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#2187-ensure-iam-does-not-allow-public-access-to-cloud-services) | 1.18 | Ensure IAM Does Not Allow Public Access to Cloud Services |
+| [3.6.2](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#362-ensure-activity-tracker-data-is-encrypted-at-rest) | 3.6 | Ensure Activity Tracker data is encrypted at rest |
+| [3.9.27](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#3927-ensure-that-events-are-collected-and-processed-to-identify-anomalies-or-abnormal-events) | 3.3 | Ensure that events are collected and processed to identify anomalies or abnormal events |
+| [3.10.9](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#3109-enable-audit-logging-for-ibm-cloud-identity-and-access-management) | 1.20 | Enable audit logging for IBM Cloud Identity and Access Management |
+| [3.10.10](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#31010-ensure-auditing-is-configured-in-the-ibm-cloud-account) | 3.1 | Ensure auditing is configured in the IBM Cloud account |
+| [4.1.2](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#412-enable-tls-12-at-minimum-for-all-inbound-traffic-on-ibm-cloud-internet-services-proxy) | 6.1.1 | Enable TLS 1.2 at minimum for all inbound traffic on IBM Cloud Internet Services Proxy |
+| [4.1.3](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#413-ensure-certificates-imported-into-or-generated-through-ibm-cloud-secrets-manager-are-automatically-renewed-before-expiration) | 8.2.1 | Ensure certificates imported into or generated through IBM Cloud Secrets Manager are automatically renewed before expiration |
+| [4.2.9](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#429-ensure-web-application-firewall-is-enabled-in-ibm-cloud-internet-services-cis) | 6.1.2 | Ensure Web application firewall is ENABLED in IBM Cloud Internet Services (CIS) |
+| [4.2.10](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4210-ensure-ddos-protection-is-active-on-ibm-cloud-internet-services) | 6.1.3 | Ensure DDoS protection is Active on IBM Cloud Internet Services |
+| [4.3.19](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4319-ensure-no-vpc-access-control-lists-allow-ingress-from-00000-to-port-22) | 6.2.1 | Ensure no VPC access control lists allow ingress from 0.0.0.0/0 to port 22 |
+| [4.3.20](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4320-ensure-the-default-security-group-of-every-vpc-restricts-all-traffic) | 6.2.2 | Ensure the default security group of every VPC restricts all traffic |
+| [4.3.21](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4321-ensure-no-vpc-security-groups-allow-ingress-from-00000-to-port-3389) | 6.2.3 | Ensure no VPC security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| [4.3.22](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4322-ensure-no-vpc-security-groups-allow-ingress-from-00000-to-port-22) | 6.2.4 | Ensure no VPC security groups allow ingress from 0.0.0.0/0 to port 22 |
+| [4.3.23](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4323-ensure-no-vpc-access-control-lists-allow-ingress-from-00000-to-port-3389) | 6.2.5 | Ensure no VPC access control lists allow ingress from 0.0.0.0/0 to port 3389 |
+| [4.3.24](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4324-ensure-the-default-network-security-group-of-every-workspace-restricts-all-traffic) | 9.1 | Ensure the Default Network Security Group of Every Workspace Restricts All Traffic |
+| [4.3.25](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4325-ensure-no-workspace-security-groups-allow-ingress-from-00000-to-port-3389) | 9.2 | Ensure no workspace security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| [4.3.26](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4326-ensure-no-workspace-network-security-groups-allow-ingress-from-00000-to-port-22) | 9.3 | Ensure no workspace network security groups allow ingress from 0.0.0.0/0 to port 22 |
+| [4.3.27](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4327-ensure-no-workspace-network-security-groups-allow-inbound-traffic-from-the-internet-from-00000-to-any-infrastructure-ports) | 9.4 | Ensure no workspace network security groups allow inbound traffic from the Internet from 0.0.0.0/0 to any infrastructure ports |
+| [4.3.28](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4328-ensure-no-workspace-network-security-groups-allow-inbound-traffic-from-the-internet-from-00000-to-any-administrative-ports) | 9.5 | Ensure no workspace network security groups allow inbound traffic from the Internet from 0.0.0.0/0 to any administrative ports |
+| [4.3.29](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4329-ensure-no-workspace-network-security-groups-allow-inbound-traffic-from-the-internet-from-00000-to-any-fileshare-port) | 9.6 | Ensure no workspace network security groups allow inbound traffic from the Internet from 0.0.0.0/0 to any fileshare port |
+| [4.3.30](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#4330-ensure-no-workspace-network-security-groups-allow-inbound-traffic-from-the-internet-allowing-access-from-00000-to-telnet-port-23-or-rsh-port-514) | 9.7 | Ensure no workspace network security groups allow inbound traffic from the Internet allowing access from 0.0.0.0/0 to telnet port (23) or RSH port (514) |
+| [5.1.6](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#516-ensure-keys-in-the-ibm-cloud-key-protect-service-are-configured-for-high-availability) | 8.1.1.2 | Ensure Keys in the IBM Cloud Key Protect Service are configured for high availability |
+| [5.4.3](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#543-ensure-ibm-cloud-file-storage-for-virtual-private-cloud-is-encrypted-with-provider-managed-keys) | 2.2.2.1 | Ensure IBM Cloud File Storage for Virtual Private Cloud is encrypted with provider managed keys |
+| [5.4.4](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#544-ensure-all-data-stores-are-encrypted-in-the-ibm-cloud) | 8.1.1.3 | Ensure all data stores are encrypted in the IBM Cloud |
+| [5.5.8](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#558-ensure-network-access-for-cloud-object-storage-is-set-to-be-exposed-only-on-private-end-points) | 2.1.3 | Ensure network access for Cloud Object Storage is set to be exposed only on Private end-points |
+| [5.5.9](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#559-ensure-cloud-object-storage-bucket-access-is-restricted-by-using-iam-and-s3-access-control) | 2.1.4 | Ensure Cloud Object Storage bucket access is restricted by using IAM and S3 access control |
+| [5.5.10](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#5510-ensure-public-anonymous-access-to-ibm-cloud-object-storage-buckets-is-disabled) | 2.1.5 | Ensure Public (anonymous) Access to IBM Cloud Object Storage buckets is Disabled |
+| [6.4.3](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#643-ensure-ibm-cloud-databases-disk-encryption-is-enabled-with-customer-managed-keys) | 4.1 | Ensure IBM Cloud Databases disk encryption is enabled with customer managed keys |
+| [6.5.8](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#658-ensure-network-access-to-ibm-cloud-databases-service-is-set-to-be-exposed-on-private-end-points-only) | 4.2 | Ensure network access to IBM Cloud Databases service is set to be exposed on "Private end points only" |
+| [6.7.4](Test%20Guides/IBM%20Cloud%20Test%20Guide.md#674-ensure-incoming-connections-are-limited-to-allowed-sources) | 4.3 | Ensure incoming connections are limited to allowed sources |
