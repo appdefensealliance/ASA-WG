@@ -15,6 +15,8 @@ Version 1.0 - 10-OCT 24
 
 [3 Google](#google)
 
+[4 OCI](#4-oci)
+
 
 # Overview
 This document provides a summary of the audit requirements sorted by platforms and is meant to be used as a supplement to the Cloud App and Config Specification and Cloud App and Config Test Guide.
@@ -211,3 +213,53 @@ This document provides a summary of the audit requirements sorted by platforms a
 (-) ADA acceptance criteria is less restrictive than the CIS acceptance criteria.
 
 (+) ADA acceptance criteria is more restrictive than the CIS acceptance criteria.
+
+
+# 4 OCI
+| Spec | CIS 3.1.2 | Description |
+|---|---|----------|
+| [1.3.18](Test%20Guides/OCI%20Test%20Guide.md#1318-ensure-in-transit-encryption-is-enabled-on-compute-instance) | 3.3 | Ensure In-transit Encryption is enabled on Compute Instance |
+| [1.7.2](Test%20Guides/OCI%20Test%20Guide.md#172-ensure-compute-instance-legacy-metadata-service-endpoint-is-disabled) | 3.1 | Ensure Compute Instance Legacy Metadata service endpoint is disabled |
+| [2.3.6](Test%20Guides/OCI%20Test%20Guide.md#236-ensure-all-oci-iam-local-user-accounts-have-a-valid-and-current-email-address) | 1.13 | Ensure all OCI IAM local user accounts have a valid and current email address |
+| [2.7.10](Test%20Guides/OCI%20Test%20Guide.md#2710-ensure-instance-principal-authentication-is-used-for-oci-instances-oci-cloud-databases-and-oci-functions-to-access-oci-resources) | 1.14 | Ensure Instance Principal authentication is used for OCI instances, OCI Cloud Databases and OCI Functions to access OCI resources |
+| [2.7.11](Test%20Guides/OCI%20Test%20Guide.md#2711-create-at-least-one-compartment-in-your-tenancy-to-store-cloud-resources) | 6.1 | Create at least one compartment in your tenancy to store cloud resources |
+| [2.7.12](Test%20Guides/OCI%20Test%20Guide.md#2712-ensure-no-resources-are-created-in-the-root-compartment) | 6.2 | Ensure no resources are created in the root compartment |
+| [2.7.13](Test%20Guides/OCI%20Test%20Guide.md#2713-ensure-customer-created-customer-managed-key-cmk-is-rotated-at-least-annually) | 4.16 | Ensure customer created Customer Managed Key (CMK) is rotated at least annually |
+| [2.8.13](Test%20Guides/OCI%20Test%20Guide.md#2813-ensure-iam-password-policy-requires-minimum-length-of-14-or-greater) | 1.4 | Ensure IAM password policy requires minimum length of 14 or greater |
+| [2.8.14](Test%20Guides/OCI%20Test%20Guide.md#2814-ensure-iam-password-policy-expires-passwords-within-365-days) | 1.5 | Ensure IAM password policy expires passwords within 365 days |
+| [2.8.15](Test%20Guides/OCI%20Test%20Guide.md#2815-ensure-user-api-keys-rotate-within-90-days) | 1.8 | Ensure user API keys rotate within 90 days |
+| [2.8.16](Test%20Guides/OCI%20Test%20Guide.md#2816-ensure-user-customer-secret-keys-rotate-every-90-days) | 1.9 | Ensure user customer secret keys rotate every 90 days |
+| [2.8.17](Test%20Guides/OCI%20Test%20Guide.md#2817-ensure-user-auth-tokens-rotate-within-90-days-or-less) | 1.10 | Ensure user auth tokens rotate within 90 days or less |
+| [2.8.18](Test%20Guides/OCI%20Test%20Guide.md#2818-ensure-user-iam-database-passwords-rotate-within-90-days) | 1.11 | Ensure user IAM Database Passwords rotate within 90 days |
+| [2.8.19](Test%20Guides/OCI%20Test%20Guide.md#2819-ensure-there-is-only-one-active-api-key-for-any-single-oci-iam-user) | 1.17 | Ensure there is only one active API Key for any single OCI IAM user |
+| [2.9.3](Test%20Guides/OCI%20Test%20Guide.md#293-ensure-iam-password-policy-prevents-password-reuse) | 1.6 | Ensure IAM password policy prevents password reuse |
+| [2.10.6](Test%20Guides/OCI%20Test%20Guide.md#2106-ensure-oci-iam-credentials-unused-for-45-days-or-more-are-disabled) | 1.16 | Ensure OCI IAM credentials unused for 45 days or more are disabled |
+| [2.11.11](Test%20Guides/OCI%20Test%20Guide.md#21111-ensure-api-keys-are-not-created-for-tenancy-administrator-users) | 1.12 | Ensure API keys are not created for tenancy administrator users |
+| [2.14.11](Test%20Guides/OCI%20Test%20Guide.md#21411-ensure-mfa-is-enabled-for-all-users-with-a-console-password) | 1.7 | Ensure MFA is enabled for all users with a console password |
+| [2.18.3](Test%20Guides/OCI%20Test%20Guide.md#2183-ensure-service-level-admins-are-created-to-manage-resources-of-particular-service) | 1.1 | Ensure service level admins are created to manage resources of particular service |
+| [2.18.4](Test%20Guides/OCI%20Test%20Guide.md#2184-ensure-permissions-on-all-resources-are-given-only-to-the-tenancy-administrator-group) | 1.2 | Ensure permissions on all resources are given only to the tenancy administrator group |
+| [2.18.5](Test%20Guides/OCI%20Test%20Guide.md#2185-ensure-iam-administrators-cannot-update-tenancy-administrators-group) | 1.3 | Ensure IAM administrators cannot update tenancy Administrators group |
+| [3.1.2](Test%20Guides/OCI%20Test%20Guide.md#312-ensure-default-tags-are-used-on-resources) | 4.1 | Ensure default tags are used on resources |
+| [3.2.3](Test%20Guides/OCI%20Test%20Guide.md#323-ensure-cloud-guard-is-enabled-in-the-root-compartment-of-the-tenancy) | 4.14 | Ensure Cloud Guard is enabled in the root compartment of the tenancy |
+| [3.9.14](Test%20Guides/OCI%20Test%20Guide.md#3914-create-at-least-one-notification-topic-and-subscription-to-receive-monitoring-alerts) | 4.2 | Create at least one notification topic and subscription to receive monitoring alerts |
+| [3.9.15](Test%20Guides/OCI%20Test%20Guide.md#3915-ensure-a-notification-is-configured-for-identity-provider-changes) | 4.3 | Ensure a notification is configured for Identity Provider changes |
+| [3.9.16](Test%20Guides/OCI%20Test%20Guide.md#3916-ensure-a-notification-is-configured-for-idp-group-mapping-changes) | 4.4 | Ensure a notification is configured for IdP group mapping changes |
+| [3.9.17](Test%20Guides/OCI%20Test%20Guide.md#3917-ensure-a-notification-is-configured-for-iam-group-changes) | 4.5 | Ensure a notification is configured for IAM group changes |
+| [3.9.18](Test%20Guides/OCI%20Test%20Guide.md#3918-ensure-a-notification-is-configured-for-iam-policy-changes) | 4.6 | Ensure a notification is configured for IAM policy changes |
+| [3.9.19](Test%20Guides/OCI%20Test%20Guide.md#3919-ensure-a-notification-is-configured-for-user-changes) | 4.7 | Ensure a notification is configured for user changes |
+| [3.9.20](Test%20Guides/OCI%20Test%20Guide.md#3920-ensure-a-notification-is-configured-for-vcn-changes) | 4.8 | Ensure a notification is configured for VCN changes |
+| [3.9.21](Test%20Guides/OCI%20Test%20Guide.md#3921-ensure-a-notification-is-configured-for-changes-to-route-tables) | 4.9 | Ensure a notification is configured for changes to route tables |
+| [3.9.22](Test%20Guides/OCI%20Test%20Guide.md#3922-ensure-a-notification-is-configured-for-security-list-changes) | 4.10 | Ensure a notification is configured for security list changes |
+| [3.9.23](Test%20Guides/OCI%20Test%20Guide.md#3923-ensure-a-notification-is-configured-for-network-security-group-changes) | 4.11 | Ensure a notification is configured for network security group changes |
+| [3.9.24](Test%20Guides/OCI%20Test%20Guide.md#3924-ensure-a-notification-is-configured-for-changes-to-network-gateways) | 4.12 | Ensure a notification is configured for changes to network gateways |
+| [3.9.25](Test%20Guides/OCI%20Test%20Guide.md#3925-ensure-a-notification-is-configured-for-oracle-cloud-guard-problems-detected) | 4.15 | Ensure a notification is configured for Oracle Cloud Guard problems detected |
+| [3.9.26](Test%20Guides/OCI%20Test%20Guide.md#3926-ensure-a-notification-is-configured-for-local-oci-user-authentication) | 4.18 | Ensure a notification is configured for Local OCI User Authentication |
+| [4.2.7](Test%20Guides/OCI%20Test%20Guide.md#427-ensure-oracle-integration-cloud-oic-access-is-restricted-to-allowed-sources) | 2.6 | Ensure Oracle Integration Cloud (OIC) access is restricted to allowed sources |
+| [4.2.8](Test%20Guides/OCI%20Test%20Guide.md#428-ensure-oracle-analytics-cloud-oac-access-is-restricted-to-allowed-sources-or-deployed-within-a-virtual-cloud-network) | 2.7 | Ensure Oracle Analytics Cloud (OAC) access is restricted to allowed sources or deployed within a Virtual Cloud Network |
+| [4.3.14](Test%20Guides/OCI%20Test%20Guide.md#4314-ensure-no-security-lists-allow-ingress-from-00000-to-port-22) | 2.1 | Ensure no security lists allow ingress from 0.0.0.0/0 to port 22 |
+| [4.3.15](Test%20Guides/OCI%20Test%20Guide.md#4315-ensure-no-security-lists-allow-ingress-from-00000-to-port-3389) | 2.2 | Ensure no security lists allow ingress from 0.0.0.0/0 to port 3389 |
+| [4.3.16](Test%20Guides/OCI%20Test%20Guide.md#4316-ensure-no-network-security-groups-allow-ingress-from-00000-to-port-22) | 2.3 | Ensure no network security groups allow ingress from 0.0.0.0/0 to port 22 |
+| [4.3.17](Test%20Guides/OCI%20Test%20Guide.md#4317-ensure-no-network-security-groups-allow-ingress-from-00000-to-port-3389) | 2.4 | Ensure no network security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| [4.3.18](Test%20Guides/OCI%20Test%20Guide.md#4318-ensure-the-default-security-list-of-every-vcn-restricts-all-traffic-except-icmp-within-vcn) | 2.5 | Ensure the default security list of every VCN restricts all traffic except ICMP within VCN |
+| [5.5.7](Test%20Guides/OCI%20Test%20Guide.md#557-ensure-no-object-storage-buckets-are-publicly-visible) | 5.1.1 | Ensure no Object Storage buckets are publicly visible |
+| [6.7.3](Test%20Guides/OCI%20Test%20Guide.md#673-ensure-oracle-autonomous-shared-databases-adb-access-is-restricted-to-allowed-sources-or-deployed-within-a-virtual-cloud-network) | 2.8 | Ensure Oracle Autonomous Shared Databases (ADB) access is restricted to allowed sources or deployed within a Virtual Cloud Network |
