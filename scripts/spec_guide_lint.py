@@ -82,6 +82,7 @@ PAIRS = {
             "AWS": "Cloud App and Config Profile/Test Guides/AWS Test Guide.md",
             "Azure": "Cloud App and Config Profile/Test Guides/Azure Test Guide.md",
             "Google": "Cloud App and Config Profile/Test Guides/Google Cloud Test Guide.md",
+            "IBM Cloud": "Cloud App and Config Profile/Test Guides/IBM Cloud Test Guide.md",
             "OCI": "Cloud App and Config Profile/Test Guides/OCI Test Guide.md",
         },
         "strategy": "cloud_split",

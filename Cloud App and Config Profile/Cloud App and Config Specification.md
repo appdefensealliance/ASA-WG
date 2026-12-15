@@ -210,7 +210,7 @@ The App Defense Alliance Application Security Assessment Working Group (ASA WG) 
 
 # Overview
 
-This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, Microsoft Azure, and Oracle Cloud Infrastructure (OCI). This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
+This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, Microsoft Azure, Oracle Cloud Infrastructure (OCI), and IBM Cloud. This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
 
 
 # Applicability
@@ -224,6 +224,7 @@ Detailed evidence requirements, audit procedures, and verification criteria are 
 - **AWS:** [`Test Guides/AWS Test Guide.md`](Test%20Guides/AWS%20Test%20Guide.md)
 - **Azure:** [`Test Guides/Azure Test Guide.md`](Test%20Guides/Azure%20Test%20Guide.md)
 - **Google:** [`Test Guides/Google Cloud Test Guide.md`](Test%20Guides/Google%20Cloud%20Test%20Guide.md)
+- **IBM Cloud:** [`Test Guides/IBM Cloud Test Guide.md`](Test%20Guides/IBM%20Cloud%20Test%20Guide.md)
 - **OCI:** [`Test Guides/OCI Test Guide.md`](Test%20Guides/OCI%20Test%20Guide.md)
 
 
@@ -237,6 +238,7 @@ This profile builds upon the work of the Center for Internet Security (CIS), spe
 4. [CIS Microsoft Azure Compute Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
 5. [CIS Microsoft Azure Database Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
 6. [CIS Oracle Cloud Infrastructure Foundations Benchmark v3.1.2](https://workbench.cisecurity.org/benchmarks)
+7. [CIS IBM Cloud Foundations Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
 
 # Licensing
 This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.](https://creativecommons.org/licenses/by-nc-sa/4.0/)
@@ -244,7 +246,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 # Coverage Notes
 
-This release provides full CIS Level 1 coverage for AWS, GCP, and OCI. Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
+This release provides full CIS Level 1 coverage for AWS, GCP, OCI, and IBM Cloud (excluding deferred managed Kubernetes checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
 
 
 # 1 Compute
@@ -502,6 +504,7 @@ Without an incident response plan, an enterprise may not discover an attack in t
 | Spec | Platform | Description |
 |---|-----|----------|
 | 2.2.1 | AWS | Ensure a support role has been created to manage incidents with AWS Support |
+| 2.2.2 | IBM Cloud | Ensure a support access group has been created to manage incidents with IBM Support |
 
 
 ---
@@ -526,6 +529,8 @@ As time goes by -- and processes and people change within an organization -- it'
 | 2.3.2 | AWS | Ensure security contact information is registered |
 | 2.3.5 | Google | Ensure Essential Contacts is Configured for Organization |
 | 2.3.6 | OCI | Ensure all OCI IAM local user accounts have a valid and current email address |
+| 2.3.7 | IBM Cloud | Ensure contact email is valid |
+| 2.3.8 | IBM Cloud | Ensure contact phone number is valid |
 
 ---
 
@@ -629,6 +634,11 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 2.7.11 | OCI | Create at least one compartment in your tenancy to store cloud resources |
 | 2.7.12 | OCI | Ensure no resources are created in the root compartment |
 | 2.7.13 | OCI | Ensure customer created Customer Managed Key (CMK) is rotated at least annually |
+| 2.7.14 | IBM Cloud | Ensure no owner account API key exists |
+| 2.7.15 | IBM Cloud | Ensure Trusted Profiles are used in place of ServiceIDs wherever feasible |
+| 2.7.16 | IBM Cloud | Ensure Context-Based Restrictions are implemented to enforce secure, conditional access to critical resources based on network location, IP range, or identity attributes |
+| 2.7.17 | IBM Cloud | Ensure limitations on External Identity Interactions are Enabled |
+| 2.7.18 | IBM Cloud | Ensure access settings to secrets follow least privilege rule and allow access for a limited time to applications and non-administrative users as needed |
 
 
 ---
@@ -667,6 +677,7 @@ Establish and maintain a secure configuration process for enterprise assets (end
 | 2.8.17 | OCI | Ensure user auth tokens rotate within 90 days or less |
 | 2.8.18 | OCI | Ensure user IAM Database Passwords rotate within 90 days |
 | 2.8.19 | OCI | Ensure there is only one active API Key for any single OCI IAM user |
+| 2.8.20 | IBM Cloud | Ensure API keys are rotated every 90 days |
 
 ---
 
@@ -712,6 +723,8 @@ Ensuring that dormant accounts are disabled when they're no longer needed reduce
 | 2.10.4 | Azure | Ensure Disabled Accounts Do Not Have Permissions |
 | 2.10.5 | Azure | Ensure 'Tenant Creator' Role Assignments Are Reviewed Periodically |
 | 2.10.6 | OCI | Ensure OCI IAM credentials unused for 45 days or more are disabled |
+| 2.10.7 | IBM Cloud | Ensure API keys unused for 180 days are detected and optionally disabled |
+| 2.10.8 | IBM Cloud | Ensure Inactive User Accounts are Suspended |
 
 ---
 
@@ -741,6 +754,11 @@ As a matter of good practice, users who can take administrative actions should u
 | 2.11.10 | Azure | Ensure there are between 2 and 3 subscription owners |
 | 2.11.5 | Google | Ensure That Service Account Has No Admin Privileges |
 | 2.11.11 | OCI | Ensure API keys are not created for tenancy administrator users |
+| 2.11.12 | IBM Cloud | Monitor account owner for frequent, unexpected, or unauthorized logins |
+| 2.11.13 | IBM Cloud | Restrict user API key creation and service ID creation in the account via IAM roles |
+| 2.11.14 | IBM Cloud | Ensure Minimal Number of Users are Granted Administrative Privileges |
+| 2.11.15 | IBM Cloud | Ensure Minimal Number of Service IDs are Granted Administrative Privileges |
+| 2.11.16 | IBM Cloud | Ensure the account owner can login only from a list of authorized countries/IP ranges |
 
 
 ---
@@ -831,6 +849,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 |---|-----|----------|
 | 2.15.1 | Azure | REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.7) |
 | 2.15.2 | Azure | REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.6) |
+| 2.15.3 | IBM Cloud | Ensure multi-factor authentication (MFA) is enabled for all users in account |
 
 
 ---
@@ -851,6 +870,8 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 | Spec | Platform | Description |
 |---|-----|----------|
 | 2.16.1 | AWS | Ensure MFA is enabled for the 'root' user account |
+| 2.16.2 | IBM Cloud | Ensure multi-factor authentication (MFA) is enabled for the account owner and all administrative users |
+| 2.16.3 | IBM Cloud | Ensure multi-factor authentication (MFA) is enabled at the account level |
 
 ---
 
@@ -894,6 +915,8 @@ Standardizing the mechanism for granting cloud permissions reduces the risk of a
 | 2.18.3 | OCI | Ensure service level admins are created to manage resources of particular service |
 | 2.18.4 | OCI | Ensure permissions on all resources are given only to the tenancy administrator group |
 | 2.18.5 | OCI | Ensure IAM administrators cannot update tenancy Administrators group |
+| 2.18.6 | IBM Cloud | Ensure IAM users with the same level of access are members of access groups and IAM policies are assigned only to access groups or Trusted Profiles |
+| 2.18.7 | IBM Cloud | Ensure IAM Does Not Allow Public Access to Cloud Services |
 
 ---
 
@@ -1017,6 +1040,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 | Spec | Platform | Description |
 |---|-----|----------|
 | 3.6.1 | Azure | Ensure Any of the ASC Default Policy Settings are Not Set to 'Disabled' |
+| 3.6.2 | IBM Cloud | Ensure Activity Tracker data is encrypted at rest |
 
 
 ---
@@ -1116,6 +1140,7 @@ Logs may contain indications of compromise, so it's important to review logs reg
 | 3.9.24 | OCI | Ensure a notification is configured for changes to network gateways |
 | 3.9.25 | OCI | Ensure a notification is configured for Oracle Cloud Guard problems detected |
 | 3.9.26 | OCI | Ensure a notification is configured for Local OCI User Authentication |
+| 3.9.27 | IBM Cloud | Ensure that events are collected and processed to identify anomalies or abnormal events |
 
 
 ---
@@ -1143,6 +1168,8 @@ Having log files of what actions have taken place by users and also system event
 | 3.10.6 | AWS | Ensure That Audit Logs are retained for a Minimum of 90 Days |
 | 3.10.7 | Azure | Ensure That Audit Logs are retained for a Minimum of 90 Days |
 | 3.10.8 | Google | Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock |
+| 3.10.9 | IBM Cloud | Enable audit logging for IBM Cloud Identity and Access Management |
+| 3.10.10 | IBM Cloud | Ensure auditing is configured in the IBM Cloud account |
 
 ---
 
@@ -1205,6 +1232,8 @@ Encryption protects confidential data when transmitted over untrusted network co
 | Spec | Platform | Description |
 |---|-----|----------|
 | 4.1.1 | Google | Ensure No HTTPS or SSL Proxy Load Balancers Permit SSL Policies With Weak Cipher Suites |
+| 4.1.2 | IBM Cloud | Enable TLS 1.2 at minimum for all inbound traffic on IBM Cloud Internet Services Proxy |
+| 4.1.3 | IBM Cloud | Ensure certificates imported into or generated through IBM Cloud Secrets Manager are automatically renewed before expiration |
 
 ---
 
@@ -1231,6 +1260,8 @@ This CIS Control provides guidance for securing hardware and software. As delive
 | 4.2.6 | Azure | Ensure Public IP Addresses Are Evaluated Periodically |
 | 4.2.7 | OCI | Ensure Oracle Integration Cloud (OIC) access is restricted to allowed sources |
 | 4.2.8 | OCI | Ensure Oracle Analytics Cloud (OAC) access is restricted to allowed sources or deployed within a Virtual Cloud Network |
+| 4.2.9 | IBM Cloud | Ensure Web application firewall is ENABLED in IBM Cloud Internet Services (CIS) |
+| 4.2.10 | IBM Cloud | Ensure DDoS protection is Active on IBM Cloud Internet Services |
 
 ---
 
@@ -1267,6 +1298,18 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 | 4.3.16 | OCI | Ensure no network security groups allow ingress from 0.0.0.0/0 to port 22 |
 | 4.3.17 | OCI | Ensure no network security groups allow ingress from 0.0.0.0/0 to port 3389 |
 | 4.3.18 | OCI | Ensure the default security list of every VCN restricts all traffic except ICMP within VCN |
+| 4.3.19 | IBM Cloud | Ensure no VPC access control lists allow ingress from 0.0.0.0/0 to port 22 |
+| 4.3.20 | IBM Cloud | Ensure the default security group of every VPC restricts all traffic |
+| 4.3.21 | IBM Cloud | Ensure no VPC security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| 4.3.22 | IBM Cloud | Ensure no VPC security groups allow ingress from 0.0.0.0/0 to port 22 |
+| 4.3.23 | IBM Cloud | Ensure no VPC access control lists allow ingress from 0.0.0.0/0 to port 3389 |
+| 4.3.24 | IBM Cloud | Ensure the Default Network Security Group of Every Workspace Restricts All Traffic |
+| 4.3.25 | IBM Cloud | Ensure no workspace security groups allow ingress from 0.0.0.0/0 to port 3389 |
+| 4.3.26 | IBM Cloud | Ensure no workspace network security groups allow ingress from 0.0.0.0/0 to port 22 |
+| 4.3.27 | IBM Cloud | Ensure no workspace network security groups allow inbound traffic from the Internet from 0.0.0.0/0 to any infrastructure ports |
+| 4.3.28 | IBM Cloud | Ensure no workspace network security groups allow inbound traffic from the Internet from 0.0.0.0/0 to any administrative ports |
+| 4.3.29 | IBM Cloud | Ensure no workspace network security groups allow inbound traffic from the Internet from 0.0.0.0/0 to any fileshare port |
+| 4.3.30 | IBM Cloud | Ensure no workspace network security groups allow inbound traffic from the Internet allowing access from 0.0.0.0/0 to telnet port (23) or RSH port (514) |
 
 
 ---
@@ -1296,6 +1339,7 @@ Organizations need to establish and maintain data recovery practices sufficient 
 | 5.1.3 | Azure | Ensure SMB protocol version is set to SMB 3.1.1 or higher for SMB file shares |
 | 5.1.4 | Azure | Ensure SMB channel encryption is set to AES-256-GCM or higher |
 | 5.1.5 | Azure | Ensure that soft delete for containers on Azure Blob Storage is Enabled |
+| 5.1.6 | IBM Cloud | Ensure Keys in the IBM Cloud Key Protect Service are configured for high availability |
 
 ---
 
@@ -1359,6 +1403,8 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 |---|-----|----------|
 | 5.4.1 | AWS | Ensure EBS Volume Encryption is Enabled in all Regions |
 | 5.4.2 | AWS | Ensure that encryption is enabled for EFS file systems |
+| 5.4.3 | IBM Cloud | Ensure IBM Cloud File Storage for Virtual Private Cloud is encrypted with provider managed keys |
+| 5.4.4 | IBM Cloud | Ensure all data stores are encrypted in the IBM Cloud |
 
 ---
 
@@ -1384,6 +1430,9 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 5.5.5 | Azure | Ensure Default to Entra Authorization in the Azure Portal is Enabled for Storage |
 | 5.5.6 | Google | Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled |
 | 5.5.7 | OCI | Ensure no Object Storage buckets are publicly visible |
+| 5.5.8 | IBM Cloud | Ensure network access for Cloud Object Storage is set to be exposed only on Private end-points |
+| 5.5.9 | IBM Cloud | Ensure Cloud Object Storage bucket access is restricted by using IAM and S3 access control |
+| 5.5.10 | IBM Cloud | Ensure Public (anonymous) Access to IBM Cloud Object Storage buckets is Disabled |
 
 ---
 
@@ -1545,6 +1594,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 |---|-----|----------|
 | 6.4.1 | AWS | Ensure that encryption-at-rest is enabled for RDS Instances |
 | 6.4.2 | Azure | Ensure that 'Data encryption' is set to 'On' on a SQL Database |
+| 6.4.3 | IBM Cloud | Ensure IBM Cloud Databases disk encryption is enabled with customer managed keys |
 
 ---
 
@@ -1572,6 +1622,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 6.5.5 | Google | Ensure that the 'cross db ownership chaining' database flag for Cloud SQL SQL Server instance is set to 'off' |
 | 6.5.6 | Google | Ensure that the 'contained database authentication' database flag for Cloud SQL on the SQL Server instance is set to 'off' |
 | 6.5.7 | Azure | Ensure Local Authentication Is Disabled for Cosmos DB |
+| 6.5.8 | IBM Cloud | Ensure network access to IBM Cloud Databases service is set to be exposed on "Private end points only" |
 
 ---
 
@@ -1620,6 +1671,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 | 6.7.1 | Azure | REMOVED — Not in CIS Azure Database Services v2.0.0 L1 |
 | 6.7.2 | Azure | Ensure Cosmos DB Firewall Rules Are Configured |
 | 6.7.3 | OCI | Ensure Oracle Autonomous Shared Databases (ADB) access is restricted to allowed sources or deployed within a Virtual Cloud Network |
+| 6.7.4 | IBM Cloud | Ensure incoming connections are limited to allowed sources |
 
 ---
 
