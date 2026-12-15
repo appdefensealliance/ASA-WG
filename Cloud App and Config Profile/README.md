@@ -12,5 +12,6 @@ Foundational, testable cloud security configuration requirements and per-provide
   - [Google Cloud Test Guide](Test%20Guides/Google%20Cloud%20Test%20Guide.md)
   - [IBM Cloud Test Guide](Test%20Guides/IBM%20Cloud%20Test%20Guide.md)
   - [OCI Test Guide](Test%20Guides/OCI%20Test%20Guide.md)
+  - [Snowflake Test Guide](Test%20Guides/Snowflake%20Test%20Guide.md)
   - [Tencent Cloud Test Guide](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md)
 - **[Cloud Profile and Config Audit Summary](Cloud%20Profile%20and%20Config%20Audit%20Summary.md)** — Per-platform summary table of audit requirements.

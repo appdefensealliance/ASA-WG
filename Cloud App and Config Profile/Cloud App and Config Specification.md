@@ -210,7 +210,7 @@ The App Defense Alliance Application Security Assessment Working Group (ASA WG) 
 
 # Overview
 
-This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, Microsoft Azure, Oracle Cloud Infrastructure (OCI), IBM Cloud, Alibaba Cloud, and Tencent Cloud. This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
+This document provides prescriptive guidance for configuring security options for a subset of cloud services offered by Amazon Web Services, Google Cloud Platform, Microsoft Azure, Oracle Cloud Infrastructure (OCI), IBM Cloud, Alibaba Cloud, Tencent Cloud, and Snowflake. This profile emphasizes foundational, testable, and architecture agnostic settings that are suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Note that apps in certain verticals such as healthcare or finance may have to meet higher security, privacy, and regulatory requirements.
 
 
 # Applicability
@@ -227,6 +227,7 @@ Detailed evidence requirements, audit procedures, and verification criteria are 
 - **Google:** [`Test Guides/Google Cloud Test Guide.md`](Test%20Guides/Google%20Cloud%20Test%20Guide.md)
 - **IBM Cloud:** [`Test Guides/IBM Cloud Test Guide.md`](Test%20Guides/IBM%20Cloud%20Test%20Guide.md)
 - **OCI:** [`Test Guides/OCI Test Guide.md`](Test%20Guides/OCI%20Test%20Guide.md)
+- **Snowflake:** [`Test Guides/Snowflake Test Guide.md`](Test%20Guides/Snowflake%20Test%20Guide.md)
 - **Tencent Cloud:** [`Test Guides/Tencent Cloud Test Guide.md`](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md)
 
 
@@ -243,6 +244,7 @@ This profile builds upon the work of the Center for Internet Security (CIS), spe
 7. [CIS IBM Cloud Foundations Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
 8. [CIS Alibaba Cloud Foundation Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
 9. [CIS Tencent Cloud Foundation Benchmark v1.0.1](https://workbench.cisecurity.org/benchmarks)
+10. [CIS Snowflake Foundations Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
 
 # Licensing
 This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.](https://creativecommons.org/licenses/by-nc-sa/4.0/)
@@ -250,7 +252,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 # Coverage Notes
 
-This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, Alibaba Cloud, and Tencent Cloud (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
+This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, Alibaba Cloud, Tencent Cloud, and Snowflake (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
 
 
 # 1 Compute
@@ -539,6 +541,7 @@ As time goes by -- and processes and people change within an organization -- it'
 | 2.3.6 | OCI | Ensure all OCI IAM local user accounts have a valid and current email address |
 | 2.3.7 | IBM Cloud | Ensure contact email is valid |
 | 2.3.8 | IBM Cloud | Ensure contact phone number is valid |
+| 2.3.9 | Snowflake | Ensure that all users granted the ACCOUNTADMIN role have a verified email address assigned |
 
 ---
 
@@ -706,6 +709,12 @@ Establish and maintain a secure configuration process for enterprise assets (end
 | 2.8.34 | Tencent Cloud | Ensure CAM password policy requires minimum length of 14 or greater |
 | 2.8.35 | Tencent Cloud | Ensure CAM password policy expires passwords in 365 days |
 | 2.8.36 | Tencent Cloud | Ensure CAM password policy temporarily blocks logon after 5 incorrect logon attempts within an hour |
+| 2.8.37 | Snowflake | Ensure minimum password length is set to 14 characters or more |
+| 2.8.38 | Snowflake | Ensure that legacy service users are migrated to service users |
+| 2.8.39 | Snowflake | Ensure authentication key pairs are rotated at least every 90 days |
+| 2.8.40 | Snowflake | Ensure that the idle session timeout is set to 15 minutes or less for users with the ACCOUNTADMIN and SECURITYADMIN roles |
+| 2.8.41 | Snowflake | Ensure that an account-level authentication policy has been configured to require network policies when using Programmatic Access Tokens (PATs) |
+| 2.8.42 | Snowflake | Ensure that an account-level authentication policy has been configured to require Programmatic Access Tokens be rotated at least every 90 days |
 
 ---
 
@@ -757,6 +766,7 @@ Ensuring that dormant accounts are disabled when they're no longer needed reduce
 | 2.10.8 | IBM Cloud | Ensure Inactive User Accounts are Suspended |
 | 2.10.9 | Alibaba Cloud | Ensure users not logged on for 90 days or longer are disabled for console logon |
 | 2.10.10 | Tencent Cloud | Ensure users not logged on for 90 days or longer are disabled for console logon |
+| 2.10.11 | Snowflake | Ensure that users who did not log in for 90 days are disabled |
 
 ---
 
@@ -793,6 +803,13 @@ As a matter of good practice, users who can take administrative actions should u
 | 2.11.16 | IBM Cloud | Ensure the account owner can login only from a list of authorized countries/IP ranges |
 | 2.11.17 | Alibaba Cloud | Avoid the use of the "root" account |
 | 2.11.18 | Tencent Cloud | Avoid the use of the "root" account |
+| 2.11.19 | Snowflake | Limit the number of users with ACCOUNTADMIN and SECURITYADMIN |
+| 2.11.20 | Snowflake | Ensure that no users have ACCOUNTADMIN or SECURITYADMIN as the default role |
+| 2.11.21 | Snowflake | Ensure that the ACCOUNTADMIN or SECURITYADMIN role is not granted to any custom role |
+| 2.11.22 | Snowflake | Ensure that Snowflake tasks are not owned by the ACCOUNTADMIN or SECURITYADMIN roles |
+| 2.11.23 | Snowflake | Ensure that Snowflake tasks do not run with the ACCOUNTADMIN or SECURITYADMIN role privileges |
+| 2.11.24 | Snowflake | Ensure that Snowflake stored procedures are not owned by the ACCOUNTADMIN or SECURITYADMIN roles |
+| 2.11.25 | Snowflake | Ensure Snowflake stored procedures do not run with ACCOUNTADMIN or SECURITYADMIN role privileges |
 
 
 ---
@@ -865,6 +882,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 | 2.14.11 | OCI | Ensure MFA is enabled for all users with a console password |
 | 2.14.12 | Alibaba Cloud | Ensure that multi-factor authentication is enabled for all RAM users that have a console password |
 | 2.14.13 | Tencent Cloud | Ensure that multi-factor authentication is enabled for all CAM users that have a console password |
+| 2.14.14 | Snowflake | Ensure that person users do not use password-only authentication |
 
 ---
 
@@ -929,6 +947,8 @@ Centralizing makes administration simpler and therefore reduces risks related to
 | Spec | Platform | Description |
 |---|-----|----------|
 | 2.17.1 | Azure | Ensure that 'Notify users on password resets?' is set to 'Yes' |
+| 2.17.2 | Snowflake | Ensure single sign-on (SSO) is configured for your account / organization |
+| 2.17.3 | Snowflake | Ensure that Snowflake password is unset for SCIM-managed users |
 
 
 ---
@@ -1203,6 +1223,14 @@ Logs may contain indications of compromise, so it's important to review logs reg
 | 3.9.42 | Tencent Cloud | Ensure a log monitoring and alerts are set up to monitor Management Console sign-in without MFA |
 | 3.9.43 | Tencent Cloud | Ensure a log monitoring and alerts are set up to monitor the usage of "root" account |
 | 3.9.44 | Tencent Cloud | Ensure a log monitoring and alerts are set up to monitor COS bucket policy changes |
+| 3.9.45 | Snowflake | Ensure monitoring and alerting exist for ACCOUNTADMIN and SECURITYADMIN role grants |
+| 3.9.46 | Snowflake | Ensure monitoring and alerting exist for MANAGE GRANTS privilege grants |
+| 3.9.47 | Snowflake | Ensure monitoring and alerting exist for password sign-in without MFA |
+| 3.9.48 | Snowflake | Ensure monitoring and alerting exist for creation, update and deletion of security integrations |
+| 3.9.49 | Snowflake | Ensure monitoring and alerting exist for changes to network policies and associated objects |
+| 3.9.50 | Snowflake | Ensure monitoring and alerting exist for SCIM token creation |
+| 3.9.51 | Snowflake | Ensure monitoring and alerting exists for new share exposures |
+| 3.9.52 | Snowflake | Ensure monitoring and alerting exists for changes to authentication policies and associated objects |
 
 
 ---
@@ -1483,6 +1511,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 | 5.4.2 | AWS | Ensure that encryption is enabled for EFS file systems |
 | 5.4.3 | IBM Cloud | Ensure IBM Cloud File Storage for Virtual Private Cloud is encrypted with provider managed keys |
 | 5.4.4 | IBM Cloud | Ensure all data stores are encrypted in the IBM Cloud |
+| 5.4.5 | Snowflake | Ensure AES encryption key size used to encrypt files stored in internal stages is set to 256 bits |
 
 ---
 
@@ -1515,6 +1544,9 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 5.5.12 | Alibaba Cloud | Ensure that there are no publicly accessible objects in storage buckets |
 | 5.5.13 | Tencent Cloud | Ensure that COS bucket is not anonymously or publicly accessible |
 | 5.5.14 | Tencent Cloud | Ensure that there are no publicly accessible objects in storage buckets |
+| 5.5.15 | Snowflake | Ensure that the REQUIRE_STORAGE_INTEGRATION_FOR_STAGE_CREATION account parameter is set to true |
+| 5.5.16 | Snowflake | Ensure that the REQUIRE_STORAGE_INTEGRATION_FOR_STAGE_OPERATION account parameter is set to true |
+| 5.5.17 | Snowflake | Ensure that all external stages have storage integrations |
 
 ---
 
@@ -1536,6 +1568,7 @@ Establish and maintain a secure configuration process for enterprise assets (end
 |---|-----|----------|
 | 5.6.1 | Azure | Ensure that 'Enable key rotation reminders' is enabled for each Storage Account |
 | 5.6.2 | Alibaba Cloud | Ensure that the shared URL signature expires within an hour |
+| 5.6.3 | Snowflake | Ensure that the PREVENT_UNLOAD_TO_INLINE_URL account parameter is set to true |
 
 ---
 

@@ -12,6 +12,7 @@
 | **Google** | [Google Cloud Test Guide](Test%20Guides/Google%20Cloud%20Test%20Guide.md) | CIS Google Cloud Platform Foundation Benchmark v4.0.0 | 59 |
 | **IBM Cloud** | [IBM Cloud Test Guide](Test%20Guides/IBM%20Cloud%20Test%20Guide.md) | CIS IBM Cloud Foundations Benchmark v2.0.0 | 50 |
 | **OCI** | [OCI Test Guide](Test%20Guides/OCI%20Test%20Guide.md) | CIS Oracle Cloud Infrastructure Foundations Benchmark v3.1.2 | 45 |
+| **Snowflake** | [Snowflake Test Guide](Test%20Guides/Snowflake%20Test%20Guide.md) | CIS Snowflake Foundations Benchmark v2.0.1 | 31 |
 | **Tencent Cloud** | [Tencent Cloud Test Guide](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md) | CIS Tencent Cloud Foundation Benchmark v1.0.1 | 40 |
 
 ## Overview
