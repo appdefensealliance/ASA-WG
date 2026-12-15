@@ -23,6 +23,8 @@ Version 1.0 - 10-OCT 24
 
 [7 Tencent Cloud](#7-tencent-cloud)
 
+[8 Snowflake](#8-snowflake)
+
 
 # Overview
 This document provides a summary of the audit requirements sorted by platforms and is meant to be used as a supplement to the Cloud App and Config Specification and Cloud App and Config Test Guide.
@@ -424,3 +426,39 @@ This document provides a summary of the audit requirements sorted by platforms a
 | [6.4.5](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#645-ensure-tencentdb-for-mysql-instance-has-tde-transparent-data-encryption-set-to-enabled) | 5.5 | Ensure TencentDB for MySQL instance has TDE (Transparent Data Encryption) set to 'Enabled' |
 | [6.5.10](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#6510-ensure-tencentdb-for-mysql-instance-does-not-allow-public-access) | 5.2 | Ensure TencentDB for MySQL instance does not allow public access |
 | [6.14.3](Test%20Guides/Tencent%20Cloud%20Test%20Guide.md#6143-ensure-auditing-retention-for-tencentdb-for-mysql-instance-is-greater-than-6-months) | 5.4 | Ensure 'Auditing Retention' for TencentDB for MySQL instance is greater than 6 months |
+
+
+# 8 Snowflake
+| Spec | CIS 2.0.1 | Description |
+|---|---|----------|
+| [2.3.9](Test%20Guides/Snowflake%20Test%20Guide.md#239-ensure-that-all-users-granted-the-accountadmin-role-have-a-verified-email-address-assigned) | 1.11 | Ensure that all users granted the ACCOUNTADMIN role have a verified email address assigned |
+| [2.8.37](Test%20Guides/Snowflake%20Test%20Guide.md#2837-ensure-minimum-password-length-is-set-to-14-characters-or-more) | 1.5 | Ensure minimum password length is set to 14 characters or more |
+| [2.8.38](Test%20Guides/Snowflake%20Test%20Guide.md#2838-ensure-that-legacy-service-users-are-migrated-to-service-users) | 1.6 | Ensure that legacy service users are migrated to service users |
+| [2.8.39](Test%20Guides/Snowflake%20Test%20Guide.md#2839-ensure-authentication-key-pairs-are-rotated-at-least-every-90-days) | 1.7 | Ensure authentication key pairs are rotated at least every 90 days |
+| [2.8.40](Test%20Guides/Snowflake%20Test%20Guide.md#2840-ensure-that-the-idle-session-timeout-is-set-to-15-minutes-or-less-for-users-with-the-accountadmin-and-securityadmin-roles) | 1.9 | Ensure that the idle session timeout is set to 15 minutes or less for users with the ACCOUNTADMIN and SECURITYADMIN roles |
+| [2.8.41](Test%20Guides/Snowflake%20Test%20Guide.md#2841-ensure-that-an-account-level-authentication-policy-has-been-configured-to-require-network-policies-when-using-programmatic-access-tokens-pats) | 1.18 | Ensure that an account-level authentication policy has been configured to require network policies when using Programmatic Access Tokens (PATs) |
+| [2.8.42](Test%20Guides/Snowflake%20Test%20Guide.md#2842-ensure-that-an-account-level-authentication-policy-has-been-configured-to-require-programmatic-access-tokens-be-rotated-at-least-every-90-days) | 1.19 | Ensure that an account-level authentication policy has been configured to require Programmatic Access Tokens be rotated at least every 90 days |
+| [2.10.11](Test%20Guides/Snowflake%20Test%20Guide.md#21011-ensure-that-users-who-did-not-log-in-for-90-days-are-disabled) | 1.8 | Ensure that users who did not log in for 90 days are disabled |
+| [2.11.19](Test%20Guides/Snowflake%20Test%20Guide.md#21119-limit-the-number-of-users-with-accountadmin-and-securityadmin) | 1.10 | Limit the number of users with ACCOUNTADMIN and SECURITYADMIN |
+| [2.11.20](Test%20Guides/Snowflake%20Test%20Guide.md#21120-ensure-that-no-users-have-accountadmin-or-securityadmin-as-the-default-role) | 1.12 | Ensure that no users have ACCOUNTADMIN or SECURITYADMIN as the default role |
+| [2.11.21](Test%20Guides/Snowflake%20Test%20Guide.md#21121-ensure-that-the-accountadmin-or-securityadmin-role-is-not-granted-to-any-custom-role) | 1.13 | Ensure that the ACCOUNTADMIN or SECURITYADMIN role is not granted to any custom role |
+| [2.11.22](Test%20Guides/Snowflake%20Test%20Guide.md#21122-ensure-that-snowflake-tasks-are-not-owned-by-the-accountadmin-or-securityadmin-roles) | 1.14 | Ensure that Snowflake tasks are not owned by the ACCOUNTADMIN or SECURITYADMIN roles |
+| [2.11.23](Test%20Guides/Snowflake%20Test%20Guide.md#21123-ensure-that-snowflake-tasks-do-not-run-with-the-accountadmin-or-securityadmin-role-privileges) | 1.15 | Ensure that Snowflake tasks do not run with the ACCOUNTADMIN or SECURITYADMIN role privileges |
+| [2.11.24](Test%20Guides/Snowflake%20Test%20Guide.md#21124-ensure-that-snowflake-stored-procedures-are-not-owned-by-the-accountadmin-or-securityadmin-roles) | 1.16 | Ensure that Snowflake stored procedures are not owned by the ACCOUNTADMIN or SECURITYADMIN roles |
+| [2.11.25](Test%20Guides/Snowflake%20Test%20Guide.md#21125-ensure-snowflake-stored-procedures-do-not-run-with-accountadmin-or-securityadmin-role-privileges) | 1.17 | Ensure Snowflake stored procedures do not run with ACCOUNTADMIN or SECURITYADMIN role privileges |
+| [2.14.14](Test%20Guides/Snowflake%20Test%20Guide.md#21414-ensure-that-person-users-do-not-use-password-only-authentication) | 1.4 | Ensure that person users do not use password-only authentication |
+| [2.17.2](Test%20Guides/Snowflake%20Test%20Guide.md#2172-ensure-single-sign-on-sso-is-configured-for-your-account--organization) | 1.1 | Ensure single sign-on (SSO) is configured for your account / organization |
+| [2.17.3](Test%20Guides/Snowflake%20Test%20Guide.md#2173-ensure-that-snowflake-password-is-unset-for-scim-managed-users) | 1.3 | Ensure that Snowflake password is unset for SCIM-managed users |
+| [3.9.45](Test%20Guides/Snowflake%20Test%20Guide.md#3945-ensure-monitoring-and-alerting-exist-for-accountadmin-and-securityadmin-role-grants) | 2.1 | Ensure monitoring and alerting exist for ACCOUNTADMIN and SECURITYADMIN role grants |
+| [3.9.46](Test%20Guides/Snowflake%20Test%20Guide.md#3946-ensure-monitoring-and-alerting-exist-for-manage-grants-privilege-grants) | 2.2 | Ensure monitoring and alerting exist for MANAGE GRANTS privilege grants |
+| [3.9.47](Test%20Guides/Snowflake%20Test%20Guide.md#3947-ensure-monitoring-and-alerting-exist-for-password-sign-in-without-mfa) | 2.3 | Ensure monitoring and alerting exist for password sign-in without MFA |
+| [3.9.48](Test%20Guides/Snowflake%20Test%20Guide.md#3948-ensure-monitoring-and-alerting-exist-for-creation-update-and-deletion-of-security-integrations) | 2.4 | Ensure monitoring and alerting exist for creation, update and deletion of security integrations |
+| [3.9.49](Test%20Guides/Snowflake%20Test%20Guide.md#3949-ensure-monitoring-and-alerting-exist-for-changes-to-network-policies-and-associated-objects) | 2.5 | Ensure monitoring and alerting exist for changes to network policies and associated objects |
+| [3.9.50](Test%20Guides/Snowflake%20Test%20Guide.md#3950-ensure-monitoring-and-alerting-exist-for-scim-token-creation) | 2.6 | Ensure monitoring and alerting exist for SCIM token creation |
+| [3.9.51](Test%20Guides/Snowflake%20Test%20Guide.md#3951-ensure-monitoring-and-alerting-exists-for-new-share-exposures) | 2.7 | Ensure monitoring and alerting exists for new share exposures |
+| [3.9.52](Test%20Guides/Snowflake%20Test%20Guide.md#3952-ensure-monitoring-and-alerting-exists-for-changes-to-authentication-policies-and-associated-objects) | 2.9 | Ensure monitoring and alerting exists for changes to authentication policies and associated objects |
+| [5.4.5](Test%20Guides/Snowflake%20Test%20Guide.md#545-ensure-aes-encryption-key-size-used-to-encrypt-files-stored-in-internal-stages-is-set-to-256-bits) | 4.2 | Ensure AES encryption key size used to encrypt files stored in internal stages is set to 256 bits |
+| [5.5.15](Test%20Guides/Snowflake%20Test%20Guide.md#5515-ensure-that-the-require_storage_integration_for_stage_creation-account-parameter-is-set-to-true) | 4.5 | Ensure that the REQUIRE_STORAGE_INTEGRATION_FOR_STAGE_CREATION account parameter is set to true |
+| [5.5.16](Test%20Guides/Snowflake%20Test%20Guide.md#5516-ensure-that-the-require_storage_integration_for_stage_operation-account-parameter-is-set-to-true) | 4.6 | Ensure that the REQUIRE_STORAGE_INTEGRATION_FOR_STAGE_OPERATION account parameter is set to true |
+| [5.5.17](Test%20Guides/Snowflake%20Test%20Guide.md#5517-ensure-that-all-external-stages-have-storage-integrations) | 4.7 | Ensure that all external stages have storage integrations |
+| [5.6.3](Test%20Guides/Snowflake%20Test%20Guide.md#563-ensure-that-the-prevent_unload_to_inline_url-account-parameter-is-set-to-true) | 4.8 | Ensure that the PREVENT_UNLOAD_TO_INLINE_URL account parameter is set to true |
