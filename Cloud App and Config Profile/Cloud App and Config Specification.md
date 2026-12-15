@@ -217,6 +217,14 @@ This document provides prescriptive guidance for configuring security options fo
 
 This document is intended for system and application administrators, security specialists, auditors, help desk, platform deployment, and/or DevOps personnel who plan to develop, deploy, assess, or secure solutions in the cloud.
 
+## Per-Provider Test Guides
+
+Detailed evidence requirements, audit procedures, and verification criteria are maintained in per-provider Test Guides (see the [Test Guides index](Cloud%20App%20and%20Config%20Test%20Guide.md)):
+
+- **AWS:** [`Test Guides/AWS Test Guide.md`](Test%20Guides/AWS%20Test%20Guide.md)
+- **Azure:** [`Test Guides/Azure Test Guide.md`](Test%20Guides/Azure%20Test%20Guide.md)
+- **Google:** [`Test Guides/Google Cloud Test Guide.md`](Test%20Guides/Google%20Cloud%20Test%20Guide.md)
+
 
 # Acknowledgements
 

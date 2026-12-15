@@ -168,6 +168,48 @@ class AssessmentLintTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'duplicate'):
                 lint.extract('sample.md',r'^### (\d+\.\d+\.\d+)','id')
 
+    def test_cloud_split_detects_missing_orphan_wrong_platform_and_cross_file_dup(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(lint, 'ROOT', directory):
+            p = Path(directory)
+            (p / 'spec.md').write_text(
+                '| 1.1.1 | AWS | First |\n'
+                '| 1.1.2 | Azure | Second |\n'
+            )
+            (p / 'aws.md').write_text('### 1.1.1 First\n')
+            (p / 'azure.md').write_text('### 1.1.2 Second\n')
+            cfg = {
+                'spec': 'spec.md',
+                'guides': {'AWS': 'aws.md', 'Azure': 'azure.md'},
+                'strategy': 'cloud_split',
+                'spec_re': lint.PAIRS['Cloud']['spec_re'],
+                'guide_re': lint.PAIRS['Cloud']['guide_re'],
+            }
+            ok = lint.lint_pair('Cloud', cfg)
+            self.assertEqual((ok['spec_count'], ok['guide_count']), (2, 2))
+            self.assertEqual(ok['untested'], {})
+            self.assertEqual(ok['orphans'], {})
+            self.assertEqual(ok['errors'], [])
+
+            # Wrong platform placement
+            (p / 'aws.md').write_text('### 1.1.2 Misplaced\n')
+            (p / 'azure.md').write_text('### 1.1.1 Misplaced\n')
+            wrong = lint.lint_pair('Cloud', cfg)
+            self.assertEqual(len(wrong['errors']), 2)
+
+            # Cross-file duplicate ID
+            (p / 'aws.md').write_text('### 1.1.1 First\n')
+            (p / 'azure.md').write_text('### 1.1.1 Dup\n### 1.1.2 Second\n')
+            with self.assertRaisesRegex(ValueError, 'duplicate'):
+                lint.lint_pair('Cloud', cfg)
+
+            # Unregistered platform in spec
+            (p / 'spec.md').write_text('| 1.1.1 | AWS | First |\n| 1.1.3 | OCI | New |\n')
+            (p / 'azure.md').write_text('### 1.1.2 Orphan\n')
+            unreg = lint.lint_pair('Cloud', cfg)
+            self.assertIn('1.1.3', unreg['untested'])
+            self.assertIn('1.1.2', unreg['orphans'])
+            self.assertTrue(any('OCI' in e for e in unreg['errors']))
+
 
 if __name__ == '__main__':
     unittest.main()
