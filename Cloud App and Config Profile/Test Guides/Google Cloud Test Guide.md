@@ -16,7 +16,7 @@
 
 [1.4 Encrypt Confidential Data at Rest](#14-encrypt-confidential-data-at-rest)
 
-[1.3.17 Ensure App Engine Applications Enforce HTTPS Connections](#1317-ensure-app-engine-applications-enforce-https-connections)
+[1.3.17 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.10)](#1317-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-410)
 
 [1.5 Implement and Manage a Firewall on Servers](#15-implement-and-manage-a-firewall-on-servers)
 
@@ -24,7 +24,7 @@
 
 [1.6 Manage Default Accounts on Enterprise Assets and Software](#16-manage-default-accounts-on-enterprise-assets-and-software)
 
-[1.5.20 Ensure That Compute Instances Do Not Have Public IP Addresses](#1520-ensure-that-compute-instances-do-not-have-public-ip-addresses)
+[1.5.20 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.9)](#1520-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-49)
 
 [1.6.1 Ensure That Instances Are Not Configured To Use the Default Service Account](#161-ensure-that-instances-are-not-configured-to-use-the-default-service-account)
 
@@ -38,7 +38,7 @@
 
 [1.8.2 Ensure Oslogin Is Enabled for a Project](#182-ensure-oslogin-is-enabled-for-a-project)
 
-[1.8.3 Ensure Compute Instances Are Launched With Shielded VM Enabled](#183-ensure-compute-instances-are-launched-with-shielded-vm-enabled)
+[1.8.3 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.8)](#183-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-48)
 
 [2 Identity and Access Management](#2-identity-and-access-management)
 
@@ -70,6 +70,10 @@
 
 [2.11.5 Ensure That Service Account Has No Admin Privileges](#2115-ensure-that-service-account-has-no-admin-privileges)
 
+[2.11.26 Ensure Super Admin Email Address Is Not Tied To A Single User](#21126-ensure-super-admin-email-address-is-not-tied-to-a-single-user)
+
+[2.11.27 Ensure Super Admin Account Is Not Used For Google Cloud Administration](#21127-ensure-super-admin-account-is-not-used-for-google-cloud-administration)
+
 [2.12 Centralize Account Management](#212-centralize-account-management)
 
 [2.12.1 Ensure that Corporate Login Credentials are Used](#2121-ensure-that-corporate-login-credentials-are-used)
@@ -86,7 +90,7 @@
 
 [3.7 Perform Automated Operating System Patch Management](#37-perform-automated-operating-system-patch-management)
 
-[3.7.2 Ensure the Latest Operating System Updates Are Installed On Your Virtual Machines in All Projects](#372-ensure-the-latest-operating-system-updates-are-installed-on-your-virtual-machines-in-all-projects)
+[3.7.2 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.12)](#372-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-412)
 
 [3.9 Conduct Audit Log Reviews](#39-conduct-audit-log-reviews)
 
@@ -106,7 +110,11 @@
 
 [3.10.5 Ensure That Audit Logs are retained for a Minimum of 90 Days](#3105-ensure-that-audit-logs-are-retained-for-a-minimum-of-90-days)
 
-[3.10.8 Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock](#3108-ensure-that-retention-policies-on-cloud-storage-buckets-used-for-exporting-logs-are-configured-using-bucket-lock)
+[3.10.8 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 2.4)](#3108-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-24)
+
+[3.10.13 Ensure Google Workspace/Cloud Identity Data Sharing with Google Cloud is Enabled for Admin Audit Logging](#31013-ensure-google-workspacecloud-identity-data-sharing-with-google-cloud-is-enabled-for-admin-audit-logging)
+
+[3.10.14 Ensure That Sinks Are Configured for All Log Entries](#31014-ensure-that-sinks-are-configured-for-all-log-entries)
 
 [4 Networking](#4-networking)
 
@@ -140,7 +148,7 @@
 
 [5.6 Establish and Maintain a Secure Configuration Process](#56-establish-and-maintain-a-secure-configuration-process)
 
-[5.5.6 Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled](#556-ensure-that-cloud-storage-buckets-have-uniform-bucket-level-access-enabled)
+[5.5.6 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 5.2)](#556-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-52)
 
 [6 Database Services](#6-database-services)
 
@@ -174,9 +182,11 @@
 
 [6.6.3 Ensure 'User Connections' Database Flag for Cloud SQL SQL Server Instance Is Set to a Non-limiting Value](#663-ensure-user-connections-database-flag-for-cloud-sql-sql-server-instance-is-set-to-a-non-limiting-value)
 
+[6.6.5 Ensure Cloud SQL Database Instances Have Deletion Protection Enabled](#665-ensure-cloud-sql-database-instances-have-deletion-protection-enabled)
+
 [6.8 Securely Manage Enterprise Assets and Software](#68-securely-manage-enterprise-assets-and-software)
 
-[6.8.1 Ensure Instance IP assignment is set to private](#681-ensure-instance-ip-assignment-is-set-to-private)
+[6.8.1 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 6.7)](#681-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-67)
 
 [6.9 Manage Default Accounts on Enterprise Assets and Software](#69-manage-default-accounts-on-enterprise-assets-and-software)
 
@@ -185,6 +195,10 @@
 [6.10 Uninstall or Disable Unnecessary Services on Enterprise Assets and Software](#610-uninstall-or-disable-unnecessary-services-on-enterprise-assets-and-software)
 
 [6.10.1 Ensure 'remote access' database flag for Cloud SQL SQL Server instance is set to 'off'](#6101-ensure-remote-access-database-flag-for-cloud-sql-sql-server-instance-is-set-to-off)
+
+[6.11 Centralize Account Management](#611-centralize-account-management)
+
+[6.11.2 Ensure Cloud SQL Database Instances Have IAM Database Authentication Enabled](#6112-ensure-cloud-sql-database-instances-have-iam-database-authentication-enabled)
 
 [6.12 Perform Automated Application Patch Management](#612-perform-automated-application-patch-management)
 
@@ -204,9 +218,9 @@
 
 [6.15.7 Ensure That 'cloudsql.enable_pgaudit' Database Flag for each Cloud Sql Postgresql Instance Is Set to 'on' For Centralized Logging](#6157-ensure-that-cloudsqlenable_pgaudit-database-flag-for-each-cloud-sql-postgresql-instance-is-set-to-on-for-centralized-logging)
 
-[6.15.11 Ensure 'Log_error_verbosity' Database Flag for Cloud SQL PostgreSQL Instance Is Set to 'DEFAULT' or Stricter](#61511-ensure-log_error_verbosity-database-flag-for-cloud-sql-postgresql-instance-is-set-to-default-or-stricter)
+[6.15.11 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 6.2.1)](#61511-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-621)
 
-[6.15.12 Ensure 'Log_statement' Database Flag for Cloud SQL PostgreSQL Instance Is Set Appropriately](#61512-ensure-log_statement-database-flag-for-cloud-sql-postgresql-instance-is-set-appropriately)
+[6.15.12 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 6.2.4)](#61512-removed--reclassified-to-level-2-in-cis-gcp-foundation-v501-section-624)
 
 
 # Overview
@@ -221,7 +235,7 @@ This document is intended for system and application administrators, security sp
 
 This test guide builds upon the work of the Center for Internet Security (CIS), specifically:
 
-1. [CIS Google Cloud Platform Foundation Benchmark v4.0.0](https://workbench.cisecurity.org/benchmarks/9562)
+1. [CIS Google Cloud Platform Foundation Benchmark v5.0.1](https://workbench.cisecurity.org/benchmarks/9562)
 
 # 1 Compute
 ## 1.2 Ensure Authorized Software is Currently Supported
@@ -291,7 +305,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 
 **Rationale:** Project-wide SSH keys are stored in Compute/Project-meta-data. Project wide SSH keys can be used to login into all the instances within the project. Using project-wide SSH keys eases the SSH key management but if compromised, poses the security risk which can impact all the instances within the project. It is recommended to use Instance specific SSH keys which can limit the attack surface if the SSH keys are compromised.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.3
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.3
 
 **Evidence**
 
@@ -335,33 +349,9 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 
 ---
 
-### 1.3.17 Ensure App Engine Applications Enforce HTTPS Connections
-**Platform:** Google
+### 1.3.17 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.10)
 
-**Rationale:** By default, App Engine applications can be accessed via both HTTP and HTTPS. Enforcing HTTPS ensures that all data transmitted between the client and the application is encrypted, protecting against eavesdropping and man-in-the-middle attacks.
-
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.10
-
-**Evidence**
-
-**From Google Cloud Console:**
-
-1. Navigate to `App Engine` > `Settings`.
-2. Review the application's `app.yaml` configuration.
-3. Verify that all handlers have `secure: always` configured.
-
-**From Command Line:**
-
-Review the application's `app.yaml` file and ensure all handlers include:
-```
-handlers:
-- url: /.*
-  secure: always
-```
-
-**Verification**
-
-Evidence or test output indicates that the App Engine application enforces HTTPS connections for all handlers.
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.10 (was: Ensure App Engine Applications Enforce HTTPS Connections)
 
 ## 1.5 Implement and Manage a Firewall on Servers
 
@@ -384,7 +374,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 
 **Rationale:** Compute Engine instance cannot forward a packet unless the source IP address of the packet matches the IP address of the instance. Similarly, GCP won't deliver a packet whose destination IP address is different than the IP address of the instance receiving the packet. However, both capabilities are required if you want to use instances to help route packets. To enable this source and destination IP check, disable the `canIpForward` field, which allows an instance to send and receive packets with non-matching destination or source IPs.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.6
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.6
 
 **Evidence**
 
@@ -431,32 +421,9 @@ Products typically ship with insecure defaults that, if not configured securely,
 
 ---
 
-### 1.5.20 Ensure That Compute Instances Do Not Have Public IP Addresses
-**Platform:** Google
+### 1.5.20 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.9)
 
-**Rationale:** Compute instances should not be configured with external IP addresses to reduce the attack surface. Instances should use Cloud NAT or a load balancer for outbound and inbound connectivity respectively.
-
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.9
-
-**Evidence**
-
-**From Google Cloud Console:**
-
-1. Go to `Compute Engine` > `VM instances`.
-2. For each instance, click on the instance name.
-3. Under `Network interfaces`, verify that `External IP` is set to `None`.
-
-**From Command Line:**
-
-```
-gcloud compute instances list --format="table(name,zone,networkInterfaces[0].accessConfigs[0].natIP)"
-```
-
-Verify that no instances have an external IP address assigned.
-
-**Verification**
-
-Evidence or test output indicates that no compute instances have public IP addresses assigned.
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.9 (was: Ensure That Compute Instances Do Not Have Public IP Addresses)
 
 ---
 
@@ -467,7 +434,7 @@ Evidence or test output indicates that no compute instances have public IP addre
 
 The default Compute Engine service account is named `[PROJECT_NUMBER]-compute@developer.gserviceaccount.com`.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.1
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.1
 
 **Evidence**
 
@@ -517,7 +484,7 @@ Evidence or test output indicates that no VM instance is configured to use the d
 
 When an instance is configured with `Compute Engine default service account` with Scope `Allow full access to all Cloud APIs`, based on IAM roles assigned to the user(s) accessing Instance, it may allow user to perform cloud operations/API calls that user is not supposed to perform leading to successful privilege escalation.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.2
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.2
 
 **Evidence**
 
@@ -573,7 +540,7 @@ The interactive serial console does not support IP-based access restrictions suc
 
 Therefore interactive serial console support should be disabled.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.5
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.5
 
 **Evidence**
 
@@ -639,7 +606,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 
 **Rationale:** Enabling osLogin ensures that SSH keys used to connect to instances are mapped with IAM users. Revoking access to an IAM user will revoke all the SSH keys associated with that particular user. It facilitates centralized and automated SSH key pair management which is useful in handling cases like response to compromised SSH key pairs and/or revocation of external/third-party/Vendor users.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.4
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.4
 
 **Evidence**
 
@@ -670,30 +637,9 @@ Evidence or test output indicates that all compute instances are configured with
 
 ---
 
-### 1.8.3 Ensure Compute Instances Are Launched With Shielded VM Enabled
-**Platform:** Google
+### 1.8.3 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.8)
 
-**Rationale:** Shielded VMs are virtual machines hardened with a set of security controls: Secure Boot, vTPM, and Integrity Monitoring. These provide verifiable integrity of the VM boot process and protection against rootkits and bootkits.
-
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.8
-
-**Evidence**
-
-**From Google Cloud Console:**
-
-1. Go to `Compute Engine` > `VM instances`.
-2. For each instance, click on the instance name.
-3. Under `Security and access`, verify that `Secure Boot`, `vTPM`, and `Integrity Monitoring` are all enabled.
-
-**From Command Line:**
-
-```
-gcloud compute instances list --format="table(name,zone,shieldedInstanceConfig.enableSecureBoot,shieldedInstanceConfig.enableVtpm,shieldedInstanceConfig.enableIntegrityMonitoring)"
-```
-
-**Verification**
-
-Evidence or test output indicates that all compute instances have Shielded VM fully enabled (Secure Boot, vTPM, and Integrity Monitoring).
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.8 (was: Ensure Compute Instances Are Launched With Shielded VM Enabled)
 
 # 2 Identity and Access Management
 ## 2.3 Establish and Maintain Contact Information for Reporting Security Incidents
@@ -717,7 +663,7 @@ As time goes by -- and processes and people change within an organization -- it'
 
 **Rationale:** Many Google Cloud services, such as Cloud Billing, send out notifications to share important information with Google Cloud users. By default, these notifications are sent to members with certain Identity and Access Management (IAM) roles. With Essential Contacts, you can customize who receives notifications by providing your own list of contacts.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.16
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.17
 
 **Evidence**
 
@@ -784,7 +730,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 
 **Rationale:** It is recommended to use the Secret Manager, because environment variables are stored unencrypted, and accessible for all users who have access to the code.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.17
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.18
 
 **Evidence**
 
@@ -884,7 +830,7 @@ Based on business needs, there could be multiple user-managed service accounts c
 
 In order to implement `least privileges` best practices, IAM users should not be assigned the `Service Account User` or `Service Account Token Creator` roles at the project level. Instead, these roles should be assigned to a user for a specific service account, giving that user access to the service account. The `Service Account User` allows a user to bind a service account to a long-running job service, whereas the `Service Account Token Creator` role allows a user to directly impersonate (or assert) the identity of a service account.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.6
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.7
 
 **Evidence**
 
@@ -923,7 +869,7 @@ Evidence or test output indicates that IAM users are not assigned the service ac
 
 **Rationale:** Granting permissions to `allUsers` or `allAuthenticatedUsers` allows anyone to access the dataset. Such access might not be desirable if confidential data is stored at the location. In this case, ensure that anonymous and/or public access to a Cloud KMS `cryptokey` is not allowed.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.9
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.10
 
 **Evidence**
 
@@ -960,7 +906,7 @@ Evidence or test output indicates that cloud KML cryptokeys are not anonymously 
 
 **Rationale:** Google Cloud Key Management Service stores cryptographic keys in a hierarchical structure designed for access control management. Rotation of encryption keys reduces the exposure if a key is compromised, as data encrypted with a new key version cannot be accessed with a previous key version.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.10
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.11
 
 **Evidence**
 
@@ -1003,7 +949,7 @@ Establish and maintain a secure configuration process for enterprise assets (end
 
 **Rationale:** User-managed service account keys increase the risk of credential exposure. GCP-managed keys are automatically rotated by Google and cannot be downloaded, reducing the attack surface.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.4
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.5
 
 **Evidence**
 
@@ -1046,7 +992,7 @@ Ensuring that dormant accounts are disabled when they're no longer needed reduce
 
 **Rationale:** Rotating service account keys reduces the window of opportunity for a compromised key to be used. User-managed keys are not automatically rotated by GCP and must be managed manually.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.7
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.8
 
 **Evidence**
 
@@ -1090,7 +1036,7 @@ As a matter of good practice, users who can take administrative actions should u
 
 **Rationale:** Service accounts represent service-level security of the Resources (application or a VM) which can be determined by the roles assigned to it. Enrolling ServiceAccount with Admin rights gives full access to an assigned application or a VM. A ServiceAccount Access holder can perform critical actions like delete, update change settings, etc. without user intervention. For this reason, it's recommended that service accounts not have Admin rights.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.5
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.6
 
 **Evidence**
 
@@ -1128,6 +1074,70 @@ This requirement is only applicable to `User-Managed user-created` service accou
 
 Evidence or test output indicates that the service account has no admin privileges.
 
+---
+
+### 2.11.26 Ensure Super Admin Email Address Is Not Tied To A Single User
+**Platform:** Google
+
+**Rationale:** Using a dedicated email address for super admin accounts rather than individual user emails significantly reduces the risk of phishing attacks, as individual user accounts receive daily business emails and are high-value phishing targets, while a dedicated super admin email address not used for daily communications has minimal exposure to credential compromise. In addition, dedicated super admin accounts can enforce stronger authentication requirements such as hardware security keys and shorter session timeouts without impacting day-to-day productivity of regular user accounts. When employees leave the organization or change roles, super admin access remains continuous through the dedicated account rather than being tied to departing personnel, ensuring operational continuity. Separating super admin access from daily user activities prevents accidental misuse of elevated privileges and provides clear audit separation between routine work and administrative actions, supporting segregation of duties.
+
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.1.1
+
+**Evidence**
+
+**From Google Cloud Console:**
+
+From Google Cloud Admin Console
+1. Navigate to the Google Admin console at https://admin.google.com
+2. Go to Account --> Admin roles in the left navigation menu
+3. Click on Super Admin role
+4. Review the list of users assigned the Super Admin role
+5. Verify that:
+- The super admin role is assigned to a dedicated email address (e.g., gcp- superadmin@company.com, cloud-admin@company.com)
+- Individual user email addresses (e.g., john.doe@company.com, jane.smith@company.com) are NOT assigned the Super Admin role directly Non-compliant examples:
+- john.doe@company.com assigned Super Admin role
+- jane.smith@company.com assigned Super Admin role Compliant examples:
+- gcp-superadmin@company.com assigned Super Admin role
+- cloud-admin@company.com assigned Super Admin role
+
+**Verification**
+
+Evidence confirms that Google Workspace / Cloud Identity Super Admin accounts use dedicated role-based email addresses rather than an individual's personal corporate email address.
+
+---
+
+### 2.11.27 Ensure Super Admin Account Is Not Used For Google Cloud Administration
+**Platform:** Google
+
+**Rationale:** Separating super admin accounts from GCP administration is critical because Super Admin privileges are irrevocable and can override almost any setting in both Workspace and GCP. If a super admin account is granted GCP permissions and compromised through phishing, an attacker gains full control over both the email domain and the entire cloud infrastructure. Identity management (super admin) and cloud resource management (GCP IAM roles) are distinct operational domains requiring different access patterns and security controls. Super admin accounts not granted GCP IAM permissions cannot be used to directly manipulate cloud resources even if compromised, limiting blast radius to identity management functions only. GCP administrators should use regular Workspace user accounts with only the specific GCP IAM roles needed for their cloud responsibilities, not super admin privileges which extend to email, calendar, and identity systems. This separation enforces least privilege and reduces the attack surface by ensuring the most powerful account type (super admin) is isolated from daily cloud operations.
+
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.1.2
+
+**Evidence**
+
+**From Google Cloud Console:**
+
+From Google Cloud Admin Console
+1. Navigate to Google Admin console at https://admin.google.com
+2. Go to Account → Admin roles
+3. Click on Super Admin role
+4. Note all user accounts assigned the Super Admin role
+5. Navigate to Google Cloud Console at https://console.cloud.google.com
+6. Go to IAM & Admin → IAM
+7. At the organization level, click the organization dropdown at the top and select your organization
+8. In the Permissions tab, review all IAM policy bindings
+9. Verify that:
+- None of the super admin user accounts identified in step 4 appear in the IAM permissions list
+- Super admin accounts have NO IAM roles granted at organization, folder, or project levels
+10. To audit at folder and project levels:
+- Navigate to IAM & Admin → IAM for each folder
+- Navigate to IAM & Admin → IAM for each project
+- Verify super admin accounts do not appear in any IAM bindings
+
+**Verification**
+
+Evidence confirms that Google Workspace / Cloud Identity Super Admin accounts are not granted Google Cloud IAM roles or used for routine Google Cloud administration.
+
 ## 2.12 Centralize Account Management
 
 ### Description
@@ -1149,7 +1159,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 
 **Rationale:** It is recommended fully-managed corporate Google accounts be used for increased visibility, auditing, and controlling access to Cloud Platform resources. Email accounts based outside of the user's organization, such as personal accounts, should not be used for business purposes.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.1
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.2
 
 **Evidence**
 
@@ -1206,7 +1216,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 
 **Rationale:** Multi-factor authentication requires more than one mechanism to authenticate a user. This secures user logins from attackers exploiting stolen or weak credentials.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 1.2
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 1.3
 
 **Evidence**
 
@@ -1247,7 +1257,7 @@ It is necessary to first identify the systems and devices that need to be secure
 
 It is recommended that GCP Cloud Asset Inventory be enabled for all GCP projects.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 2.13
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.14
 
 **Evidence**
 
@@ -1297,24 +1307,9 @@ Patching remediates known vulnerabilities. Using automation makes this process r
 
 ---
 
-### 3.7.2 Ensure the Latest Operating System Updates Are Installed On Your Virtual Machines in All Projects
-**Platform:** Google
+### 3.7.2 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 4.12)
 
-**Rationale:** Keeping operating systems up to date is essential for security. Unpatched systems are vulnerable to known exploits. Google Cloud's VM Manager provides OS patch management capabilities to help ensure VMs are patched.
-
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 4.12
-
-**Evidence**
-
-**From Google Cloud Console:**
-
-1. Navigate to `Compute Engine` > `VM Manager` > `OS patch management`.
-2. Review the patch compliance status for all VMs.
-3. Verify that all VMs have recent OS patches applied.
-
-**Verification**
-
-Evidence or test output indicates that all virtual machines have the latest operating system updates installed, or that OS patch management is configured and reporting compliance.
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 4.12 (was: Ensure the Latest Operating System Updates Are Installed On Your Virtual Machines in All Projects)
 
 ## 3.9 Conduct Audit Log Reviews
 
@@ -1359,7 +1354,7 @@ It is recommended to have an effective default audit config configured in such a
 3. Logs should be captured for all users, i.e., there are no exempted users in any of the audit config sections. This will ensure overriding the audit config will not contradict the requirement.
 
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 2.1
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.1
 
 **Evidence**
 
@@ -1418,7 +1413,7 @@ Evidence or test output indicates that cloud audit logging is enabled comprehens
 
 Note: For full capture of DNS, firewall must block egress UDP/53 (DNS) and TCP/443 (DNS over HTTPS) to prevent client from using external DNS name server for resolution.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 2.12
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.13
 
 **Evidence**
 
@@ -1483,7 +1478,7 @@ Having log files of what actions have taken place by users and also system event
 * Adding `role\Owner` to a user/service-account
 * Removing a user/Service account from `role\Owner`
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 2.4
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.5
 
 **Evidence**
 
@@ -1579,7 +1574,7 @@ Evidence or test output indicates that log metric filter(s) and alert(s) exist f
 
 Configuring the metric filter and alerts for audit configuration changes ensures the recommended state of audit configuration is maintained so that all activities in the project are audit-able at any point in time.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 2.5
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.6
 
 **Evidence**
 
@@ -1665,7 +1660,7 @@ Evidence or test output indicates that log metric filter(s) and alert(s) exist f
 
 **Rationale:** Google Cloud IAM provides predefined roles that give granular access to specific Google Cloud Platform resources and prevent unwanted access to other resources. However, to cater to organization-specific needs, Cloud IAM also provides the ability to create custom roles. Project owners and administrators with the Organization Role Administrator role or the IAM Role Administrator role can create custom roles. Monitoring role creation, deletion and updating activities will help in identifying any over-privileged role at early stages.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 2.6
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.7
 
 **Evidence**
 
@@ -1785,33 +1780,65 @@ Evidence or test output indicates that buckets that store audit logs are configu
 
 ---
 
-### 3.10.8 Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock
+### 3.10.8 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 2.4)
+
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.4 (was: Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock)
+
+---
+
+### 3.10.13 Ensure Google Workspace/Cloud Identity Data Sharing with Google Cloud is Enabled for Admin Audit Logging
 **Platform:** Google
 
-**Rationale:** Log sinks export log entries to destinations such as Cloud Storage buckets. Configuring retention policies with Bucket Lock on these buckets ensures that logs cannot be deleted or modified before the retention period expires, supporting compliance and forensic requirements.
+**Rationale:** Without centralized logging of identity provider events, security teams cannot easily correlate Workspace/Identity administrative changes with GCP resource changes. If a Super Admin account is compromised, the audit trail must be preserved in a secure, centralized location to prevent an attacker from deleting evidence within the Workspace console.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 2.3
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.2
 
 **Evidence**
 
 **From Google Cloud Console:**
 
-1. Navigate to `Logging` > `Log Router` to identify log sink destinations.
-2. For each Cloud Storage bucket used as a log sink destination, navigate to `Cloud Storage` > `Buckets`.
-3. Click on the bucket name, then go to `Protection` tab.
-4. Verify that a retention policy is configured and Bucket Lock is enabled.
-
-**From Command Line:**
-
-```
-gsutil retention get gs://<bucket_name>
-```
-
-Verify that the retention policy is set and the bucket is locked.
+1. Log in to the Google Admin Console as a Super Admin.
+2. From the Home page, go to Account > Account settings.
+3. Click on the Legal and compliance section.
+4. Locate the setting titled Sharing options - Google Cloud Platform Sharing Options.
+- Verify that the status is set to Enabled.
 
 **Verification**
 
-Evidence or test output indicates that log export buckets have retention policies configured with Bucket Lock enabled.
+Evidence confirms that Google Workspace / Cloud Identity data sharing with Google Cloud is enabled so Workspace admin audit logs flow into Cloud Logging.
+
+---
+
+### 3.10.14 Ensure That Sinks Are Configured for All Log Entries
+**Platform:** Google
+
+**Rationale:** Log entries are held in Cloud Logging. To aggregate logs, export them to a SIEM. To keep them longer, it is recommended to set up a log sink. Exporting involves writing a filter that selects the log entries to export, and choosing a destination in Cloud Storage, BigQuery, or Cloud Pub/Sub. The filter and destination are held in an object called a sink. To ensure all log entries are exported to sinks, ensure that there is no filter configured for a sink. Sinks can be created in projects, organizations, folders, and billing accounts.
+
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 2.3
+
+**Evidence**
+
+**From Google Cloud Console:**
+
+1. Go to Logs Router by visiting https://console.cloud.google.com/logs/router.
+2. For every sink, click the 3-dot button for Menu options and select View sink details.
+3. Ensure there is at least one sink with an empty Inclusion filter.
+4. Additionally, ensure that the resource configured as Destination exists.
+
+**From Command Line:**
+
+1. Ensure that a sink with an empty filter exists. List the sinks for the project, folder or organization. If sinks are configured at a folder or organization level, they do not need to be configured for each project:
+
+```bash
+gcloud logging sinks list --folder=FOLDER_ID | --organization=ORGANIZATION_ID | --
+```
+
+project=PROJECT_ID The output should list at least one sink with an empty filter.
+2. Additionally, ensure that the resource configured as Destination exists. See https://cloud.google.com/sdk/gcloud/reference/beta/logging/sinks/list for more information.
+
+**Verification**
+
+Evidence or `gcloud logging sinks list` output confirms that at least one active Cloud Logging sink with an empty (catch-all) inclusion filter exports all log entries to a durable destination.
 
 # 4 Networking
 ## 4.1 Encrypt Confidential Data in Transit
@@ -1835,7 +1862,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 
 **Rationale:** Load balancers are used to efficiently distribute traffic across multiple servers. Both SSL proxy and HTTPS load balancers are external load balancers, meaning they distribute traffic from the Internet to a GCP network. GCP customers can configure load balancer SSL policies with a minimum TLS version (1.0, 1.1, or 1.2) that clients can use to establish a connection, along with a profile (Compatible, Modern, Restricted, or Custom) that specifies permissible cipher suites. To comply with users using outdated protocols, GCP load balancers can be configured to permit insecure cipher suites. In fact, the GCP default SSL policy uses a minimum TLS version of 1.0 and a Compatible profile, which allows the widest range of insecure cipher suites. As a result, it is easy for customers to configure a load balancer without even knowing that they are permitting outdated cipher suites.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 3.9
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 3.11
 
 **Evidence**
 
@@ -1962,7 +1989,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 
 **Rationale:** Legacy networks have a single network IPv4 prefix range and a single gateway IP address for the whole network. The network is global in scope and spans all cloud regions. Subnetworks cannot be created in a legacy network and are unable to switch from legacy to auto or custom subnet networks. Legacy networks can have an impact for high network traffic projects and are subject to a single point of contention or failure.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 3.2
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 3.2
 
 **Evidence**
 
@@ -2002,7 +2029,7 @@ Evidence or test output indicates that no project contains a network having the 
 **Platform:** Google
 **Rationale:** Domain Name System Security Extensions (DNSSEC) adds security to the DNS protocol by enabling DNS responses to be validated. Having a trustworthy DNS that translates a domain name like www.example.com into its associated IP address is an increasingly important building block of today’s web-based applications. Attackers can hijack this process of domain/IP lookup and redirect users to a malicious site through DNS hijacking and man-in-the-middle attacks. DNSSEC helps mitigate the risk of such attacks by cryptographically signing DNS records. As a result, it prevents attackers from issuing fake DNS responses that may misdirect browsers to nefarious websites.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 3.3
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 3.3
 
 **Evidence**
 
@@ -2052,7 +2079,7 @@ Evidence or test output indicates that DNSSEC is enabled for all managed zones h
 
 The algorithm used for key signing should be a recommended one and it should be strong. When enabling DNSSEC for a managed zone, or creating a managed zone with DNSSEC, the user can select the DNSSEC signing algorithms and the denial-of-existence type. Changing the DNSSEC settings is only effective for a managed zone if DNSSEC is not already enabled. If there is a need to change the settings for a managed zone where it has been enabled, turn DNSSEC off and then re-enable it with different settings.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 3.4
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 3.4
 
 **Evidence**
 
@@ -2075,7 +2102,7 @@ Evidence or test output indicates that RSASHA1 is not used for the key-signing k
 
 The algorithm used for key signing should be a recommended one and it should be strong. When enabling DNSSEC for a managed zone, or creating a managed zone with DNSSEC, the DNSSEC signing algorithms and the denial-of-existence type can be selected. Changing the DNSSEC settings is only effective for a managed zone if DNSSEC is not already enabled. If the need exists to change the settings for a managed zone where it has been enabled, turn DNSSEC off and then re-enable it with different settings.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 3.5
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 3.5
 
 **Evidence**
 
@@ -2141,7 +2168,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 
 **Rationale:** Allowing anonymous or public access grants permissions to anyone to access bucket content. Such access might not be desired if you are storing any confidential data. Hence, ensure that anonymous or public access to a bucket is not allowed.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 5.1
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 5.1
 
 **Evidence**
 
@@ -2213,7 +2240,7 @@ Evidence or test output indicates that all cloud storage buckets are configured 
 
 **Rationale:** Granting permissions to `allUsers` or `allAuthenticatedUsers` on BigQuery datasets provides access to anyone on the internet or any authenticated GCP user. Access to datasets should be granted on a per-user or per-group basis to ensure proper access control.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 7.1
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 7.1
 
 **Evidence**
 
@@ -2251,31 +2278,9 @@ Establish and maintain a secure configuration process for enterprise assets (end
 
 ---
 
-### 5.5.6 Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled
-**Platform:** Google
+### 5.5.6 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 5.2)
 
-**Rationale:** Uniform bucket-level access simplifies access management by disabling object-level ACLs and using only IAM policies for access control. This reduces the risk of misconfiguration from having multiple access control systems.
-
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 5.2
-
-**Evidence**
-
-**From Google Cloud Console:**
-
-1. Navigate to `Cloud Storage` > `Buckets`.
-2. For each bucket, click on the bucket name.
-3. Go to the `Permissions` tab.
-4. Verify that `Access control` is set to `Uniform`.
-
-**From Command Line:**
-
-```
-gcloud storage buckets describe gs://<bucket_name> --format="value(iamConfiguration.uniformBucketLevelAccess.enabled)"
-```
-
-**Verification**
-
-Evidence or test output indicates that all Cloud Storage buckets have uniform bucket-level access enabled.
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 5.2 (was: Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled)
 
 # 6 Database Services
 ## 6.1 Use Standard Hardening Configuration Templates for Application Infrastructure
@@ -2303,7 +2308,7 @@ To explicitly cause the server to refuse LOAD DATA LOCAL statements (regardless 
 
 Due to security issues associated with the `local_infile` flag, it is recommended to disable it. This requirement is applicable to MySQL database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.1.3
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.1.3
 
 **Evidence**
 
@@ -2362,7 +2367,7 @@ Unauthorized scripts can be used by malicious users to take over a system or tak
 
 **Rationale:** `external scripts enabled` allows the execution of scripts with certain remote language extensions. This property is OFF by default. When Advanced Analytics Services is installed, setup can optionally set this property to true. As the External Scripts Enabled feature allows scripts external to SQL such as files located in an R library to be executed, which could adversely affect the security of the system, hence this should be disabled. This requirement is applicable to SQL Server database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.3.1
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.3.1
 
 **Evidence**
 
@@ -2411,7 +2416,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 
 **Rationale:** SQL database connections if successfully trapped (MITM); can reveal confidential data like credentials, database queries, query outputs etc. For security, it is recommended to always use SSL encryption when connecting to your instance. This requirement is applicable for Postgresql, MySql generation 1, MySql generation 2 and SQL Server 2017 instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.4
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.4
 
 **Evidence**
 
@@ -2465,7 +2470,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 
 An authorized network should not have IPs/networks configured to `0.0.0.0/0` which will allow access to the instance from anywhere in the world. Note that authorized networks apply only to instances with public IPs.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.5
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.5
 
 **Evidence**
 
@@ -2504,7 +2509,7 @@ Evidence or test output indicates that no Cloud SQL Database instances allow ing
 
 **Rationale:** 'skip_show_database' database flag prevents people from using the SHOW DATABASES statement if they do not have the SHOW DATABASES privilege. This can improve security if you have concerns about users being able to see databases belonging to other users. Its effect depends on the SHOW DATABASES privilege: If the variable value is ON, the SHOW DATABASES statement is permitted only to users who have the SHOW DATABASES privilege, and the statement displays all database names. If the value is OFF, SHOW DATABASES is permitted to all users, but displays the names of only those databases for which the user has the SHOW DATABASES or other privilege. This requirement is applicable to Mysql database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.1.2
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.1.2
 
 **Evidence**
 
@@ -2549,7 +2554,7 @@ Evidence or test output indicates that all Cloud SQL MySQL instance(s) have the 
 
 **Rationale:** Use the `cross db ownership` for chaining option to configure cross-database ownership chaining for an instance of Microsoft SQL Server. This server option allows you to control cross-database ownership chaining at the database level or to allow cross-database ownership chaining for all databases. Enabling `cross db ownership` is not recommended unless all of the databases hosted by the instance of SQL Server must participate in cross-database ownership chaining and you are aware of the security implications of this setting. This requirement is applicable to SQL Server database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.3.2
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.3.2
 
 **Evidence**
 
@@ -2584,7 +2589,7 @@ Evidence or test output indicates that all Cloud SQL SQL Server instance(s) have
 
 **Rationale:** A contained database includes all database settings and metadata required to define the database and has no configuration dependencies on the instance of the Database Engine where the database is installed. Users can connect to the database without authenticating a login at the Database Engine level. Isolating the database from the Database Engine makes it possible to easily move the database to another instance of SQL Server. Contained databases have some unique threats that should be understood and mitigated by SQL Server Database Engine administrators. Most of the threats are related to the USER WITH PASSWORD authentication process, which moves the authentication boundary from the Database Engine level to the database level, hence this is recommended to disable this flag. This requirement is applicable to SQL Server database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.3.7
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.3.7
 
 **Evidence**
 
@@ -2635,7 +2640,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 
 A user can override these defaults by using the SET statement. You can configure user options dynamically for new logins. After you change the setting of user options, new login sessions use the new setting; current login sessions are not affected. This requirement is applicable to SQL Server database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.3.4
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.3.4
 
 **Evidence**
 
@@ -2670,7 +2675,7 @@ Evidence or test output indicates that all Cloud SQL SQL Server instance(s) do n
 
 **Rationale:** Microsoft SQL Trace Flags are frequently used to diagnose performance issues or to debug stored procedures or complex computer systems, but they may also be recommended by Microsoft Support to address behavior that is negatively impacting a specific workload. All documented trace flags and those recommended by Microsoft Support are fully supported in a production environment when used as directed. `3625(trace log)` Limits the amount of information returned to users who are not members of the sysadmin fixed server role, by masking the parameters of some error messages using '******'. Setting this in a Google Cloud flag for the instance allows for security through obscurity and prevents the disclosure of sensitive information, hence it is recommended to set this flag globally to on to prevent the flag having been left off, or changed by bad actors. This requirement is applicable to SQL Server database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.3.6
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.3.6
 
 **Evidence**
 
@@ -2705,7 +2710,7 @@ Evidence or test output indicates that all Cloud SQL SQL Server instance(s) have
 
 **Rationale:** The `user connections` option specifies the maximum number of simultaneous user connections allowed on a SQL Server instance. Setting this to 0 (the default) means the maximum number of user connections is determined automatically. Explicitly setting a non-zero value could inadvertently limit legitimate connections to the database.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.3.3
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.3.3
 
 **Evidence**
 
@@ -2728,6 +2733,38 @@ Review `settings.databaseFlags`. If a flag with name `user connections` exists, 
 
 Evidence or test output indicates that the `user connections` flag is set to a non-limiting value (0 or default) for all Cloud SQL SQL Server instances.
 
+---
+
+### 6.6.5 Ensure Cloud SQL Database Instances Have Deletion Protection Enabled
+**Platform:** Google
+
+**Rationale:** Cloud SQL instances without deletion protection can be permanently deleted with a single API call or console action, allowing compromised credentials, operational errors, or malicious insiders to cause catastrophic data loss. Deletion protection provides a critical safeguard against inadvertent or malicious deletion of production databases. By requiring deliberate action to disable deletion protection before an instance can be deleted, organizations mitigate risks associated with accidental data deletion and enhance the overall resilience of their data storage platform. This control is particularly important for production workloads where data loss could result in significant business disruption, regulatory compliance violations, and reputational damage.
+
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.9
+
+**Evidence**
+
+**From Command Line:**
+
+1. List all Cloud SQL database instances to identify those without deletion protection:
+
+```bash
+gcloud sql instances list --format="table(name,settings.deletionProtectionEnabled)"
+```
+
+2. For each instance, verify deletion protection is enabled:
+
+```bash
+gcloud sql instances describe <INSTANCE_NAME> \
+--format="value(settings.deletionProtectionEnabled)"
+```
+
+The command should return True. If it returns False or empty, deletion protection is not enabled.
+
+**Verification**
+
+Evidence or `gcloud sql instances describe` output confirms that `deletionProtectionEnabled` is set to `true` on all in-scope Cloud SQL instances.
+
 ## 6.8 Securely Manage Enterprise Assets and Software
 
 ### Description
@@ -2744,55 +2781,9 @@ Secure management of assets and software guards against malicious users from bei
 
 ---
 
-### 6.8.1 Ensure Instance IP assignment is set to private
-**Platform:** Google
+### 6.8.1 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 6.7)
 
-**Rationale:** Setting database access only to private will reduce attack surface.
-
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.6
-
-**Evidence**
-
-**From Google Cloud Console**
-
-
-
-1. In the Google Cloud console, go to the `Cloud SQL Instances` page.
-2. Open the `Overview page` of an instance by clicking the instance name.
-3. Look for a field labeled `Private IP address` This field will only show if the Private IP option is checked. The IP listed should be in the private IP space.
-
-**From Google Cloud CLI**
-
-
-
-1. List cloud SQL instances
-
-
-```
-gcloud sql instances list --format="json" | jq '.[] | .connectionName,.ipAddresses'
-```
-
-
-Each instance listed should have a `type` of `PRIVATE`.
-
-
-
-2. If you want to view a specific instance, note the <INSTANCE_NAME>(s) listed and run the following.
-
-
-```
-gcloud sql instances describe <INSTANCE_NAME> --format="json" | jq '.ipAddresses'
-Type should be "PRIVATE"
- {
- "ipAddress": "10.21.0.2",
- "type": "PRIVATE"
- }
-```
-
-
-**Verification**
-
-Evidence or test output indicates that all Cloud SQL instances have an IP Address of private.
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.7 (was: Ensure Instance IP assignment is set to private)
 
 ## 6.9 Manage Default Accounts on Enterprise Assets and Software
 
@@ -2815,7 +2806,7 @@ Products typically ship with insecure defaults that, if not configured securely,
 
 **Rationale:** At the time of MySQL Instance creation, not providing an administrative password allows anyone to connect to the SQL database instance with administrative privileges. The root password should be set to ensure only authorized users have these privileges.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.1.1
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.1.1
 
 **Evidence**
 
@@ -2880,7 +2871,7 @@ Uninstalling and disabling unnecessary services reduces the target area of your 
 
 **Rationale:** The `remote access` option controls the execution of stored procedures from local or remote servers on which instances of SQL Server are running. The default value for this option is 1. This grants permission to run local stored procedures from remote servers or remote stored procedures from the local server. To prevent local stored procedures from being run from a remote server or remote stored procedures from being run on the local server, this must be disabled. The Remote Access option controls the execution of local stored procedures on remote servers or remote stored procedures on local servers. 'Remote access' functionality can be abused to launch a Denial-of-Service (DoS) attack on remote servers by off-loading query processing to a target, hence this should be disabled. This requirement is applicable to SQL Server database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.3.5
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.3.5
 
 **Evidence**
 
@@ -2908,6 +2899,59 @@ gcloud sql instances list --format=json | jq '.settings.databaseFlags[] | select
 
 Evidence or test output indicates that all Cloud SQL SQL Server instance(s) have the `remote access` database flag configured to off.
 
+## 6.11 Centralize Account Management
+
+### Description
+
+Centralize account management through a directory or identity service.
+
+
+### Rationale
+
+Centralizing makes administration simpler and therefore reduces risks related to unauthorized account creation or usage.
+
+### Audit
+
+---
+
+### 6.11.2 Ensure Cloud SQL Database Instances Have IAM Database Authentication Enabled
+**Platform:** Google
+
+**Rationale:** IAM database authentication eliminates static database passwords by using short-lived IAM tokens for database access. This provides automatic credential rotation, centralized access control through Cloud IAM, and immediate revocation capabilities without password distribution across applications. Database access is correlated with GCP IAM principals in Cloud Logging, enabling better audit trails and attribution of database queries to specific service accounts or users. This recommendation is applicable to Cloud SQL for PostgreSQL and MySQL instances.
+
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.6
+
+**Evidence**
+
+**From Command Line:**
+
+1. List all Cloud SQL instances:
+
+```bash
+gcloud sql instances list
+```
+
+2. For every PostgreSQL instance, verify the IAM authentication flag is enabled:
+
+```bash
+gcloud sql instances describe stormsql --format="json" | jq
+'.settings.databaseFlags[] | select(.name=="cloudsql.iam_authentication")'
+```
+
+The command should return: { "name": "cloudsql.iam_authentication", "value": "on" } If the command returns no output, the flag is not set.
+3. For every MySQL instance, verify the IAM authentication flag is enabled:
+
+```bash
+gcloud sql instances describe <INSTANCE_NAME> --format="json" | jq
+'.settings.databaseFlags[] | select(.name=="cloudsql_iam_authentication")'
+```
+
+The command should return: { "name": "cloudsql_iam_authentication", "value": "on" } If the command returns no output, the flag is not set.
+
+**Verification**
+
+Evidence or `gcloud sql instances describe` output confirms that IAM database authentication (`cloudsql_iam_authentication`) is enabled on all supported in-scope Cloud SQL instances.
+
 ## 6.12 Perform Automated Application Patch Management
 
 ### Description
@@ -2929,7 +2973,7 @@ Patching remediates known vulnerabilities. Using automation makes this process r
 
 **Rationale:** Automated backups help ensure that database instances can be restored in the event of data loss, corruption, or other incidents. Regular automated backups are a fundamental part of a disaster recovery strategy.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.7
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.8
 
 **Evidence**
 
@@ -2973,7 +3017,7 @@ Detailed logs with timestamps provide a record of user activity, system events, 
 
 **Rationale:** PostgreSQL does not log attempted connections by default. Enabling the `log_connections` setting will create log entries for each attempted connection as well as successful completion of client authentication which can be useful in troubleshooting issues and to determine any unusual connection attempts to the server. This requirement is applicable to PostgreSQL database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.2
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.2
 
 **Evidence**
 
@@ -3009,7 +3053,7 @@ Evidence or test output indicates that all Cloud SQL PostgreSQL instance(s) have
 
 **Rationale:** PostgreSQL does not log session details such as duration and session end by default. Enabling the `log_disconnections` setting will create log entries at the end of each session which can be useful in troubleshooting issues and determine any unusual activity across a time period. The `log_disconnections` and `log_connections` work hand in hand and generally, the pair would be enabled/disabled together. This requirement is applicable to PostgreSQL database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.3
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.3
 
 **Evidence**
 
@@ -3047,7 +3091,7 @@ Evidence or test output indicates that all Cloud SQL PostgreSQL instance(s) have
 
 This requirement is applicable to PostgreSQL database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.5
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.5
 
 **Evidence**
 
@@ -3083,7 +3127,7 @@ Evidence or test output indicates that all Cloud SQL PostgreSQL instance(s) have
 
 **Rationale:** Auditing helps in troubleshooting operational problems and also permits forensic analysis. If `log_min_error_statement` is not set to the correct value, messages may not be classified as error messages appropriately. Considering general log messages as error messages would make it difficult to find actual errors and considering only stricter severity levels as error messages may skip actual errors to log their SQL statements. The `log_min_error_statement` flag should be set to `ERROR` or stricter. This requirement is applicable to PostgreSQL database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.6
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.6
 
 **Evidence**
 
@@ -3119,7 +3163,7 @@ Evidence or test output indicates that all Cloud SQL PostgreSQL instance(s) have
 
 **Rationale:** Logging SQL statements may include sensitive information that should not be recorded in logs. This requirement is applicable to PostgreSQL database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.7
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.7
 
 **Evidence**
 
@@ -3155,7 +3199,7 @@ Evidence or test output indicates that all Cloud SQL PostgreSQL instance(s) have
 
 **Rationale:** As numerous other requirements in this section consist of turning on flags for logging purposes, your organization will need a way to manage these logs. You may have a solution already in place. If you do not, consider installing and enabling the open source pgaudit extension within PostgreSQL and enabling its corresponding flag of `cloudsql.enable_pgaudit`. This flag and installing the extension enables database auditing in PostgreSQL through the open-source pgAudit extension. This extension provides detailed session and object logging to comply with government, financial, & ISO standards and provides auditing capabilities to mitigate threats by monitoring security events on the instance. Enabling the flag and settings later in this requirement will send these logs to Google Logs Explorer so that you can access them in a central location. This requirement is applicable only to PostgreSQL database instances.
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.8
+**External Reference:** CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.8
 
 **Evidence**
 
@@ -3236,62 +3280,13 @@ Evidence or test output indicates that all Cloud SQL PostgreSQL instance(s) have
 
 ---
 
-### 6.15.11 Ensure 'Log_error_verbosity' Database Flag for Cloud SQL PostgreSQL Instance Is Set to 'DEFAULT' or Stricter
-**Platform:** Google
+### 6.15.11 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 6.2.1)
 
-**Rationale:** The `log_error_verbosity` flag controls the amount of detail written to the server log for each message that is logged. Setting this to at least DEFAULT (or VERBOSE for more detail) ensures that sufficient information is captured for debugging and security monitoring.
-
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.1
-
-**Evidence**
-
-**From Google Cloud Console:**
-
-1. Go to `SQL` in the Cloud Console.
-2. Select each PostgreSQL instance.
-3. Navigate to the `Flags` section.
-4. Verify that `log_error_verbosity` is set to `DEFAULT` or `VERBOSE`.
-
-**From Command Line:**
-
-```
-gcloud sql instances list --format="value(name)" | while read INSTANCE; do
-  echo "Instance: $INSTANCE"
-  gcloud sql instances describe $INSTANCE --format="value(settings.databaseFlags)"
-done
-```
-
-**Verification**
-
-Evidence or test output indicates that the `log_error_verbosity` flag is set to `DEFAULT` or `VERBOSE` (not `TERSE`) for all Cloud SQL PostgreSQL instances.
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.1 (was: Ensure 'Log_error_verbosity' Database Flag for Cloud SQL PostgreSQL Instance Is Set to 'DEFAULT' or Stricter)
 
 ---
 
-### 6.15.12 Ensure 'Log_statement' Database Flag for Cloud SQL PostgreSQL Instance Is Set Appropriately
-**Platform:** Google
+### 6.15.12 REMOVED — Reclassified to Level 2 in CIS GCP Foundation v5.0.1 (Section 6.2.4)
 
-**Rationale:** The `log_statement` flag controls which SQL statements are logged. Setting this to `ddl`, `mod`, or `all` (rather than `none`) provides an audit trail of database schema changes and data modifications.
+**Status:** Removed — Reclassified to Level 2 in CIS Google Cloud Platform Foundation Benchmark v5.0.1, Section 6.2.4 (was: Ensure 'Log_statement' Database Flag for Cloud SQL PostgreSQL Instance Is Set Appropriately)
 
-**External Reference:** CIS Google Cloud Platform Foundation Benchmark v4.0.0, Section 6.2.4
-
-**Evidence**
-
-**From Google Cloud Console:**
-
-1. Go to `SQL` in the Cloud Console.
-2. Select each PostgreSQL instance.
-3. Navigate to the `Flags` section.
-4. Verify that `log_statement` is set to `ddl`, `mod`, or `all`.
-
-**From Command Line:**
-
-```
-gcloud sql instances list --format="value(name)" | while read INSTANCE; do
-  echo "Instance: $INSTANCE"
-  gcloud sql instances describe $INSTANCE --format="value(settings.databaseFlags)"
-done
-```
-
-**Verification**
-
-Evidence or test output indicates that the `log_statement` flag is not set to `none` for all Cloud SQL PostgreSQL instances.

@@ -236,7 +236,7 @@ Detailed evidence requirements, audit procedures, and verification criteria are 
 This profile builds upon the work of the Center for Internet Security (CIS), specifically their cloud foundations benchmarks.
 
 1. [CIS Amazon Web Services Foundations Benchmark v7.1.0](https://workbench.cisecurity.org/benchmarks/14207)
-2. [CIS Google Cloud Platform Foundation Benchmark v4.0.0](https://workbench.cisecurity.org/benchmarks/9562)
+2. [CIS Google Cloud Platform Foundation Benchmark v5.0.1](https://workbench.cisecurity.org/benchmarks/9562)
 3. [CIS Microsoft Azure Foundations Benchmark v5.0.0](https://workbench.cisecurity.org/benchmarks/10624)
 4. [CIS Microsoft Azure Compute Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
 5. [CIS Microsoft Azure Database Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
@@ -328,7 +328,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 | 1.3.14 | Azure | Ensure App Service Environment Has TLS 1.0 and 1.1 Disabled |
 | 1.3.15 | Azure | Ensure App Service Environment Has Cipher Suite Ordering Configured |
 | 1.3.16 | Azure | Ensure SSL Is Configured for CycleCloud |
-| 1.3.17 | Google | Ensure App Engine Applications Enforce HTTPS Connections |
+| 1.3.17 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (4.10) |
 | 1.3.18 | OCI | Ensure In-transit Encryption is enabled on Compute Instance |
 
 ---
@@ -400,7 +400,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 | 1.5.17 | Azure | Ensure Public Network Access Is Disabled for Batch Accounts |
 | 1.5.18 | Azure | Ensure VM Disk Network Access Is Not Set to Enable Public Access |
 | 1.5.19 | Azure | Ensure VM Data Access Authentication Mode Is Enabled |
-| 1.5.20 | Google | Ensure That Compute Instances Do Not Have Public IP Addresses |
+| 1.5.20 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (4.9) |
 
 ---
 
@@ -468,7 +468,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 |---|-----|----------|
 | 1.8.1 | Azure | Ensure that Register with Azure Active Directory is enabled on App Service |
 | 1.8.2  | Google | Ensure Oslogin Is Enabled for a Project |
-| 1.8.3  | Google | Ensure Compute Instances Are Launched With Shielded VM Enabled |
+| 1.8.3 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (4.8) |
 
 
 ---
@@ -810,6 +810,8 @@ As a matter of good practice, users who can take administrative actions should u
 | 2.11.23 | Snowflake | Ensure that Snowflake tasks do not run with the ACCOUNTADMIN or SECURITYADMIN role privileges |
 | 2.11.24 | Snowflake | Ensure that Snowflake stored procedures are not owned by the ACCOUNTADMIN or SECURITYADMIN roles |
 | 2.11.25 | Snowflake | Ensure Snowflake stored procedures do not run with ACCOUNTADMIN or SECURITYADMIN role privileges |
+| 2.11.26 | Google | Ensure Super Admin Email Address Is Not Tied To A Single User |
+| 2.11.27 | Google | Ensure Super Admin Account Is Not Used For Google Cloud Administration |
 
 
 ---
@@ -1127,7 +1129,7 @@ Patching remediates known vulnerabilities. Using automation makes this process r
 | Spec | Platform | Description |
 |---|-----|----------|
 | 3.7.1 | Azure | Ensure that Microsoft Defender Recommendation for 'Apply system updates' status is 'Completed' |
-| 3.7.2 | Google | Ensure the Latest Operating System Updates Are Installed On Your Virtual Machines in All Projects |
+| 3.7.2 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (4.12) |
 | 3.7.3 | Alibaba Cloud | Ensure that the latest OS Patches for all Virtual Machines are applied |
 
 ---
@@ -1257,11 +1259,13 @@ Having log files of what actions have taken place by users and also system event
 | 3.10.5 | Google | Ensure That Audit Logs are retained for a Minimum of 90 Days |
 | 3.10.6 | AWS | Ensure That Audit Logs are retained for a Minimum of 90 Days |
 | 3.10.7 | Azure | Ensure That Audit Logs are retained for a Minimum of 90 Days |
-| 3.10.8 | Google | Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock |
+| 3.10.8 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (2.4) |
 | 3.10.9 | IBM Cloud | Enable audit logging for IBM Cloud Identity and Access Management |
 | 3.10.10 | IBM Cloud | Ensure auditing is configured in the IBM Cloud account |
 | 3.10.11 | Alibaba Cloud | Ensure audit logs for multiple cloud resources are integrated with Log Service |
 | 3.10.12 | Tencent Cloud | Ensure audit logs for multiple cloud resources are integrated with Cloud Log Service |
+| 3.10.13 | Google | Ensure Google Workspace/Cloud Identity Data Sharing with Google Cloud is Enabled for Admin Audit Logging |
+| 3.10.14 | Google | Ensure That Sinks Are Configured for All Log Entries |
 
 ---
 
@@ -1535,7 +1539,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 5.5.3 | Google | Ensure That Cloud Storage Bucket Is Not Anonymously or Publicly Accessible |
 | 5.5.4 | Google | Ensure That BigQuery Datasets Are Not Anonymously or Publicly Accessible |
 | 5.5.5 | Azure | Ensure Default to Entra Authorization in the Azure Portal is Enabled for Storage |
-| 5.5.6 | Google | Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled |
+| 5.5.6 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (5.2) |
 | 5.5.7 | OCI | Ensure no Object Storage buckets are publicly visible |
 | 5.5.8 | IBM Cloud | Ensure network access for Cloud Object Storage is set to be exposed only on Private end-points |
 | 5.5.9 | IBM Cloud | Ensure Cloud Object Storage bucket access is restricted by using IAM and S3 access control |
@@ -1769,6 +1773,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 | 6.6.2 | Google | Ensure '3625 (trace flag)' database flag for all Cloud SQL Server instances is set to 'on' |
 | 6.6.3 | Google | Ensure 'user Connections' Database Flag for Cloud SQL SQL Server Instance Is Set to a Non-limiting Value |
 | 6.6.4 | Azure | Ensure 'connection_throttle.enable' Is Set to 'ON' for PostgreSQL Flexible Server |
+| 6.6.5 | Google | Ensure Cloud SQL Database Instances Have Deletion Protection Enabled |
 
 
 ---
@@ -1814,7 +1819,7 @@ Secure management of assets and software guards against malicious users from bei
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 6.8.1 | Google | Ensure Instance IP assignment is set to private |
+| 6.8.1 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (6.7) |
 
 ---
 
@@ -1875,6 +1880,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 | Spec | Platform | Description |
 |---|-----|----------|
 | 6.11.1 | Azure | Ensure that Azure Active Directory Admin is Configured for SQL Servers |
+| 6.11.2 | Google | Ensure Cloud SQL Database Instances Have IAM Database Authentication Enabled |
 
 ---
 
@@ -1968,8 +1974,8 @@ Detailed logs with timestamps provide a record of user activity, system events, 
 | 6.15.8 | AWS | Database logging should be enabled |
 | 6.15.9 | Azure | Ensure Diagnostic Logging Is Enabled for Cosmos DB |
 | 6.15.10 | Azure | Ensure SQL Database Audit Retention Is Greater Than 90 Days |
-| 6.15.11 | Google | Ensure 'Log_error_verbosity' Database Flag for Cloud SQL PostgreSQL Instance Is Set to 'DEFAULT' or Stricter |
-| 6.15.12 | Google | Ensure 'Log_statement' Database Flag for Cloud SQL PostgreSQL Instance Is Set Appropriately |
+| 6.15.11 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (6.2.1) |
+| 6.15.12 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (6.2.4) |
 | 6.15.13 | Alibaba Cloud | Ensure parameter 'log_connections' is set to 'ON' for PostgreSQL Database |
 | 6.15.14 | Alibaba Cloud | Ensure server parameter 'log_disconnections' is set to 'ON' for PostgreSQL Database Server |
 | 6.15.15 | Alibaba Cloud | Ensure server parameter 'log_duration' is set to 'ON' for PostgreSQL Database Server |
