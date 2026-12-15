@@ -76,6 +76,19 @@ PAIRS = {
         # Guide tests are `### N.M.K ...`
         "guide_re": r"^###\s+(\d+\.\d+\.\d+)\b",
     },
+    "Cloud": {
+        "spec": "Cloud App and Config Profile/Cloud App and Config Specification.md",
+        "guides": {
+            "AWS": "Cloud App and Config Profile/Test Guides/AWS Test Guide.md",
+            "Azure": "Cloud App and Config Profile/Test Guides/Azure Test Guide.md",
+            "Google": "Cloud App and Config Profile/Test Guides/Google Cloud Test Guide.md",
+        },
+        "strategy": "cloud_split",
+        # Spec audit items are table rows `| D.S.N | Platform | Description |`
+        "spec_re": r"^\|\s*(\d+\.\d+\.\d+)\s*\|\s*([^|]+?)\s*\|",
+        # Per-provider guide tests are `### D.S.N ...`
+        "guide_re": r"^###\s+(\d+\.\d+\.\d+)\b",
+    },
 }
 
 _FILLER = re.compile(r"\b(mandatory|ensure|shall|the app)\b")
@@ -119,9 +132,69 @@ def extract(rel_path: str, regex: str, strategy: str) -> dict:
     return out
 
 
+def lint_cloud_split(cfg: dict) -> dict:
+    """Validate one shared Cloud Specification against per-provider Test Guides."""
+    spec_rx = re.compile(cfg["spec_re"])
+    spec: dict = {}
+    errors: list[str] = []
+    for lineno, line in enumerate(_read(cfg["spec"]).splitlines(), 1):
+        m = spec_rx.match(line)
+        if not m:
+            continue
+        req_id = m.group(1).strip()
+        platform = m.group(2).strip()
+        if req_id in spec:
+            raise ValueError(f"{cfg['spec']}:{lineno}: duplicate audit ID {req_id}")
+        spec[req_id] = {"label": f"{req_id} ({platform})", "line": lineno, "platform": platform}
+    if not spec:
+        raise ValueError(f"{cfg['spec']}: parsed zero audit IDs")
+
+    guide: dict = {}
+    guides_cfg = cfg["guides"]
+    for platform, rel_path in guides_cfg.items():
+        per_guide = extract(rel_path, cfg["guide_re"], "id")
+        for req_id, entry in per_guide.items():
+            if req_id in guide:
+                raise ValueError(
+                    f"{rel_path}:{entry['line']}: duplicate audit ID {req_id} "
+                    f"(already defined in {guide[req_id]['platform']} guide)"
+                )
+            guide[req_id] = {
+                "label": f"{req_id} ({platform})",
+                "line": entry["line"],
+                "platform": platform,
+                "file": rel_path,
+            }
+
+    spec_platforms = {v["platform"] for v in spec.values()}
+    for plat in sorted(spec_platforms - set(guides_cfg)):
+        errors.append(f"platform '{plat}' appears in Specification but has no registered Test Guide")
+
+    for req_id in sorted(set(spec) & set(guide)):
+        sp = spec[req_id]["platform"]
+        gp = guide[req_id]["platform"]
+        if sp != gp:
+            errors.append(
+                f"{req_id}: Specification assigns platform '{sp}' (spec:{spec[req_id]['line']}) "
+                f"but test appears in '{gp}' guide ({guide[req_id]['file']}:{guide[req_id]['line']})"
+            )
+
+    untested = {k: spec[k] for k in (set(spec) - set(guide))}
+    orphans = {k: guide[k] for k in (set(guide) - set(spec))}
+    return {
+        "spec_count": len(spec),
+        "guide_count": len(guide),
+        "untested": untested,
+        "orphans": orphans,
+        "errors": errors,
+    }
+
+
 def lint_pair(name: str, cfg: dict) -> dict:
     if cfg["strategy"] == "tags":
         return ai_assessment_lint.lint_pair(ROOT, name, cfg)
+    if cfg["strategy"] == "cloud_split":
+        return lint_cloud_split(cfg)
     spec = extract(cfg["spec"], cfg["spec_re"], cfg["strategy"])
     guide = extract(cfg["guide"], cfg["guide_re"], cfg["strategy"])
     untested = {k: spec[k] for k in (set(spec) - set(guide))}   # requirement w/ no test
