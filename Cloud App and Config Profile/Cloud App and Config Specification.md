@@ -237,14 +237,15 @@ This profile builds upon the work of the Center for Internet Security (CIS), spe
 
 1. [CIS Amazon Web Services Foundations Benchmark v7.1.0](https://workbench.cisecurity.org/benchmarks/14207)
 2. [CIS Google Cloud Platform Foundation Benchmark v5.0.1](https://workbench.cisecurity.org/benchmarks/9562)
-3. [CIS Microsoft Azure Foundations Benchmark v5.0.0](https://workbench.cisecurity.org/benchmarks/10624)
-4. [CIS Microsoft Azure Compute Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
-5. [CIS Microsoft Azure Database Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
+3. [CIS Microsoft Azure Foundations Benchmark v7.0.0](https://workbench.cisecurity.org/benchmarks/10624)
+4. [CIS Microsoft Azure Compute Services Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
+5. [CIS Microsoft Azure Database Services Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
+7. [CIS Microsoft Azure Storage Services Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
 6. [CIS Oracle Cloud Infrastructure Foundations Benchmark v3.1.2](https://workbench.cisecurity.org/benchmarks)
-7. [CIS IBM Cloud Foundations Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
-8. [CIS Alibaba Cloud Foundation Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
-9. [CIS Tencent Cloud Foundation Benchmark v1.0.1](https://workbench.cisecurity.org/benchmarks)
-10. [CIS Snowflake Foundations Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
+8. [CIS IBM Cloud Foundations Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
+9. [CIS Alibaba Cloud Foundation Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
+10. [CIS Tencent Cloud Foundation Benchmark v1.0.1](https://workbench.cisecurity.org/benchmarks)
+11. [CIS Snowflake Foundations Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
 
 # Licensing
 This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.](https://creativecommons.org/licenses/by-nc-sa/4.0/)
@@ -252,7 +253,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 # Coverage Notes
 
-This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, Alibaba Cloud, Tencent Cloud, and Snowflake (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites, managed Kubernetes benchmarks, and cloud AI/ML service controls (such as AWS Section 7 Bedrock and Azure AI & ML / Databricks) across cloud providers, are deferred for future releases.
+This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, Alibaba Cloud, Tencent Cloud, and Snowflake (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage provides full non-Defender Level 1 coverage of CIS Azure Foundations Benchmark v7.0.0 alongside CIS Azure Compute Services v2.0.1, Database Services v2.0.1, and Storage Services v2.0.1. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites, managed Kubernetes benchmarks, and cloud AI/ML service controls (such as AWS Section 7 Bedrock and Azure AI & ML / Databricks) across cloud providers, are deferred for future releases.
 
 
 # 1 Compute
@@ -466,7 +467,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 1.8.1 | Azure | Ensure that Register with Azure Active Directory is enabled on App Service |
+| 1.8.1 | Azure | REMOVED — Reclassified to Level 2 in CIS Azure Compute v2.0.1 (2.1.12) |
 | 1.8.2  | Google | Ensure Oslogin Is Enabled for a Project |
 | 1.8.3 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (4.8) |
 
@@ -494,6 +495,7 @@ Establish and maintain a data recovery process. In the process, address the scop
 |---|-----|----------|
 | 2.1.1 | Azure | Ensure the Key Vault is Recoverable |
 | 2.1.2 | Azure | Ensure Key Vault Public Network Access is Disabled |
+| 2.1.3 | Azure | Ensure 'Purge protection' is Set to 'Enabled' for Azure Key Vault Managed HSM |
 
 ---
 
@@ -562,10 +564,10 @@ Actively manage (inventory, track, and correct) all software (operating systems 
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 2.4.1 | Azure | Ensure <code>User consent for applications</code> is set to <code>Do not allow user consent |
+| 2.4.1 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
 | 2.4.2 | Azure | REMOVED — Not in CIS Azure Foundations v5.0.0 |
-| 2.4.3 | Azure | Ensure That ‘Users Can Register Applications’ Is Set to ‘No’ |
-| 2.4.4 | Azure | Ensure that ‘Restrict non-admin users from creating tenants’ is set to ‘Yes’ |
+| 2.4.3 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
+| 2.4.4 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 |
 
 ---
 
@@ -635,7 +637,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 2.7.1 | AWS | Ensure no 'root' user account access key exists |
 | 2.7.2 | AWS | REMOVED — Retired in CIS v7.0.0 |
 | 2.7.3 | AWS | Ensure IAM policies that allow full "_:_" administrative privileges are not attached |
-| 2.7.4 | Azure | Ensure That 'Guest users access restrictions' is set to 'Guest user access is restricted to properties and memberships of their own directory objects' |
+| 2.7.4 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
 | 2.7.5 | Google | Ensure That IAM Users Are Not Assigned the Service Account User or Service Account Token Creator Roles at Project Level |
 | 2.7.6 | Google | Ensure That Cloud KMS Cryptokeys Are Not Anonymously or Publicly Accessible |
 | 2.7.7 | AWS | Ensure access to AWSCloudShellFullAccess is restricted |
@@ -654,6 +656,8 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 | 2.7.20 | Alibaba Cloud | Ensure RAM policies that allow full "*:*" administrative privileges are not created |
 | 2.7.21 | Tencent Cloud | Ensure no root account access key exists |
 | 2.7.22 | Tencent Cloud | Ensure CAM policies that allow full "*:*" administrative privileges are not created |
+| 2.7.23 | Azure | Ensure the default management group for new subscriptions is not the root management group |
+| 2.7.24 | Azure | Ensure the Default Network Access Rule for Key Vaults is Set to Deny |
 
 
 ---
@@ -679,8 +683,8 @@ Establish and maintain a secure configuration process for enterprise assets (end
 | 2.8.4 | AWS | Ensure access keys are rotated every 90 days or less |
 | 2.8.5 | AWS | Ensure that all expired SSL/TLS certificates stored in AWS IAM are removed |
 | 2.8.6 | Google | Ensure That There Are Only GCP-Managed Service Account Keys for Each Service Account |
-| 2.8.7 | Azure | Ensure that account 'Lockout threshold' is less than or equal to '10' |
-| 2.8.8 | Azure | Ensure that account 'Lockout duration in seconds' is greater than or equal to '60' |
+| 2.8.7 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 |
+| 2.8.8 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 |
 | 2.8.9 | Azure | Ensure Basic Auth Publishing Credentials Are Disabled for App Service Apps |
 | 2.8.10 | Azure | Ensure Basic Auth Publishing Credentials Are Disabled for App Service Slots |
 | 2.8.11 | Azure | Ensure Basic Auth Publishing Credentials Are Disabled for Function Apps |
@@ -734,7 +738,7 @@ Malicious users automate login attempts using username and password databases fr
 | Spec | Platform | Description |
 |---|-----|----------|
 | 2.9.1 | AWS | Ensure IAM password policy prevents password reuse |
-| 2.9.2 | Azure | Ensure that a Custom Bad Password List is set to 'Enforce' for your Organization |
+| 2.9.2 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
 | 2.9.3 | OCI | Ensure IAM password policy prevents password reuse |
 | 2.9.4 | Alibaba Cloud | Ensure RAM password policy prevents password reuse |
 | 2.9.5 | Tencent Cloud | Ensure CAM password policy prevents password reuse |
@@ -786,14 +790,14 @@ As a matter of good practice, users who can take administrative actions should u
 | Spec | Platform | Description |
 |---|-----|----------|
 | 2.11.1 | AWS | Eliminate use of the 'root' user for administrative and daily tasks |
-| 2.11.2 | Azure | Ensure That 'Notify all admins when other admins reset their password?' is set to 'Yes' |
-| 2.11.3 | Azure | Ensure That 'Restrict access to Azure AD administration portal' is Set to 'Yes' |
+| 2.11.2 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
+| 2.11.3 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
 | 2.11.4 | Azure | Ensure That No Custom Subscription Administrator Roles Exist |
 | 2.11.6 | Azure | Ensure that Azure admin accounts are not used for daily operations |
 | 2.11.7 | Azure | Ensure that use of the 'User Access Administrator' role is restricted |
 | 2.11.8 | Azure | Ensure that all 'privileged' role assignments are periodically reviewed |
-| 2.11.9 | Azure | Ensure fewer than 5 users have global administrator assignment |
-| 2.11.10 | Azure | Ensure there are between 2 and 3 subscription owners |
+| 2.11.9 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 |
+| 2.11.10 | Azure | REMOVED — Reclassified to Level 2 in CIS Azure Foundations v7.0.0 (5.6) |
 | 2.11.5 | Google | Ensure That Service Account Has No Admin Privileges |
 | 2.11.11 | OCI | Ensure API keys are not created for tenancy administrator users |
 | 2.11.12 | IBM Cloud | Monitor account owner for frequent, unexpected, or unauthorized logins |
@@ -812,6 +816,9 @@ As a matter of good practice, users who can take administrative actions should u
 | 2.11.25 | Snowflake | Ensure Snowflake stored procedures do not run with ACCOUNTADMIN or SECURITYADMIN role privileges |
 | 2.11.26 | Google | Ensure Super Admin Email Address Is Not Tied To A Single User |
 | 2.11.27 | Google | Ensure Super Admin Account Is Not Used For Google Cloud Administration |
+| 2.11.28 | Azure | Ensure there are between 2 and 3 Subscription Owners |
+| 2.11.29 | Azure | Ensure creating management groups requires write permission on the root management group |
+| 2.11.30 | Azure | Ensure Emergency Access Accounts Can Regain Azure Resource Access |
 
 
 ---
@@ -851,7 +858,7 @@ Ensuring that access grants are revoked when they're no longer needed reduces th
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 2.13.1 | Azure | Ensure that 'Number of days before users are asked to re-confirm their authentication information' is set to '90' |
+| 2.13.1 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
 
 
 ---
@@ -871,14 +878,14 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 2.14.1 | Azure | Ensure That 'Number of methods required to reset' is set to '2' |
+| 2.14.1 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
 | 2.14.2 | Azure | Ensure that 'Require Multi-Factor Authentication to register or join devices with Azure AD' is set to 'Yes' |
-| 2.14.3 | Azure | Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Privileged Users |
+| 2.14.3 | Azure | REMOVED — Consolidated into 2.14.10 in CIS Azure Foundations v7.0.0 (5.1.3) |
 | 2.14.4 | Azure | Ensure that 'Allow users to remember multi-factor authentication on devices they trust' is Disabled |
 | 2.14.5 | Azure | REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.4) |
 | 2.14.6 | Azure | REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.5) |
 | 2.14.7 | Google | Ensure that Multi-Factor Authentication is 'Enabled' for All Non-Service Accounts |
-| 2.14.8 | Azure | Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Non-Privileged Users |
+| 2.14.8 | Azure | REMOVED — Consolidated into 2.14.10 in CIS Azure Foundations v7.0.0 (5.1.3) |
 | 2.14.9 | AWS | Ensure MFA is enabled for all IAM users that have a console password |
 | 2.14.10 | Azure | Ensure that 'multifactor authentication' is 'enabled' for all users |
 | 2.14.11 | OCI | Ensure MFA is enabled for all users with a console password |
@@ -948,7 +955,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 2.17.1 | Azure | Ensure that 'Notify users on password resets?' is set to 'Yes' |
+| 2.17.1 | Azure | REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365) |
 | 2.17.2 | Snowflake | Ensure single sign-on (SSO) is configured for your account / organization |
 | 2.17.3 | Snowflake | Ensure that Snowflake password is unset for SCIM-managed users |
 
@@ -979,6 +986,7 @@ Standardizing the mechanism for granting cloud permissions reduces the risk of a
 | 2.18.7 | IBM Cloud | Ensure IAM Does Not Allow Public Access to Cloud Services |
 | 2.18.8 | Alibaba Cloud | Ensure RAM policies are attached only to groups or roles |
 | 2.18.9 | Tencent Cloud | Ensure CAM policies are attached only to groups or roles |
+| 2.18.10 | Azure | Ensure Role Assignment Management is Delegated with the 'Role Based Access Control Administrator' Role and Conditions |
 
 ---
 
@@ -1018,8 +1026,8 @@ Tools must be tuned to reduce the prevalence of both false negatives and false p
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 3.2.1 | Azure | Ensure That 'Notify about alerts with the following severity' is Set to 'High' |
-| 3.2.2 | Azure | Ensure that 'Notify about attack paths with the following risk level or higher' is enabled |
+| 3.2.1 | Azure | REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) |
+| 3.2.2 | Azure | REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) |
 | 3.2.3 | OCI | Ensure Cloud Guard is enabled in the root compartment of the tenancy |
 
 ---
@@ -1040,8 +1048,8 @@ As time goes by -- and processes and people change within an organization -- it'
 
 | Spec | Platform | Description |
 |---|-----|----------|
-| 3.3.1 | Azure | Ensure That 'All users with the following roles' is set to 'Owner' |
-| 3.3.2 | Azure | Ensure 'Additional email addresses' is Configured with a Security Contact Email |
+| 3.3.1 | Azure | REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) |
+| 3.3.2 | Azure | REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) |
 
 ---
 
@@ -1105,7 +1113,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 3.6.1 | Azure | Ensure Any of the ASC Default Policy Settings are Not Set to 'Disabled' |
+| 3.6.1 | Azure | REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) |
 | 3.6.2 | IBM Cloud | Ensure Activity Tracker data is encrypted at rest |
 
 
@@ -1128,7 +1136,7 @@ Patching remediates known vulnerabilities. Using automation makes this process r
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 3.7.1 | Azure | Ensure that Microsoft Defender Recommendation for 'Apply system updates' status is 'Completed' |
+| 3.7.1 | Azure | REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) |
 | 3.7.2 | Google | REMOVED — Reclassified to Level 2 in CIS GCP v5.0.1 (4.12) |
 | 3.7.3 | Alibaba Cloud | Ensure that the latest OS Patches for all Virtual Machines are applied |
 
@@ -1153,14 +1161,14 @@ Tools can help to identify vulnerabilities that require remediation.
 |---|-----|----------|
 | 3.8.1 | Azure | REMOVED — Removed from CIS Azure Foundations v5.0.0 |
 | 3.8.2 | AWS | Ensure that IAM External Access Analyzer is enabled for all regions |
-| 3.8.3 | Azure | Ensure Azure Databricks is Deployed in a Customer-Managed VNet |
-| 3.8.4 | Azure | Ensure NSGs are Configured for Databricks Subnets |
-| 3.8.5 | Azure | Ensure Users and Groups are Synced from Entra ID to Databricks |
-| 3.8.6 | Azure | Ensure Unity Catalog is Configured for Azure Databricks |
-| 3.8.7 | Azure | Ensure PAT Usage is Restricted and Expiry is Enforced for Databricks |
-| 3.8.8 | Azure | Ensure Diagnostic Log Delivery is Configured for Azure Databricks |
-| 3.8.9 | Azure | Ensure 'No Public IP' is Enabled for Azure Databricks |
-| 3.8.10 | Azure | Ensure Public Network Access is Disabled for Azure Databricks |
+| 3.8.3 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
+| 3.8.4 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
+| 3.8.5 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
+| 3.8.6 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
+| 3.8.7 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
+| 3.8.8 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
+| 3.8.9 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
+| 3.8.10 | Azure | REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred) |
 
 ---
 
@@ -1307,6 +1315,13 @@ Detailed logs with timestamps provide a record of user activity, system events, 
 | 3.11.21 | Alibaba Cloud | Ensure virtual network flow log service is enabled |
 | 3.11.22 | Tencent Cloud | Ensure that CloudAudit is configured to export all operational log records |
 | 3.11.23 | Tencent Cloud | Ensure virtual network flow log service is enabled |
+| 3.11.24 | Azure | Ensure that Activity Log Alert Exists for Create Role Assignment |
+| 3.11.25 | Azure | Ensure that Activity Log Alert Exists for Delete Role Assignment |
+| 3.11.26 | Azure | Ensure that Activity Log Alert Exists for Create or Update Policy Exemption |
+| 3.11.27 | Azure | Ensure that Activity Log Alert Exists for Delete Diagnostic Setting |
+| 3.11.28 | Azure | Ensure that Activity Log Alert Exists for Delete Resource Lock |
+| 3.11.29 | Azure | Ensure that Activity Log Alert Exists for Update Key Vault Access Policy |
+| 3.11.30 | Azure | Ensure that Logging for Azure Key Vault Managed HSM is 'Enabled' |
 
 
 ---
@@ -1334,6 +1349,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 | 4.1.1 | Google | Ensure No HTTPS or SSL Proxy Load Balancers Permit SSL Policies With Weak Cipher Suites |
 | 4.1.2 | IBM Cloud | Enable TLS 1.2 at minimum for all inbound traffic on IBM Cloud Internet Services Proxy |
 | 4.1.3 | IBM Cloud | Ensure certificates imported into or generated through IBM Cloud Secrets Manager are automatically renewed before expiration |
+| 4.1.4 | Azure | Ensure the SSL Policy's 'Min protocol version' is Set to 'TLSv1_2' or Higher on Azure Application Gateway |
 
 ---
 
@@ -1365,6 +1381,8 @@ This CIS Control provides guidance for securing hardware and software. As delive
 | 4.2.11 | Alibaba Cloud | Ensure legacy networks does not exist |
 | 4.2.12 | Alibaba Cloud | Ensure routing tables for VPC peering are "least access" |
 | 4.2.13 | Tencent Cloud | Ensure routing tables for VPC peering are "least access" |
+| 4.2.14 | Azure | Ensure 'Shareable Link' is Disabled on Azure Bastion Hosts |
+| 4.2.15 | Azure | Ensure Azure DDoS Protection is Enabled on Public IP Addresses |
 
 ---
 
@@ -1394,7 +1412,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 | 4.3.9 | Azure | Ensure that UDP access from the Internet is evaluated and restricted |
 | 4.3.10 | Azure | Ensure that HTTP(S) access from the Internet is evaluated and restricted |
 | 4.3.11 | Azure | Ensure subnets are associated with network security groups |
-| 4.3.12 | Azure | Ensure the SSL policy min protocol version is set to TLSv1_2 or higher on Azure Application Gateway |
+| 4.3.12 | Azure | REMOVED — Reclassified to Level 2 in CIS Azure Foundations v7.0.0 (7.2.6) |
 | 4.3.13 | Azure | Ensure HTTP2 is set to Enabled on Azure Application Gateway |
 | 4.3.14 | OCI | Ensure no security lists allow ingress from 0.0.0.0/0 to port 22 |
 | 4.3.15 | OCI | Ensure no security lists allow ingress from 0.0.0.0/0 to port 3389 |
@@ -1417,6 +1435,8 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 | 4.3.32 | Alibaba Cloud | Ensure no security groups allow ingress from 0.0.0.0/0 to port 22 |
 | 4.3.33 | Alibaba Cloud | Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389 |
 | 4.3.34 | Tencent Cloud | Ensure the security groups are configured with fine grained rules |
+| 4.3.35 | Azure | Ensure that WinRM Access from the Internet is Evaluated and Restricted |
+| 4.3.36 | Azure | Ensure that Database Port Access from the Internet is Evaluated and Restricted |
 
 
 ---
@@ -1614,7 +1634,7 @@ Ensuring that access grants are revoked when they're no longer needed reduces th
 ### Audit
 | Spec | Platform | Description |
 |---|-----|----------|
-| 5.8.1 | Azure | Ensure that Shared Access Signature Tokens Expire Within an Hour |
+| 5.8.1 | Azure | REMOVED — Reclassified to Level 2 in CIS Azure Storage v2.0.1 (10.2) |
 
 
 ---

@@ -120,7 +120,7 @@
 
 [1.8 Centralize Account Management](#18-centralize-account-management)
 
-[1.8.1 Ensure that Register with Azure Active Directory is enabled on App Service](#181-ensure-that-register-with-azure-active-directory-is-enabled-on-app-service)
+[1.8.1 REMOVED — Reclassified to Level 2 in CIS Azure Compute v2.0.1 (2.1.12)](#181-removed--reclassified-to-level-2-in-cis-azure-compute-v201-2112)
 
 [2 Identity and Access Management](#2-identity-and-access-management)
 
@@ -130,15 +130,17 @@
 
 [2.1.2 Ensure Key Vault Public Network Access is Disabled](#212-ensure-key-vault-public-network-access-is-disabled)
 
+[2.1.3 Ensure 'Purge protection' is Set to 'Enabled' for Azure Key Vault Managed HSM](#213-ensure-purge-protection-is-set-to-enabled-for-azure-key-vault-managed-hsm)
+
 [2.4 Address Unauthorized Software](#24-address-unauthorized-software)
 
-[2.4.1 Ensure User consent for applications is set to Do not allow user consent](#241-ensure-user-consent-for-applications-is-set-to-do-not-allow-user-consent)
+[2.4.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#241-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
 [2.4.2 REMOVED — Not in CIS Azure Foundations v5.0.0](#242-removed--not-in-cis-azure-foundations-v500)
 
-[2.4.3 Ensure That ‘Users Can Register Applications’ Is Set to ‘No’](#243-ensure-that-users-can-register-applications-is-set-to-no)
+[2.4.3 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#243-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
-[2.4.4 Ensure Restrict Non-Admin Users from Creating Tenants is Set to Yes](#244-ensure-restrict-non-admin-users-from-creating-tenants-is-set-to-yes)
+[2.4.4 REMOVED — Removed from CIS Azure Foundations v7.0.0](#244-removed--removed-from-cis-azure-foundations-v700)
 
 [2.5 Establish and Maintain a Data Management Process](#25-establish-and-maintain-a-data-management-process)
 
@@ -154,15 +156,19 @@
 
 [2.7 Configure Data Access Control Lists](#27-configure-data-access-control-lists)
 
-[2.7.4 Ensure That 'Guest users access restrictions' is set to 'Guest user access is restricted to properties and memberships of their own directory objects'](#274-ensure-that-guest-users-access-restrictions-is-set-to-guest-user-access-is-restricted-to-properties-and-memberships-of-their-own-directory-objects)
+[2.7.4 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#274-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
+
+[2.7.23 Ensure the default management group for new subscriptions is not the root management group](#2723-ensure-the-default-management-group-for-new-subscriptions-is-not-the-root-management-group)
+
+[2.7.24 Ensure the Default Network Access Rule for Key Vaults is Set to Deny](#2724-ensure-the-default-network-access-rule-for-key-vaults-is-set-to-deny)
 
 [2.8 Establish and Maintain a Secure Configuration Process](#28-establish-and-maintain-a-secure-configuration-process)
 
 [2.8.1 Ensure Security Defaults is enabled on Azure Active Directory](#281-ensure-security-defaults-is-enabled-on-azure-active-directory)
 
-[2.8.7 Ensure That Account Lockout Threshold is Set Appropriately](#287-ensure-that-account-lockout-threshold-is-set-appropriately)
+[2.8.7 REMOVED — Removed from CIS Azure Foundations v7.0.0](#287-removed--removed-from-cis-azure-foundations-v700)
 
-[2.8.8 Ensure That Account Lockout Duration is Set Appropriately](#288-ensure-that-account-lockout-duration-is-set-appropriately)
+[2.8.8 REMOVED — Removed from CIS Azure Foundations v7.0.0](#288-removed--removed-from-cis-azure-foundations-v700)
 
 [2.8.9 Ensure Basic Auth Publishing Credentials Are Disabled for App Service Apps](#289-ensure-basic-auth-publishing-credentials-are-disabled-for-app-service-apps)
 
@@ -174,7 +180,7 @@
 
 [2.9 Use Unique Passwords](#29-use-unique-passwords)
 
-[2.9.2 Ensure that a Custom Bad Password List is set to 'Enforce' for your Organization](#292-ensure-that-a-custom-bad-password-list-is-set-to-enforce-for-your-organization)
+[2.9.2 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#292-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
 [2.10 Disable Dormant Accounts](#210-disable-dormant-accounts)
 
@@ -186,9 +192,9 @@
 
 [2.11 Restrict Administrator Privileges to Dedicated Administrator Accounts](#211-restrict-administrator-privileges-to-dedicated-administrator-accounts)
 
-[2.11.2 Ensure That 'Notify all admins when other admins reset their password?' is set to 'Yes'](#2112-ensure-that-notify-all-admins-when-other-admins-reset-their-password-is-set-to-yes)
+[2.11.2 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#2112-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
-[2.11.3 Ensure That 'Restrict access to Azure AD administration portal' is Set to 'Yes'](#2113-ensure-that-restrict-access-to-azure-ad-administration-portal-is-set-to-yes)
+[2.11.3 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#2113-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
 [2.11.4 Ensure That No Custom Subscription Administrator Roles Exist](#2114-ensure-that-no-custom-subscription-administrator-roles-exist)
 
@@ -198,21 +204,27 @@
 
 [2.11.8 Ensure a Regular Review of Privileged Role Assignments is Performed](#2118-ensure-a-regular-review-of-privileged-role-assignments-is-performed)
 
-[2.11.9 Ensure Fewer Than 5 Users Have Global Administrator Assignment](#2119-ensure-fewer-than-5-users-have-global-administrator-assignment)
+[2.11.9 REMOVED — Removed from CIS Azure Foundations v7.0.0](#2119-removed--removed-from-cis-azure-foundations-v700)
 
-[2.11.10 Ensure That 'Subscription Entering AAD Directory' and 'Subscription Leaving AAD Directory' Have 2-3 Owners](#21110-ensure-that-subscription-entering-aad-directory-and-subscription-leaving-aad-directory-have-2-3-owners)
+[2.11.10 REMOVED — Reclassified to Level 2 in CIS Azure Foundations v7.0.0 (5.6)](#21110-removed--reclassified-to-level-2-in-cis-azure-foundations-v700-56)
+
+[2.11.28 Ensure there are between 2 and 3 Subscription Owners](#21128-ensure-there-are-between-2-and-3-subscription-owners)
+
+[2.11.29 Ensure creating management groups requires write permission on the root management group](#21129-ensure-creating-management-groups-requires-write-permission-on-the-root-management-group)
+
+[2.11.30 Ensure Emergency Access Accounts Can Regain Azure Resource Access](#21130-ensure-emergency-access-accounts-can-regain-azure-resource-access)
 
 [2.13 Establish an Access Revoking Process](#213-establish-an-access-revoking-process)
 
-[2.13.1 Ensure that 'Number of days before users are asked to re-confirm their authentication information' is set to '90'](#2131-ensure-that-number-of-days-before-users-are-asked-to-re-confirm-their-authentication-information-is-set-to-90)
+[2.13.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#2131-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
 [2.14 Require MFA for Externally-Exposed Applications](#214-require-mfa-for-externally-exposed-applications)
 
-[2.14.1 Ensure That 'Number of methods required to reset' is set to '2'](#2141-ensure-that-number-of-methods-required-to-reset-is-set-to-2)
+[2.14.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#2141-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
 [2.14.2 Ensure that 'Require Multi-Factor Authentication to register or join devices with Azure AD' is set to 'Yes'](#2142-ensure-that-require-multi-factor-authentication-to-register-or-join-devices-with-azure-ad-is-set-to-yes)
 
-[2.14.3 Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Privileged Users](#2143-ensure-that-multi-factor-auth-status-is-enabled-for-all-privileged-users)
+[2.14.3 REMOVED — Consolidated into 2.14.10 in CIS Azure Foundations v7.0.0 (5.1.3)](#2143-removed--consolidated-into-21410-in-cis-azure-foundations-v700-513)
 
 [2.14.4 Ensure that 'Allow users to remember multi-factor authentication on devices they trust' is Disabled](#2144-ensure-that-allow-users-to-remember-multi-factor-authentication-on-devices-they-trust-is-disabled)
 
@@ -220,7 +232,7 @@
 
 [2.14.6 REMOVED — Reclassified to Level 2 in CIS Azure Foundations v5.0.0 (Section 5.2.5)](#2146-removed--reclassified-to-level-2-in-cis-azure-foundations-v500-section-525)
 
-[2.14.8 Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Non-Privileged Users](#2148-ensure-that-multi-factor-auth-status-is-enabled-for-all-non-privileged-users)
+[2.14.8 REMOVED — Consolidated into 2.14.10 in CIS Azure Foundations v7.0.0 (5.1.3)](#2148-removed--consolidated-into-21410-in-cis-azure-foundations-v700-513)
 
 [2.14.10 Ensure That Multi-Factor Authentication is Enabled for All Users](#21410-ensure-that-multi-factor-authentication-is-enabled-for-all-users)
 
@@ -232,25 +244,27 @@
 
 [2.17 Centralize Access Control](#217-centralize-access-control)
 
-[2.17.1 Ensure that 'Notify users on password resets?' is set to 'Yes'](#2171-ensure-that-notify-users-on-password-resets-is-set-to-yes)
+[2.17.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)](#2171-removed--removed-from-cis-azure-foundations-v700-moved-to-cis-m365)
 
 [2.18 Define and Maintain Role-Based Access Control](#218-define-and-maintain-role-based-access-control)
 
 [2.18.2 Ensure All Non-Privileged Role Assignments Are Reviewed Periodically](#2182-ensure-all-non-privileged-role-assignments-are-reviewed-periodically)
 
+[2.18.10 Ensure Role Assignment Management is Delegated with the 'Role Based Access Control Administrator' Role and Conditions](#21810-ensure-role-assignment-management-is-delegated-with-the-role-based-access-control-administrator-role-and-conditions)
+
 [3 Logging and Monitoring](#3-logging-and-monitoring)
 
 [3.2 Tune Security Event Alerting Thresholds](#32-tune-security-event-alerting-thresholds)
 
-[3.2.1 Ensure That 'Notify about alerts with the following severity' is Set to 'High'](#321-ensure-that-notify-about-alerts-with-the-following-severity-is-set-to-high)
+[3.2.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)](#321-removed--deferred--microsoft-defender-for-cloud-cspmcwpp)
 
-[3.2.2 Ensure That 'Notify About Alerts with Attack Paths Risk Level' is Set](#322-ensure-that-notify-about-alerts-with-attack-paths-risk-level-is-set)
+[3.2.2 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)](#322-removed--deferred--microsoft-defender-for-cloud-cspmcwpp)
 
 [3.3 Establish and Maintain Contact Information for Reporting Security Incidents](#33-establish-and-maintain-contact-information-for-reporting-security-incidents)
 
-[3.3.1 Ensure That 'All users with the following roles' is set to 'Owner'](#331-ensure-that-all-users-with-the-following-roles-is-set-to-owner)
+[3.3.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)](#331-removed--deferred--microsoft-defender-for-cloud-cspmcwpp)
 
-[3.3.2 Ensure 'Additional email addresses' is Configured with a Security Contact Email](#332-ensure-additional-email-addresses-is-configured-with-a-security-contact-email)
+[3.3.2 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)](#332-removed--deferred--microsoft-defender-for-cloud-cspmcwpp)
 
 [3.5 Configure Data Access Control Lists](#35-configure-data-access-control-lists)
 
@@ -258,31 +272,31 @@
 
 [3.6 Establish and Maintain a Secure Configuration Process](#36-establish-and-maintain-a-secure-configuration-process)
 
-[3.6.1 Ensure Any of the ASC Default Policy Settings are Not Set to 'Disabled'](#361-ensure-any-of-the-asc-default-policy-settings-are-not-set-to-disabled)
+[3.6.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)](#361-removed--deferred--microsoft-defender-for-cloud-cspmcwpp)
 
 [3.7 Perform Automated Operating System Patch Management](#37-perform-automated-operating-system-patch-management)
 
-[3.7.1 Ensure that Microsoft Defender Recommendation for 'Apply system updates' status is 'Completed'](#371-ensure-that-microsoft-defender-recommendation-for-apply-system-updates-status-is-completed)
+[3.7.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)](#371-removed--deferred--microsoft-defender-for-cloud-cspmcwpp)
 
 [3.8 Perform Automated Vulnerability Scans of Internal Enterprise Assets](#38-perform-automated-vulnerability-scans-of-internal-enterprise-assets)
 
 [3.8.1 REMOVED — Removed from CIS Azure Foundations v5.0.0](#381-removed--removed-from-cis-azure-foundations-v500)
 
-[3.8.3 Ensure Azure Databricks Is Deployed in a Customer-Managed VNet](#383-ensure-azure-databricks-is-deployed-in-a-customer-managed-vnet)
+[3.8.3 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#383-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
-[3.8.4 Ensure NSGs Are Configured for Databricks Subnets](#384-ensure-nsgs-are-configured-for-databricks-subnets)
+[3.8.4 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#384-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
-[3.8.5 Ensure Users and Groups Are Synced from Entra ID to Databricks](#385-ensure-users-and-groups-are-synced-from-entra-id-to-databricks)
+[3.8.5 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#385-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
-[3.8.6 Ensure Unity Catalog Is Configured for Azure Databricks](#386-ensure-unity-catalog-is-configured-for-azure-databricks)
+[3.8.6 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#386-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
-[3.8.7 Ensure PAT Usage Is Restricted and Expiry Is Enforced for Databricks](#387-ensure-pat-usage-is-restricted-and-expiry-is-enforced-for-databricks)
+[3.8.7 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#387-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
-[3.8.8 Ensure Diagnostic Log Delivery Is Configured for Azure Databricks](#388-ensure-diagnostic-log-delivery-is-configured-for-azure-databricks)
+[3.8.8 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#388-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
-[3.8.9 Ensure 'No Public IP' Is Enabled for Azure Databricks](#389-ensure-no-public-ip-is-enabled-for-azure-databricks)
+[3.8.9 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#389-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
-[3.8.10 Ensure Public Network Access Is Disabled for Azure Databricks](#3810-ensure-public-network-access-is-disabled-for-azure-databricks)
+[3.8.10 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)](#3810-removed--moved-to-cis-azure-ai--ml-services-benchmark-aiml-deferred)
 
 [3.10 Collect Audit Logs](#310-collect-audit-logs)
 
@@ -322,11 +336,33 @@
 
 [3.11.19 Ensure Diagnostics Logs Are Enabled for Batch Accounts](#31119-ensure-diagnostics-logs-are-enabled-for-batch-accounts)
 
+[3.11.24 Ensure that Activity Log Alert Exists for Create Role Assignment](#31124-ensure-that-activity-log-alert-exists-for-create-role-assignment)
+
+[3.11.25 Ensure that Activity Log Alert Exists for Delete Role Assignment](#31125-ensure-that-activity-log-alert-exists-for-delete-role-assignment)
+
+[3.11.26 Ensure that Activity Log Alert Exists for Create or Update Policy Exemption](#31126-ensure-that-activity-log-alert-exists-for-create-or-update-policy-exemption)
+
+[3.11.27 Ensure that Activity Log Alert Exists for Delete Diagnostic Setting](#31127-ensure-that-activity-log-alert-exists-for-delete-diagnostic-setting)
+
+[3.11.28 Ensure that Activity Log Alert Exists for Delete Resource Lock](#31128-ensure-that-activity-log-alert-exists-for-delete-resource-lock)
+
+[3.11.29 Ensure that Activity Log Alert Exists for Update Key Vault Access Policy](#31129-ensure-that-activity-log-alert-exists-for-update-key-vault-access-policy)
+
+[3.11.30 Ensure that Logging for Azure Key Vault Managed HSM is 'Enabled'](#31130-ensure-that-logging-for-azure-key-vault-managed-hsm-is-enabled)
+
 [4 Networking](#4-networking)
+
+[4.1 Encrypt Confidential Data in Transit](#41-encrypt-confidential-data-in-transit)
+
+[4.1.4 Ensure the SSL Policy's 'Min protocol version' is Set to 'TLSv1_2' or Higher on Azure Application Gateway](#414-ensure-the-ssl-policys-min-protocol-version-is-set-to-tlsv1_2-or-higher-on-azure-application-gateway)
 
 [4.2 Establish and Maintain a Secure Configuration Process for Network Infrastructure](#42-establish-and-maintain-a-secure-configuration-process-for-network-infrastructure)
 
 [4.2.6 Ensure Public IP Addresses Are Evaluated Periodically](#426-ensure-public-ip-addresses-are-evaluated-periodically)
+
+[4.2.14 Ensure 'Shareable Link' is Disabled on Azure Bastion Hosts](#4214-ensure-shareable-link-is-disabled-on-azure-bastion-hosts)
+
+[4.2.15 Ensure Azure DDoS Protection is Enabled on Public IP Addresses](#4215-ensure-azure-ddos-protection-is-enabled-on-public-ip-addresses)
 
 [4.3 Implement and Manage a Firewall on Servers](#43-implement-and-manage-a-firewall-on-servers)
 
@@ -340,9 +376,13 @@
 
 [4.3.11 Ensure that All Subnets Have a Network Security Group Associated](#4311-ensure-that-all-subnets-have-a-network-security-group-associated)
 
-[4.3.12 Ensure Application Gateway has WAF Enabled and Uses OWASP 3.2 or Higher Rule Set with No Disabled Rules](#4312-ensure-application-gateway-has-waf-enabled-and-uses-owasp-32-or-higher-rule-set-with-no-disabled-rules)
+[4.3.12 REMOVED — Reclassified to Level 2 in CIS Azure Foundations v7.0.0 (7.2.6)](#4312-removed--reclassified-to-level-2-in-cis-azure-foundations-v700-726)
 
 [4.3.13 Ensure Application Gateway Uses HTTP/2](#4313-ensure-application-gateway-uses-http2)
+
+[4.3.35 Ensure that WinRM Access from the Internet is Evaluated and Restricted](#4335-ensure-that-winrm-access-from-the-internet-is-evaluated-and-restricted)
+
+[4.3.36 Ensure that Database Port Access from the Internet is Evaluated and Restricted](#4336-ensure-that-database-port-access-from-the-internet-is-evaluated-and-restricted)
 
 [5 Storage](#5-storage)
 
@@ -392,7 +432,7 @@
 
 [5.8 Establish an Access Revoking Process](#58-establish-an-access-revoking-process)
 
-[5.8.1 Ensure that Shared Access Signature Tokens Expire Within an Hour](#581-ensure-that-shared-access-signature-tokens-expire-within-an-hour)
+[5.8.1 REMOVED — Reclassified to Level 2 in CIS Azure Storage v2.0.1 (10.2)](#581-removed--reclassified-to-level-2-in-cis-azure-storage-v201-102)
 
 [6 Database Services](#6-database-services)
 
@@ -475,7 +515,7 @@
 
 # Overview
 
-This document provides test procedures, evidence requirements, and verification criteria for the ADA Cloud App and Config Profile requirements applicable to Microsoft Azure. It emphasizes foundational, testable, and architecture-agnostic settings suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information.
+This document provides test procedures, evidence requirements, and verification criteria for the ADA Cloud App and Config Profile requirements applicable to Microsoft Azure. It emphasizes foundational, testable, and architecture-agnostic settings suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Microsoft Defender for Cloud (CSPM/CWPP), managed Kubernetes (AKS), and Azure AI & ML Services (including Azure Databricks, moved out of Foundations v7.0.0) are deferred for cross-provider consistency.
 
 # Applicability
 
@@ -485,9 +525,10 @@ This document is intended for system and application administrators, security sp
 
 This test guide builds upon the work of the Center for Internet Security (CIS), specifically:
 
-1. [CIS Microsoft Azure Foundations Benchmark v5.0.0](https://workbench.cisecurity.org/benchmarks/10624)
-2. [CIS Microsoft Azure Compute Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
-3. [CIS Microsoft Azure Database Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
+1. [CIS Microsoft Azure Foundations Benchmark v7.0.0](https://workbench.cisecurity.org/benchmarks/10624)
+2. [CIS Microsoft Azure Compute Services Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
+3. [CIS Microsoft Azure Database Services Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
+4. [CIS Microsoft Azure Storage Services Benchmark v2.0.1](https://workbench.cisecurity.org/benchmarks)
 
 # 1 Compute
 ## 1.1 Establish and Maintain a Software Inventory
@@ -517,7 +558,7 @@ It is necessary to first identify the software that needs to be secured before t
 
 **Rationale:** Managed disks are by default encrypted on the underlying hardware, so no additional encryption is required for basic protection. Management of the disks is handled by Azure, reducing the risk of human error and increasing reliability. Managed disks also provide better security by tightly controlling access via Azure RBAC.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 20.1
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 20.1
 
 **Evidence**
 
@@ -547,7 +588,7 @@ Evidence shows that all virtual machines are utilizing Managed Disks.
 
 **Rationale:** Azure virtual machine extensions are small applications that provide post-deployment configuration and automation tasks on Azure virtual machines. These extensions run with administrative privileges and could potentially access anything on a virtual machine. Each organization should carefully evaluate these extensions and ensure that only those approved for use are actually implemented.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 20.6
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 20.6
 
 **Evidence**
 
@@ -624,7 +665,7 @@ Evidence or test output indicates that all Azure Functions are:
 
 **Rationale:** Newer versions may contain security enhancements and additional functionality. Using the latest software version is recommended in order to take advantage of enhancements and new capabilities. With each software installation, organizations need to determine if a given update meets their requirements. They must also verify the compatibility and support provided for any additional software against the update revision that is selected.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.3 (PHP)
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.3 (PHP)
 
 **Evidence**
 
@@ -676,7 +717,7 @@ Evidence or test output indicates that the developer has configured App Service 
 
 **Rationale:** Newer versions may contain security enhancements and additional functionality. Using the latest software version is recommended in order to take advantage of enhancements and new capabilities. With each software installation, organizations need to determine if a given update meets their requirements. They must also verify the compatibility and support provided for any additional software against the update revision that is selected. Using the latest full version will keep your stack secure to vulnerabilities and exploits.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.2 (Python)
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.2 (Python)
 
 **Evidence**
 
@@ -730,7 +771,7 @@ Evidence or test output indicates that -- if used to run the web app -- the deve
 
 **Rationale:** Newer versions may contain security enhancements and additional functionality. Using the latest software version is recommended in order to take advantage of enhancements and new capabilities. With each software installation, organizations need to determine if a given update meets their requirements. They must also verify the compatibility and support provided for any additional software against the update revision that is selected.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.1 (Java)
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.1 (Java)
 
 **Evidence**
 
@@ -784,7 +825,7 @@ Evidence or test output indicates that -- if used to run the web app -- the deve
 **Rationale:** Newer versions may contain security enhancements and additional functionality. Using the latest version is recommended in order to take advantage of enhancements and new capabilities. With each software installation, organizations need to determine if a given update meets their requirements. They must also verify the compatibility and support provided for any additional software against the update revision that is selected.
 
 HTTP 2.0 has additional performance improvements on the head-of-line blocking problem present in HTTP 1.1, along with improved header compression and prioritization of requests. HTTP 2.0 no longer supports HTTP 1.1's chunked transfer encoding mechanism, as it provides its own, more efficient, mechanisms for data streaming.\
-External Reference: CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.6 (HTTP Version)
+External Reference: CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.6 (HTTP Version)
 
 **Evidence**
 
@@ -847,7 +888,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 
 **Rationale:** Enabling HTTPS-only traffic will redirect all non-secure HTTP requests to HTTPS ports. HTTPS uses the TLS/SSL protocol to provide a secure connection which is both encrypted and authenticated. It is therefore important to support HTTPS for the security benefits.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.7 (HTTPS)
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.7 (HTTPS)
 
 **Evidence**
 
@@ -896,7 +937,7 @@ Evidence or test output indicates that each Azure App Service webapp is configur
 
 **Rationale:** App service currently allows the web app to set TLS versions 1.0, 1.1 and 1.2. It is highly recommended to use the latest TLS 1.2 version for web app secure connections.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.8 (TLS)
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.8 (TLS)
 
 **Evidence**
 
@@ -951,7 +992,7 @@ Evidence or test output indicates that each webapp is configured to require TLS 
 
 **Rationale:** Azure FTP deployment endpoints are public. An attacker listening to traffic on a wifi network used by a remote employee or a corporate network could see login traffic in clear-text which would then grant them full control of the code base of the app or service. This finding is more severe if User Credentials for deployment are set at the subscription level rather than using the default Application Credentials which are unique per App.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.5 (FTP)
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.5 (FTP)
 
 **Evidence**
 
@@ -1018,7 +1059,7 @@ Evidence or test output indicates that no webapp is deployed with FtpsState of A
 
 **Rationale:** End-to-end TLS ensures data is encrypted from the client to the backend, not just to the front-end load balancer. Without end-to-end encryption, traffic between the App Service front-end and the application code could be intercepted within the Azure infrastructure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.9
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.9
 
 **Evidence**
 
@@ -1048,7 +1089,7 @@ Evidence or test output confirms that end-to-end tls is enabled for app service 
 
 **Rationale:** End-to-end TLS ensures data is encrypted from the client to the backend, not just to the front-end load balancer. Without end-to-end encryption, traffic between the App Service front-end and the application code could be intercepted within the Azure infrastructure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.2.9
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.2.9
 
 **Evidence**
 
@@ -1079,7 +1120,7 @@ Evidence or test output confirms that end-to-end tls is enabled for app service 
 
 **Rationale:** End-to-end TLS ensures data is encrypted from the client to the backend, not just to the front-end load balancer. Without end-to-end encryption, traffic between the App Service front-end and the application code could be intercepted within the Azure infrastructure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.3.8
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.3.8
 
 **Evidence**
 
@@ -1109,7 +1150,7 @@ Evidence or test output confirms that end-to-end tls is enabled for function app
 
 **Rationale:** End-to-end TLS ensures data is encrypted from the client to the backend, not just to the front-end load balancer. Without end-to-end encryption, traffic between the App Service front-end and the application code could be intercepted within the Azure infrastructure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.4.8
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.4.8
 
 **Evidence**
 
@@ -1140,7 +1181,7 @@ Evidence or test output confirms that end-to-end tls is enabled for function app
 
 **Rationale:** Remote debugging requires inbound communication to the application. Turning off remote debugging shuts down inbound access through the debugging port. If remote debugging is left enabled, an attacker could attach a debugger to the application, providing full access to the runtime environment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.10
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.10
 
 **Evidence**
 
@@ -1170,7 +1211,7 @@ Evidence or test output confirms that remote debugging is disabled for all app s
 
 **Rationale:** Remote debugging requires inbound communication to the application. Turning off remote debugging shuts down inbound access through the debugging port. If remote debugging is left enabled, an attacker could attach a debugger to the application, providing full access to the runtime environment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.2.10
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.2.10
 
 **Evidence**
 
@@ -1202,7 +1243,7 @@ Evidence or test output confirms that remote debugging is disabled for all app s
 
 **Rationale:** Remote debugging requires inbound communication to the application. Turning off remote debugging shuts down inbound access through the debugging port. If remote debugging is left enabled, an attacker could attach a debugger to the application, providing full access to the runtime environment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.3.9
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.3.9
 
 **Evidence**
 
@@ -1232,7 +1273,7 @@ Evidence or test output confirms that remote debugging is disabled for all funct
 
 **Rationale:** Remote debugging requires inbound communication to the application. Turning off remote debugging shuts down inbound access through the debugging port. If remote debugging is left enabled, an attacker could attach a debugger to the application, providing full access to the runtime environment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.4.9
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.4.9
 
 **Evidence**
 
@@ -1264,7 +1305,7 @@ Evidence or test output confirms that remote debugging is disabled for all funct
 
 **Rationale:** App Service Environment (ASE) v1 and v2 are deprecated and will be retired. ASE v3 provides enhanced security, performance, and networking capabilities. Running an older version of ASE exposes the environment to potential vulnerabilities that are not addressed in legacy versions.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.7
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.7
 
 **Evidence**
 
@@ -1293,7 +1334,7 @@ Evidence confirms all App Service Environments are provisioned with v3 or higher
 
 **Rationale:** TLS 1.0 and 1.1 are known to be susceptible to attacks. Disabling older TLS versions on the App Service Environment ensures that only secure protocol versions are used for encrypted communication.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.9
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.9
 
 **Evidence**
 
@@ -1323,7 +1364,7 @@ Evidence confirms TLS 1.0 and 1.1 are disabled on all App Service Environments.
 
 **Rationale:** Configuring cipher suite ordering ensures that the App Service Environment uses strong, modern cipher suites and prioritizes them appropriately. Without explicit ordering, weaker cipher suites may be negotiated, reducing the security of encrypted connections.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.10
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.10
 
 **Evidence**
 
@@ -1353,7 +1394,7 @@ Evidence confirms cipher suite ordering is configured for all App Service Enviro
 
 **Rationale:** CycleCloud provides a web interface for managing HPC clusters. Without SSL/TLS configured, communications with the CycleCloud web interface are transmitted in plain text, exposing credentials and configuration data to potential interception.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 4.1
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 4.1
 
 **Evidence**
 
@@ -1404,7 +1445,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 
 **Rationale:** Enabling disk encryption for Batch pools ensures that temporary disks and cached data on compute nodes are encrypted at rest. This protects sensitive data processed by batch workloads from unauthorized access if the underlying storage media is compromised.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 15.2
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 15.2
 
 **Evidence**
 
@@ -1434,7 +1475,7 @@ Evidence confirms disk encryption is enabled for all Batch pools.
 
 **Rationale:** Disabling local authentication methods forces the use of Microsoft Entra ID authentication for Batch accounts, which provides centralized identity management, audit logging, and enforcement of conditional access policies.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 15.3
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 15.3
 
 **Evidence**
 
@@ -1464,7 +1505,7 @@ Evidence confirms local authentication methods are disabled for all Batch accoun
 
 **Rationale:** Trusted Launch protects against advanced and persistent attack techniques. It provides Secure Boot, vTPM, and boot integrity monitoring to ensure VMs boot with verified components and are not compromised by rootkits or boot-level malware.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 20.10
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 20.10
 
 **Evidence**
 
@@ -1494,7 +1535,7 @@ Evidence confirms Trusted Launch is enabled on all virtual machines.
 
 **Rationale:** With encryption at host enabled, data stored on the VM host is encrypted at rest and flows encrypted to the Storage service. This provides end-to-end encryption for temporary disks, ephemeral OS disks, and cached data, complementing Azure Disk Encryption.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 20.11
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 20.11
 
 **Evidence**
 
@@ -1538,7 +1579,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 
 **Rationale:** Disabling public network access ensures that the app is only accessible via private endpoints or VNet integration. This reduces the attack surface by preventing direct access from the public internet.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.14
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.14
 
 **Evidence**
 
@@ -1568,7 +1609,7 @@ Evidence confirms public network access is disabled.
 
 **Rationale:** Disabling public network access ensures that the app is only accessible via private endpoints or VNet integration. This reduces the attack surface by preventing direct access from the public internet.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.2.13
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.2.13
 
 **Evidence**
 
@@ -1600,7 +1641,7 @@ Evidence confirms public network access is disabled.
 
 **Rationale:** Disabling public network access ensures that the app is only accessible via private endpoints or VNet integration. This reduces the attack surface by preventing direct access from the public internet.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.3.13
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.3.13
 
 **Evidence**
 
@@ -1630,7 +1671,7 @@ Evidence confirms public network access is disabled.
 
 **Rationale:** Disabling public network access ensures that the app is only accessible via private endpoints or VNet integration. This reduces the attack surface by preventing direct access from the public internet.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.4.12
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.4.12
 
 **Evidence**
 
@@ -1662,7 +1703,7 @@ Evidence confirms public network access is disabled.
 
 **Rationale:** VNet integration enables the app to access resources in or through a virtual network without exposing them to the public internet. This improves security by keeping traffic within the Azure backbone network.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.18
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.18
 
 **Evidence**
 
@@ -1692,7 +1733,7 @@ Evidence confirms VNet integration is configured.
 
 **Rationale:** VNet integration enables the app to access resources in or through a virtual network without exposing them to the public internet. This improves security by keeping traffic within the Azure backbone network.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.2.14
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.2.14
 
 **Evidence**
 
@@ -1724,7 +1765,7 @@ Evidence confirms VNet integration is configured.
 
 **Rationale:** VNet integration enables the app to access resources in or through a virtual network without exposing them to the public internet. This improves security by keeping traffic within the Azure backbone network.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.3.14
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.3.14
 
 **Evidence**
 
@@ -1754,7 +1795,7 @@ Evidence confirms VNet integration is configured.
 
 **Rationale:** VNet integration enables the app to access resources in or through a virtual network without exposing them to the public internet. This improves security by keeping traffic within the Azure backbone network.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.4.13
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.4.13
 
 **Evidence**
 
@@ -1786,7 +1827,7 @@ Evidence confirms VNet integration is configured.
 
 **Rationale:** By default, even with VNet integration, only RFC 1918 traffic is routed through the VNet. Enabling the "Route All" setting ensures all outbound traffic from the app flows through the VNet, allowing NSGs and UDRs to apply to all traffic for inspection and control.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.20
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.20
 
 **Evidence**
 
@@ -1817,7 +1858,7 @@ Evidence confirms all traffic is routed through VNet.
 
 **Rationale:** By default, even with VNet integration, only RFC 1918 traffic is routed through the VNet. Enabling the "Route All" setting ensures all outbound traffic from the app flows through the VNet, allowing NSGs and UDRs to apply to all traffic for inspection and control.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.2.16
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.2.16
 
 **Evidence**
 
@@ -1850,7 +1891,7 @@ Evidence confirms all traffic is routed through VNet.
 
 **Rationale:** By default, even with VNet integration, only RFC 1918 traffic is routed through the VNet. Enabling the "Route All" setting ensures all outbound traffic from the app flows through the VNet, allowing NSGs and UDRs to apply to all traffic for inspection and control.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.3.16
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.3.16
 
 **Evidence**
 
@@ -1881,7 +1922,7 @@ Evidence confirms all traffic is routed through VNet.
 
 **Rationale:** By default, even with VNet integration, only RFC 1918 traffic is routed through the VNet. Enabling the "Route All" setting ensures all outbound traffic from the app flows through the VNet, allowing NSGs and UDRs to apply to all traffic for inspection and control.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.4.15
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.4.15
 
 **Evidence**
 
@@ -1914,7 +1955,7 @@ Evidence confirms all traffic is routed through VNet.
 
 **Rationale:** Deploying container instances in a private VNet prevents exposure to the public internet. This ensures that container workloads are only accessible within the organization's network boundary, reducing the risk of unauthorized access.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 3.1
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 3.1
 
 **Evidence**
 
@@ -1944,7 +1985,7 @@ Evidence confirms container instances are deployed in private VNets.
 
 **Rationale:** Using managed identities for container instances eliminates the need to store credentials in code or configuration. This reduces the risk of credential exposure and simplifies the management of service-to-service authentication.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 3.2
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 3.2
 
 **Evidence**
 
@@ -1974,7 +2015,7 @@ Evidence confirms managed identities are used for container instances.
 
 **Rationale:** The managed identity assigned to a container instance should have only the minimum permissions necessary. Over-privileged identities increase the blast radius if the container is compromised.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 3.3
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 3.3
 
 **Evidence**
 
@@ -2006,7 +2047,7 @@ Evidence confirms managed identities for container instances follow the principl
 
 **Rationale:** Disabling public network access for Batch accounts ensures that the management plane is only accessible through private endpoints. This reduces the risk of unauthorized access and data exfiltration from batch workloads.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 15.5
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 15.5
 
 **Evidence**
 
@@ -2036,7 +2077,7 @@ Evidence confirms public network access is disabled for all Batch accounts.
 
 **Rationale:** Disabling public access to VM disks prevents unauthorized users from accessing disk data over the internet. Disk export and upload operations should be restricted to private endpoints or trusted networks.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 20.4
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 20.4
 
 **Evidence**
 
@@ -2066,7 +2107,7 @@ Evidence confirms VM disk network access is not set to allow public access from 
 
 **Rationale:** Enabling data access authentication mode ensures that all data plane access to managed disks requires Azure Active Directory authentication. This prevents anonymous access and ensures audit logging of disk operations.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 20.5
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 20.5
 
 **Evidence**
 
@@ -2110,7 +2151,7 @@ Products typically ship with insecure defaults that, if not configured securely,
 
 **Rationale:** Managed identities allow the application to authenticate to Azure services without storing credentials in code. Using managed identities eliminates the need for hard-coded credentials and reduces the risk of credential exposure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.13
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.13
 
 **Evidence**
 
@@ -2140,7 +2181,7 @@ Evidence confirms managed identities are configured.
 
 **Rationale:** Managed identities allow the application to authenticate to Azure services without storing credentials in code. Using managed identities eliminates the need for hard-coded credentials and reduces the risk of credential exposure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.2.12
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.2.12
 
 **Evidence**
 
@@ -2172,7 +2213,7 @@ Evidence confirms managed identities are configured.
 
 **Rationale:** Managed identities allow the application to authenticate to Azure services without storing credentials in code. Using managed identities eliminates the need for hard-coded credentials and reduces the risk of credential exposure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.3.12
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.3.12
 
 **Evidence**
 
@@ -2202,7 +2243,7 @@ Evidence confirms managed identities are configured.
 
 **Rationale:** Managed identities allow the application to authenticate to Azure services without storing credentials in code. Using managed identities eliminates the need for hard-coded credentials and reduces the risk of credential exposure.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.4.11
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.4.11
 
 **Evidence**
 
@@ -2243,60 +2284,9 @@ Centralizing makes administration simpler and therefore reduces risks related to
 
 ---
 
-### 1.8.1 Ensure that Register with Azure Active Directory is enabled on App Service
-**Platform:** Azure
+### 1.8.1 REMOVED — Reclassified to Level 2 in CIS Azure Compute v2.0.1 (2.1.12)
 
-**Rationale:** App Service provides a highly scalable, self-patching web hosting service in Azure. It also provides a managed identity for apps, which is a turn-key solution for securing access to Azure SQL Database and other Azure services.
-
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.12 (App Service Auth)
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Portal open the Portal Menu in the top left
-2. Go to `App Services`
-3. Click on each App
-4. Under the `Setting` section, Click on `Identity`
-5. Under the `System assigned` pane, ensure that `Status` set to `On`
-
-**From Azure CLI**
-
-To check Register with Azure Active Directory feature status for an existing app, run the following command,
-
-
-```
-az webapp identity show --resource-group <RESOURCE_GROUP_NAME> --name <APP_NAME> --query principalId
-```
-
-
-The output should return a unique Principal ID. If no output for the above command then Register with Azure Active Directory is not set.
-
-**From PowerShell**
-
-List the web apps.
-
-
-```
-Get-AzWebApp
-```
-
-
-For each web app run the following command.
-
-
-```
-Get-AzWebapp -ResourceGroupName <app resource group> -Name <app name>
-```
-
-
-Make sure the `Identity` setting contains a unique Principal ID
-
-**Verification**
-
-Evidence or test output indicates that every web app is assigned a unique principal ID, indicating that register with Azure Active Directory is enabled.
+**Status:** Removed — Reclassified to Level 2 in CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.12 (was: Ensure that Register with Azure Active Directory is enabled on App Service)
 
 # 2 Identity and Access Management
 ## 2.1 Establish and Maintain a Data Recovery Process
@@ -2334,7 +2324,7 @@ enableSoftDelete only ensures that Key Vault is not deleted permanently and will
 
 Enabling both the parameters on Key Vaults ensures that Key Vaults and their objects cannot be deleted/purged permanently.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.5
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.8
 
 **Evidence**
 
@@ -2398,7 +2388,7 @@ Evidence or test output indicates that the Key Vault is recoverable.
 
 **Rationale:** Disabling public network access for Azure Key Vault ensures that the Key Vault is not accessible over the public internet. By restricting access to private endpoints and selected virtual networks, the risk of unauthorized access to sensitive keys, secrets, and certificates is significantly reduced. This helps protect cryptographic material from exposure to internet-based threats.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.3.7
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.11
 
 **Evidence**
 
@@ -2422,6 +2412,50 @@ Ensure that `publicNetworkAccess` is set to `Disabled` for all Key Vaults.
 
 Evidence or test output indicates that public network access is disabled for all Key Vaults.
 
+---
+
+### 2.1.3 Ensure 'Purge protection' is Set to 'Enabled' for Azure Key Vault Managed HSM
+**Platform:** Azure
+
+**Rationale:** With purge protection disabled, a Managed HSM Contributor can delete and immediately purge the HSM, and a Managed HSM Crypto Officer can do the same to its keys. Unless a full HSM backup and its security domain are held, the key material is destroyed and all data encrypted with it becomes permanently unreadable, whether by mistake or sabotage.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.1.4
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: Data-plane access is not required; Azure Resource Manager read access is sufficient. No Azure Portal method is given: the portal Properties page shows purge protection, but Microsoft documents enabling it for Managed HSM through Azure CLI and PowerShell only. Audit from Azure CLI Run the following command to list Managed HSMs:
+
+```bash
+az keyvault list --resource-type hsm --query "[].{name:name,
+```
+
+resourceGroup:resourceGroup}" --output table For each Managed HSM, run the following command to get the purge protection setting:
+
+```bash
+az keyvault show --resource-group <resource-group> --hsm-name <hsm-name> --query
+```
+
+properties.enablePurgeProtection --output tsv Ensure that true is returned. Audit from PowerShell Run the following command to list Managed HSMs:
+
+```bash
+Get-AzKeyVaultManagedHsm
+```
+
+For each Managed HSM, run the following command to get the purge protection setting:
+
+```bash
+Get-AzKeyVaultManagedHsm -ResourceGroupName <resource-group> -Name <hsm-name> |
+```
+
+Select-Object Name, EnablePurgeProtection Ensure that EnablePurgeProtection is True. Audit from Azure Policy If referencing a digital copy of this Benchmark, clicking a Policy ID will open a link to the associated Policy definition in Azure. If referencing a printed copy, you can search Policy IDs from this URL: https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade/~/Definitions
+- Policy ID: c39ba22d-4428-4149-b981-70acb31fc383 - Name: 'Azure Key Vault Managed HSM should have purge protection enabled'
+
+**Verification**
+
+Evidence or CLI output confirms that `enablePurgeProtection` is set to `true` on all in-scope Azure Key Vault Managed HSM instances (or Managed HSM is not used).
+
 ## 2.4 Address Unauthorized Software
 
 ### Description
@@ -2438,40 +2472,9 @@ Actively manage (inventory, track, and correct) all software (operating systems 
 
 ---
 
-### 2.4.1 Ensure User consent for applications is set to Do not allow user consent
-**Platform:** Azure
+### 2.4.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** If Azure Active Directory is running as an identity provider for third-party applications, permissions and consent should be limited to administrators or pre-approved. Malicious applications may attempt to exfiltrate data or abuse privileged user accounts.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.11
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Select `Enterprise Applications`
-4. Select `Consent and permissions`
-5. Select `User consent settings`
-6. Ensure `User consent for applications` is set to `Do not allow user consent`
-
-**From PowerShell**
-
-
-```
-Connect-MsolService
-Get-MsolCompanyInformation | Select-Object UsersPermissionToUserConsentToAppEnabled
-```
-
-
-Command should return `UsersPermissionToUserConsentToAppEnabled` with the value of `False`
-
-**Verification**
-
-Evidence or test output indicates that `User consent for applications` is set to `Do not allow user consent`.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (Entra app consent moved to CIS Microsoft 365 Foundations) (was: Ensure User consent for applications is set to Do not allow user consent)
 
 ---
 
@@ -2481,61 +2484,15 @@ Evidence or test output indicates that `User consent for applications` is set to
 
 ---
 
-### 2.4.3 Ensure That ‘Users Can Register Applications’ Is Set to ‘No’
-**Platform:** Azure
+### 2.4.3 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** It is recommended to only allow an administrator to register custom-developed applications. This ensures that the application undergoes a formal security review and approval process prior to exposing Azure Active Directory data. Certain users like developers or other high-request users may also be delegated permissions to prevent them from waiting on an administrative user. Your organization should review your policies and decide your needs.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.14
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Select `Users`
-4. Select `User settings`
-5. Ensure that `Users can register applications` is set to `No`
-
-**From PowerShell**
-
-
-```
-Connect-MsolService
-Get-MsolCompanyInformation | Select-Object UsersPermissionToCreateLOBAppsEnabled
-```
-
-
-Command should return `UsersPermissionToCreateLOBAppsEnabled` with the value of `False`
-
-**Verification**
-
-Evidence or test output indicates that `Users can register applications` is set to `No`.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (Entra app registration moved to CIS Microsoft 365 Foundations) (was: Ensure That ‘Users Can Register Applications’ Is Set to ‘No’)
 
 ---
 
-### 2.4.4 Ensure Restrict Non-Admin Users from Creating Tenants is Set to Yes
-**Platform:** Azure
+### 2.4.4 REMOVED — Removed from CIS Azure Foundations v7.0.0
 
-**Rationale:** Non-admin users should not be allowed to create new Azure AD tenants. Unrestricted tenant creation can lead to shadow IT, where resources are created and managed outside the oversight of the organization's IT and security teams. This can result in unmonitored environments that may not adhere to the organization's security policies and compliance requirements.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.4
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Navigate to `Microsoft Entra ID` (Azure Active Directory)
-2. Select `Users`
-3. Select `User settings`
-4. Ensure that `Restrict non-admin users from creating tenants` is set to `Yes`
-
-**Verification**
-
-Evidence or test output indicates that non-admin users are restricted from creating tenants.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure Restrict Non-Admin Users from Creating Tenants is Set to Yes)
 
 ## 2.5 Establish and Maintain a Data Management Process
 
@@ -2558,7 +2515,7 @@ Develop processes and technical controls to identify, classify, securely handle,
 
 **Rationale:** Azure Key Vault enables users to store and use cryptographic keys within the Microsoft Azure environment. The `exp` (expiration date) attribute identifies the expiration date on or after which the key MUST NOT be used for encryption of new data, wrapping of new keys, and signing. By default, keys never expire. It is thus recommended that keys be rotated in the key vault and set an explicit expiration date for all keys to help enforce the key rotation. This ensures that the keys cannot be used beyond their assigned lifetimes.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.2
 
 **Evidence**
 
@@ -2627,7 +2584,7 @@ Evidence or test output indicates that an expiration date is set for all keys in
 
 **Rationale:** Azure Key Vault enables users to store and use cryptographic keys within the Microsoft Azure environment. The `exp` (expiration date) attribute identifies the expiration date on or after which the key MUST NOT be used for a cryptographic operation. By default, keys never expire. It is thus recommended that keys be rotated in the key vault and set an explicit expiration date for all keys. This ensures that the keys cannot be used beyond their assigned lifetimes.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.2
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.3
 
 **Evidence**
 
@@ -2695,7 +2652,7 @@ Evidence or test output indicates that an expiration date is set for all keys in
 
 **Rationale:** The Azure Key Vault enables users to store and keep secrets within the Microsoft Azure environment. Secrets in the Azure Key Vault are octet sequences with a maximum size of 25k bytes each. The `exp` (expiration date) attribute identifies the expiration date on or after which the secret MUST NOT be used. By default, secrets never expire. It is thus recommended to rotate secrets in the key vault and set an explicit expiration date for all secrets. This ensures that the secrets cannot be used beyond their assigned lifetimes.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.3
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.4
 
 **Evidence**
 
@@ -2755,7 +2712,7 @@ Evidence or test output indicates that an expiration date is set for all secrets
 
 **Rationale:** The Azure Key Vault enables users to store and keep secrets within the Microsoft Azure environment. Secrets in the Azure Key Vault are octet sequences with a maximum size of 25k bytes each. The `exp` (expiration date) attribute identifies the expiration date on or after which the secret MUST NOT be used. By default, secrets never expire. It is thus recommended to rotate secrets in the key vault and set an explicit expiration date for all secrets. This ensures that the secrets cannot be used beyond their assigned lifetimes.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.4
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.5
 
 **Evidence**
 
@@ -2825,7 +2782,7 @@ Evidence or test output indicates that an expiration date is set for all secrets
 
 **Rationale:** Certificates with excessively long validity periods increase the risk of compromise going undetected and reduce the opportunity to update cryptographic algorithms. Limiting certificate validity to 12 months or less ensures regular rotation, reduces the window of exposure if a certificate's private key is compromised, and aligns with industry best practices for certificate lifecycle management.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.3.11
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.6
 
 **Evidence**
 
@@ -2872,56 +2829,96 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 
 ---
 
-### 2.7.4 Ensure That 'Guest users access restrictions' is set to 'Guest user access is restricted to properties and memberships of their own directory objects'
+### 2.7.4 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
+
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (Entra guest access moved to CIS Microsoft 365 Foundations) (was: Ensure That 'Guest users access restrictions' is set to 'Guest user access is restricted to properties and memberships of their own directory objects')
+
+---
+
+### 2.7.23 Ensure the default management group for new subscriptions is not the root management group
 **Platform:** Azure
 
-**Rationale:** Limiting guest access ensures that guest accounts do not have permission for certain directory tasks, such as enumerating users, groups or other directory resources, and cannot be assigned to administrative roles in your directory. Guest access has three levels of restriction.
+**Rationale:** With the root management group as the default, a new subscription inherits only root- scope policy and role assignments, which organizations often keep minimal because they reach every resource in the tenant. Resources deployed before the subscription is moved run without the organization's guardrails, and compliance reporting scoped to child management groups does not cover them.
 
-
-
-1. Guest users have the same access as members (most inclusive),
-2. Guest users have limited access to properties and memberships of directory objects (default value),
-3. Guest user access is restricted to properties and memberships of their own directory objects (most restrictive).
-
-The recommended option is the 3rd, most restrictive: "Guest user access is restricted to their own directory object".
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.15
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.8
 
 **Evidence**
 
-**From Azure Portal**
+**From Azure Portal:**
 
+Note: These steps require the Reader or Hierarchy Settings Administrator role on the root management group. Audit from Azure Portal
+1. Navigate to Management groups.
+2. Click the root management group (displayed by default as Tenant Root Group).
+3. Click Settings.
+4. Verify Default management group names a management group other than the root management group. The setting is non-compliant when it shows the root management group. Audit from Azure CLI Run the following command; the root management group ID equals the tenant ID:
 
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Then `External Identities`
-4. Select `External collaboration settings`
-5. Under `Guest user access`, ensure that `Guest user access restrictions `is set to `Guest user access is restricted to properties and memberships of their own directory objects`
-
-**From PowerShell**
-
-
-
-1. Enter the following `Get-AzureADMSAuthorizationPolicy` Which will give a result like:
-
-
-```
-Id : authorizationPolicy
-OdataType :
-Description : Used to manage authorization related settings across the company.
-DisplayName : Authorization Policy
-EnabledPreviewFeatures : {}
-GuestUserRoleId : 10dae51f-b6af-4016-8d66-8c2a99b929b3
-PermissionGrantPolicyIdsAssignedToDefaultUserRole : {user-default-legacy}
+```bash
+az account management-group hierarchy-settings list --name <tenant-id>
 ```
 
+Compliant output shows defaultManagementGroup naming a management group other than <tenant-id>. An empty result or value, or the root ID, is non-compliant. Audit from PowerShell Run the following command against the root management group:
 
-If the GuestUserRoleID property does not equal `2af84b1e-32c8-42b7-82bc-daa82404023b` then it is not set to the most restrictive.
+```bash
+Get-AzManagementGroupHierarchySetting -GroupName <tenant-id>
+```
+
+Compliant output shows DefaultManagementGroup naming a management group other than <tenant-id>. An empty value or the root ID is non-compliant.
 
 **Verification**
 
-Evidence that `Guest users access restrictions` is set to `Guest user access is restricted to properties and memberships of their own directory objects`.
+Evidence or CLI output confirms that the default management group for new Azure subscriptions is set to a dedicated non-root management group.
+
+---
+
+### 2.7.24 Ensure the Default Network Access Rule for Key Vaults is Set to Deny
+**Platform:** Azure
+
+**Rationale:** With the default network access rule set to allow, the vault's data plane accepts connections from any internet address, and its virtual network and IP address rules have no effect, so the vault can appear network-restricted while it is not. A leaked token or a misassigned role can then be used against its keys, secrets, and certificates from anywhere.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.10
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: Data-plane access is not required; Azure Resource Manager read access is sufficient. Audit from Azure Portal
+1. Go to Key vaults.
+2. Click the name of a key vault.
+3. Under Settings, click Networking.
+4. On the Firewalls and virtual networks tab, ensure that Allow access from: is set to Allow public access from specific virtual networks and IP addresses or Disable public access.
+5. Repeat steps 1-4 for each key vault. Audit from Azure CLI Run the following command to list key vaults:
+
+```bash
+az keyvault list --resource-type vault --query "[].{name:name,
+```
+
+resourceGroup:resourceGroup}" --output table For each key vault, run the following command:
+
+```bash
+az keyvault show --resource-group <resource-group> --name <key-vault> --query
+"{publicNetworkAccess:properties.publicNetworkAccess,
+```
+
+defaultAction:properties.networkAcls.defaultAction}" Ensure that defaultAction is Deny, or that publicNetworkAccess is Disabled. An empty defaultAction means that all networks are allowed. Audit from PowerShell Run the following command to list key vaults:
+
+```bash
+Get-AzKeyVault
+```
+
+For each key vault, run the following commands:
+
+```bash
+$vault = Get-AzKeyVault -ResourceGroupName <resource-group> -VaultName <key-vault>
+$vault.PublicNetworkAccess
+$vault.NetworkAcls.DefaultAction
+```
+
+Ensure that the default action is Deny, or that public network access is Disabled. Audit from Azure Policy If referencing a digital copy of this Benchmark, clicking a Policy ID will open a link to the associated Policy definition in Azure. If referencing a printed copy, you can search Policy IDs from this URL: https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade/~/Definitions
+- Policy ID: 55615ac9-af46-4a59-874e-391cc3dfb490 - Name: 'Azure Key Vault should have firewall enabled or public network access disabled'
+
+**Verification**
+
+Evidence or CLI output confirms that the default network access rule (`networkAcls.defaultAction`) for all in-scope Azure Key Vaults is set to `Deny`.
 
 ## 2.8 Establish and Maintain a Secure Configuration Process
 
@@ -2952,7 +2949,7 @@ For example, doing the following:
 * Challenging users with MFA - when necessary, based on factors such as location, device, role, and task.
 * Disabling authentication from legacy authentication clients, which can’t do MFA.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.1.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.1.1
 
 **Evidence**
 
@@ -2973,47 +2970,15 @@ Evidence or test output indicates that security defaults is enabled on Azure Act
 
 ---
 
-### 2.8.7 Ensure That Account Lockout Threshold is Set Appropriately
-**Platform:** Azure
+### 2.8.7 REMOVED — Removed from CIS Azure Foundations v7.0.0
 
-**Rationale:** Account lockout policies help protect against brute force password attacks by temporarily locking an account after a specified number of failed sign-in attempts. Setting an appropriate lockout threshold balances security against denial-of-service risks. A threshold that is too high may allow brute force attacks to succeed, while a threshold that is too low may result in excessive lockouts from legitimate users.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.6
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Navigate to `Microsoft Entra ID` > `Security`
-2. Select `Authentication methods` > `Password protection`
-3. Review the `Lockout threshold` setting
-4. Ensure that the lockout threshold is configured to an appropriate value (recommended: 10 or fewer failed attempts)
-
-**Verification**
-
-Evidence or test output indicates that the account lockout threshold is set to an appropriate value.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure That Account Lockout Threshold is Set Appropriately)
 
 ---
 
-### 2.8.8 Ensure That Account Lockout Duration is Set Appropriately
-**Platform:** Azure
+### 2.8.8 REMOVED — Removed from CIS Azure Foundations v7.0.0
 
-**Rationale:** The account lockout duration determines how long an account remains locked after exceeding the lockout threshold. Setting an appropriate duration ensures that brute force attacks are effectively mitigated while minimizing the impact on legitimate users who may accidentally trigger a lockout. A duration that is too short may not provide adequate protection, while a duration that is too long may create unnecessary disruption.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.7
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Navigate to `Microsoft Entra ID` > `Security`
-2. Select `Authentication methods` > `Password protection`
-3. Review the `Lockout duration in seconds` setting
-4. Ensure that the lockout duration is configured to an appropriate value (recommended: 60 seconds or more)
-
-**Verification**
-
-Evidence or test output indicates that the account lockout duration is set to an appropriate value.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure That Account Lockout Duration is Set Appropriately)
 
 ---
 
@@ -3022,7 +2987,7 @@ Evidence or test output indicates that the account lockout duration is set to an
 
 **Rationale:** Basic authentication uses a username and password for publishing and deployment operations. These credentials can be intercepted or brute-forced. Disabling basic authentication forces the use of more secure methods such as Entra ID-based deployment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.1.4
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.1.4
 
 **Evidence**
 
@@ -3053,7 +3018,7 @@ Evidence confirms basic auth publishing credentials are disabled.
 
 **Rationale:** Basic authentication uses a username and password for publishing and deployment operations. These credentials can be intercepted or brute-forced. Disabling basic authentication forces the use of more secure methods such as Entra ID-based deployment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.2.4
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.2.4
 
 **Evidence**
 
@@ -3086,7 +3051,7 @@ Evidence confirms basic auth publishing credentials are disabled.
 
 **Rationale:** Basic authentication uses a username and password for publishing and deployment operations. These credentials can be intercepted or brute-forced. Disabling basic authentication forces the use of more secure methods such as Entra ID-based deployment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.3.3
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.3.3
 
 **Evidence**
 
@@ -3117,7 +3082,7 @@ Evidence confirms basic auth publishing credentials are disabled.
 
 **Rationale:** Basic authentication uses a username and password for publishing and deployment operations. These credentials can be intercepted or brute-forced. Disabling basic authentication forces the use of more secure methods such as Entra ID-based deployment.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 2.4.3
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 2.4.3
 
 **Evidence**
 
@@ -3159,30 +3124,9 @@ Malicious users automate login attempts using username and password databases fr
 
 ---
 
-### 2.9.2 Ensure that a Custom Bad Password List is set to 'Enforce' for your Organization
-**Platform:** Azure
+### 2.9.2 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** Enabling this gives your organization further customization on what secure passwords are allowed. Setting a bad password list enables your organization to fine-tune its password policy further, depending on your needs. Removing easy-to-guess passwords increases the security of access to your Azure resources.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.7
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active directory`.
-3. Select 'Security'.
-4. Under `Manage`, select `Authentication Methods`.
-5. Select `Password Protection`.
-6. Ensure `Enforce custom list` is set to `Yes`.
-7. Scroll through the list to view the enforced passwords.
-
-**Verification**
-
-Evidence or test output indicates that a custom bad password is set to `enforce`. Developer states that they have reviewed the list and it is suitable for their organization.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (custom bad password list moved to CIS Microsoft 365 Foundations) (was: Ensure that a Custom Bad Password List is set to 'Enforce' for your Organization)
 
 ## 2.10 Disable Dormant Accounts
 
@@ -3205,7 +3149,7 @@ Ensuring that dormant accounts are disabled when they're no longer needed reduce
 
 **Rationale:** Guest users in the Azure AD are generally required for collaboration purposes in Office 365, and may also be required for Azure functions in enterprises with multiple Azure tenants. Guest users are typically added outside your employee on-boarding/off-boarding process and could potentially be overlooked indefinitely, leading to a potential vulnerability. To prevent this, guest users should be reviewed on a regular basis. During this audit, guest users should also be determined to not have administrative privileges.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.5
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.3.2
 
 **Evidence**
 
@@ -3253,7 +3197,7 @@ Developer states that they have reviewed guest users and that all users are stil
 
 **Rationale:** Disabled accounts should not retain access to resources, as this poses a security risk. Removing role assignments mitigates potential unauthorized access and enforces the principle of least privilege.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.3.5
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.3.5
 
 **Evidence**
 
@@ -3287,7 +3231,7 @@ Evidence confirms that disabled user accounts do not have read, write, or owner 
 
 **Rationale:** Unnecessary Tenant Creator role assignments increase the risk of privilege escalation and unauthorized access. Periodic review ensures assignments are accurate and appropriate.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.3.6
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.3.6
 
 **Evidence**
 
@@ -3323,54 +3267,15 @@ As a matter of good practice, users who can take administrative actions should u
 
 ---
 
-### 2.11.2 Ensure That 'Notify all admins when other admins reset their password?' is set to 'Yes'
-**Platform:** Azure
+### 2.11.2 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** Global Administrator accounts are sensitive. Any password reset activity notification, when sent to all Global Administrators, ensures that all Global administrators can passively confirm if such a reset is a common pattern within their group. For example, if all Global Administrators change their password every 30 days, any password reset activity before that may require administrator(s) to evaluate any unusual activity and confirm its origin.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.10
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Select `Users`
-4. Select `Password reset`
-5. Under Manage, select `Notifications`
-6. Ensure that `notify all admins when other admins reset their password?` is set to `Yes`
-
-**Verification**
-
-Evidence or test output indicates that the `Notify all admins when other admins reset their password?` configuration is set to `yes`.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure That 'Notify all admins when other admins reset their password?' is set to 'Yes')
 
 ---
 
-### 2.11.3 Ensure That 'Restrict access to Azure AD administration portal' is Set to 'Yes'
-**Platform:** Azure
+### 2.11.3 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** The Azure AD administrative portal has accesss to confidential data and permission settings. All non-administrators should be prohibited from accessing any Azure AD data in the administration portal to avoid exposure.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.17
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Then `Users`
-4. Select `User settings`
-5. Ensure that `Restrict access to Azure AD administration portal` is set to `Yes`
-
-**Verification**
-
-Evidence or test output indicates that `Restrict access to Azure AD administration portal` is set to `yes`.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure That 'Restrict access to Azure AD administration portal' is Set to 'Yes')
 
 ---
 
@@ -3379,7 +3284,7 @@ Evidence or test output indicates that `Restrict access to Azure AD administrati
 
 **Rationale:** Classic subscription admin roles offer basic access management and include Account Administrator, Service Administrator, and Co-Administrators. It is recommended the least necessary permissions be given initially. Permissions can be added as needed by the account holder. This ensures the account holder cannot perform actions which were not intended.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.23
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.4
 
 **Evidence**
 
@@ -3431,7 +3336,7 @@ Evidence or test output indicates that no custom subscription administrator role
 
 **Rationale:** Administrative accounts with elevated privileges should not be used for daily tasks such as reading email, browsing the web, or other non-administrative activities. Using dedicated cloud-only accounts for administration reduces the attack surface by ensuring that administrative credentials are not exposed to threats that target regular user activities. Separating administrative accounts from daily-use accounts limits the impact of a compromised user account.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.3.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.3.1
 
 **Evidence**
 
@@ -3463,7 +3368,7 @@ Evidence or test output indicates that administrative accounts are separate from
 
 **Rationale:** The User Access Administrator role allows users to manage access to Azure resources by assigning roles. This is a highly privileged role that can be used to escalate privileges or grant unauthorized access. Restricting this role to a limited number of trusted individuals reduces the risk of unauthorized access management and ensures that role assignments are controlled and auditable.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.3.3
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.3.3
 
 **Evidence**
 
@@ -3497,7 +3402,7 @@ Evidence or test output indicates that User Access Administrator role assignment
 
 **Rationale:** Privileged role assignments should be regularly reviewed to ensure that only authorized users retain elevated access. Over time, role assignments can accumulate as users change positions, leave the organization, or no longer require elevated privileges. Regular reviews help identify and remove unnecessary privileged access, reducing the risk of unauthorized actions and maintaining the principle of least privilege.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.3.4
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.3.4
 
 **Evidence**
 
@@ -3526,75 +3431,140 @@ Evidence or test output indicates that a regular review of privileged role assig
 
 ---
 
-### 2.11.9 Ensure Fewer Than 5 Users Have Global Administrator Assignment
-**Platform:** Azure
+### 2.11.9 REMOVED — Removed from CIS Azure Foundations v7.0.0
 
-**Rationale:** The Global Administrator role provides unrestricted access to all aspects of the Azure environment. Having too many Global Administrators increases the attack surface and the risk of unauthorized or accidental changes to critical settings. Limiting the number of Global Administrators to fewer than 5 follows the principle of least privilege and ensures that this highly sensitive role is reserved for only those who absolutely require it.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.26
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Navigate to `Microsoft Entra ID` > `Roles and administrators`
-2. Click on `Global Administrator`
-3. Count the number of users assigned to this role
-4. Ensure that fewer than 5 users are assigned the Global Administrator role
-
-**From Azure CLI**
-
-List all Global Administrator role assignments:
-
-```
-az role assignment list --all --query "[?roleDefinitionName=='Owner'].{principalName:principalName, principalType:principalType}" --output table
-```
-
-Additionally, check Entra ID directory roles:
-
-```
-az ad group member list --group "Global Administrator" --query "[].{displayName:displayName, userPrincipalName:userPrincipalName}"
-```
-
-Ensure that fewer than 5 users are assigned the Global Administrator role.
-
-**Verification**
-
-Evidence or test output indicates that fewer than 5 users have Global Administrator assignment.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure Fewer Than 5 Users Have Global Administrator Assignment)
 
 ---
 
-### 2.11.10 Ensure That 'Subscription Entering AAD Directory' and 'Subscription Leaving AAD Directory' Have 2-3 Owners
+### 2.11.10 REMOVED — Reclassified to Level 2 in CIS Azure Foundations v7.0.0 (5.6)
+
+**Status:** Removed — Reclassified to Level 2 in CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.6 (was: Ensure That 'Subscription Entering AAD Directory' and 'Subscription Leaving AAD Directory' Have 2-3 Owners)
+
+---
+
+### 2.11.28 Ensure there are between 2 and 3 Subscription Owners
 **Platform:** Azure
 
-**Rationale:** Azure subscriptions should have between 2 and 3 owners to ensure proper access management. Having only one owner creates a single point of failure where loss of that account could result in loss of administrative access. Having too many owners increases the attack surface and the risk of unauthorized changes. Maintaining 2-3 owners provides adequate redundancy while limiting exposure.
+**Rationale:** Limit the number of security principals (users, groups, service principals, and managed identities) assigned the Owner role to between 2 and 3. If groups are used, ensure their membership is tightly controlled and regularly reviewed to avoid privilege sprawl.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.27
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.7
 
 **Evidence**
 
-**From Azure Portal**
+**From Azure Portal:**
 
-1. Navigate to `Subscriptions`
-2. For each subscription, click on `Access control (IAM)`
-3. Click on `Role assignments`
-4. Filter by Role: `Owner`
-5. Count the number of Owner role assignments
-6. Ensure there are between 2 and 3 Owner assignments per subscription
+Audit from Azure Portal
+1. Go to Subscriptions.
+2. Click the name of a subscription.
+3. Click Access Controls (IAM).
+4. Click Role assignments.
+5. Click Role : All.
+6. Click the arrow next to All.
+7. Click Owner.
+8. Ensure a minimum of 2 and a maximum of 3 members are returned.
+9. Repeat steps 1-8 for each subscription. Audit from Azure CLI Run the following command to list members with role Owner at a given subscription scope:
 
-**From Azure CLI**
-
-List Owner role assignments for each subscription:
-
+```bash
+az role assignment list --role Owner --scope /subscriptions/<subscription-id> --
 ```
-az role assignment list --all --query "[?roleDefinitionName=='Owner'].{principalName:principalName, principalType:principalType, scope:scope}" --output table
+
+query "[].{PrincipalName:principalName, Type:principalType}" Ensure a minimum of 2 and a maximum of 3 members are returned. For each Owner assignment, check: If principalType == Group, review group membership. If principalType == ServicePrincipal or ManagedIdentity, validate necessity and scope. Repeat for each subscription. Audit from PowerShell Run the following command to list members with role Owner at a given subscription scope:
+
+```bash
+Get-AzRoleAssignment -RoleDefinitionName Owner -Scope /subscriptions/<subscription-
 ```
 
-Ensure that each subscription has between 2 and 3 Owner role assignments.
+id> Ensure a minimum of 2 and a maximum of 3 members are returned. Repeat for each subscription. Audit from Azure Policy If referencing a digital copy of this Benchmark, clicking a Policy ID will open a link to the associated Policy definition in Azure. If referencing a printed copy, you can search Policy IDs from this URL: https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade/~/Definitions
+- Policy ID: 09024ccc-0c5f-475e-9457-b7c0d9ed487b - Name: 'There should be more than one owner assigned to your subscription'
+- Policy ID: 4f11b553-d42e-4e3a-89be-32ca364cad4c - Name: 'A maximum of 3 owners should be designated for your subscription'
 
 **Verification**
 
-Evidence or test output indicates that each subscription has between 2 and 3 owners.
+Evidence or CLI output confirms that each in-scope Azure subscription has between 2 and 3 users assigned the `Owner` role.
+
+---
+
+### 2.11.29 Ensure creating management groups requires write permission on the root management group
+**Platform:** Azure
+
+**Rationale:** With the setting off, any user or service principal in the tenant can create a management group under the root or default management group and receives the Owner role on it. A compromised low-privilege account thereby gains a persistent privileged scope in the hierarchy, holding Owner over any subscription later placed in that management group.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.9
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: These steps require the Reader or Hierarchy Settings Administrator role on the root management group. Audit from Azure Portal
+1. Navigate to Management groups.
+2. Click the root management group (displayed by default as Tenant Root Group).
+3. Click Settings.
+4. Verify Require write permissions for creating new management groups is enabled. The setting is non-compliant when the toggle is off. Audit from Azure CLI Run the following command; the root management group ID equals the tenant ID:
+
+```bash
+az account management-group hierarchy-settings list --name <tenant-id>
+```
+
+Compliant output shows requireAuthorizationForGroupCreation set to true. An empty result, a missing value, or false is non-compliant. Audit from PowerShell Run the following command against the root management group:
+
+```bash
+Get-AzManagementGroupHierarchySetting -GroupName <tenant-id>
+```
+
+Compliant output shows RequireAuthorizationForGroupCreation set to true. An empty value or false is non-compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that creating new Azure management groups requires explicit write permission on the tenant root management group (`requireAuthorizationForGroupCreation: true`).
+
+---
+
+### 2.11.30 Ensure Emergency Access Accounts Can Regain Azure Resource Access
+**Platform:** Azure
+
+**Rationale:** Because Entra ID and Azure RBAC are secured separately, a tenant can reach a state where no account holds Owner or User Access Administrator at any scope, after the last privileged account leaves or root-scope access is removed for least privilege. If no Global Administrator can sign in, no one can elevate access, and recovery depends on Microsoft support.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.10
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: Enumerating Azure role assignments at the root scope (/) requires read access there — a Global Administrator can read elevated-access assignments, or the auditor elevates access to enumerate them and removes that elevation afterward, discounting their own temporary User Access Administrator assignment at / from the results. Audit from Azure Portal
+1. In the Microsoft Entra admin center, go to Users and confirm at least two dedicated emergency access accounts exist that are cloud-only (on-premises sync not enabled), not assigned to named individuals, and hold the Global Administrator role as an active, permanent assignment (not PIM-eligible).
+2. Open the recovery runbook and confirm it documents the elevate-access recovery and records a successful test within the last 90 days.
+3. Confirm an alert rule is configured to fire on any sign-in by each emergency access account.
+4. In the Azure portal, go to Management groups, select the Tenant Root Group, then Access control (IAM) > Role assignments, and confirm no emergency access account holds a standing Owner or User Access Administrator assignment. Within the retained (or exported) log period, confirm each past elevate-access entry was followed by its removal — in Microsoft Entra ID > Monitoring > Audit logs (Service filter Azure RBAC (Elevated Access), currently in preview) or in Monitor > Activity log with Activity set to Directory Activity (operation Assigns the caller to User Access Administrator role).
+5. For each Conditional Access policy that blocks or restricts sign-in, confirm the emergency access accounts are excluded (for example through a dedicated group); report-only policies need no exclusion. The recommendation passes when at least two cloud-only emergency access accounts with active, permanent Global Administrator assignments and a runbook tested within 90 days are present, sign-in alerting is configured for each account, each account is excluded from the Conditional Access policies that block or restrict sign-in, and no emergency access account holds a standing Owner or User Access Administrator assignment at the root scope (/) or the Tenant Root Group, discounting any temporary elevation held by the auditor. Audit from Azure CLI List any standing privileged assignments at the root scope and the Tenant Root Group management group (its ID equals the tenant ID):
+
+```bash
+az role assignment list --scope "/" --query "[?roleDefinitionName=='Owner' ||
+roleDefinitionName=='User Access Administrator'].{principal:principalName,
+```
+
+role:roleDefinitionName, scope:scope}" --output table
+
+```bash
+az role assignment list --scope
+"/providers/Microsoft.Management/managementGroups/<tenant-root-group-id>" --query
+"[?roleDefinitionName=='Owner' || roleDefinitionName=='User Access
+```
+
+Administrator'].{principal:principalName, role:roleDefinitionName, scope:scope}" -- output table Neither command should list an emergency access account; disregard the auditor's own temporary User Access Administrator entry at /. Audit from PowerShell List any standing privileged assignments at the root scope and the Tenant Root Group management group:
+
+```bash
+Get-AzRoleAssignment -Scope "/" | Where-Object { $_.RoleDefinitionName -in "Owner",
+"User Access Administrator" }
+Get-AzRoleAssignment -Scope
+"/providers/Microsoft.Management/managementGroups/<tenant-root-group-id>" | Where-
+```
+
+Object { $_.RoleDefinitionName -in "Owner", "User Access Administrator" } Neither list should include an emergency access account; disregard the auditor's own temporary User Access Administrator entry at /.
+
+**Verification**
+
+Evidence confirms that documented Emergency Access (break-glass) accounts exist and are configured to regain Azure resource access if standard identity paths fail.
 
 ## 2.13 Establish an Access Revoking Process
 
@@ -3612,29 +3582,9 @@ Ensuring that access grants are revoked when they're no longer needed reduces th
 
 ---
 
-### 2.13.1 Ensure that 'Number of days before users are asked to re-confirm their authentication information' is set to '90'
-**Platform:** Azure
+### 2.13.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** This setting is necessary if you have set up 'Require users to register when signing in option'. If authentication re-confirmation is disabled, registered users will never be prompted to re-confirm their existing authentication information. If the authentication information for a user changes, such as a phone number or email, then the password reset information for that user reverts to the previously registered authentication information.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.8
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Then `Users`
-4. Select `Password reset`
-5. Then `Registration`
-6. Ensure that `Number of days before users are asked to re-confirm their authentication information` is set to `90`
-
-**Verification**
-
-Evidence or test output indicates that `Number of days before users are asked to re-confirm their authentication information` is set to `90`.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure that 'Number of days before users are asked to re-confirm their authentication information' is set to '90')
 
 ## 2.14 Require MFA for Externally-Exposed Applications
 
@@ -3652,29 +3602,9 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 
 ---
 
-### 2.14.1 Ensure That 'Number of methods required to reset' is set to '2'
-**Platform:** Azure
+### 2.14.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** A Self-service Password Reset (SSPR) through Azure Multi-factor Authentication (MFA) ensures the user's identity is confirmed using two separate methods of identification. With multiple methods set, an attacker would have to compromise both methods before they could maliciously reset a user's password.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.6
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Then `Users`
-4. Select `Password reset`
-5. Then `Authentication methods`
-6. Ensure that `Number of methods required to reset` is set to `2`
-
-**Verification**
-
-Evidence or test output indicates that the `Number of methods required to reset `is set to `2`.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure That 'Number of methods required to reset' is set to '2')
 
 ---
 
@@ -3683,7 +3613,7 @@ Evidence or test output indicates that the `Number of methods required to reset 
 
 **Rationale:** Multi-factor authentication is recommended when adding devices to Azure AD. When set to `Yes`, users who are adding devices from the internet must first use the second method of authentication before their device is successfully added to the directory. This ensures that rogue devices are not added to the domain using a compromised user account. _Note:_ Some Microsoft documentation suggests using conditional access policies for joining a domain from certain whitelisted networks or devices. Even with these in place, using Multi-Factor Authentication is still recommended, as it creates a process for review before joining the domain.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.22
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.1.2
 
 **Evidence**
 
@@ -3703,83 +3633,9 @@ Evidence or test output indicates that `Require MFA to register or join devices 
 
 ---
 
-### 2.14.3 Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Privileged Users
-**Platform:** Azure
+### 2.14.3 REMOVED — Consolidated into 2.14.10 in CIS Azure Foundations v7.0.0 (5.1.3)
 
-**Rationale:** Multi-factor authentication requires an individual to present a minimum of two separate forms of authentication before access is granted. Multi-factor authentication provides additional assurance that the individual attempting to gain access is who they claim to be. With multi-factor authentication, an attacker would need to compromise at least two different authentication mechanisms, increasing the difficulty of compromise and thus reducing the risk.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.1.2
-
-**Evidence**
-
-**From Azure Portal**
-
-1. From Azure Home select the Portal Menu
-2. Select the `Azure Active Directory` blade
-3. Select `Users`
-4. Take note of all users with the role `Service Co-Administrators`, `Owners` or `Contributors`
-5. Click on the `Per-User MFA` button in the top row menu
-6. Ensure that `MULTI-FACTOR AUTH STATUS` is `Enabled` for all noted users
-
-**From REST API**
-
-For Every Subscription, For Every Tenant
-
-**Step 1:** Identify Users with Administrative Access
-
-
-
-1. List All Users Using Microsoft Graph API:
-
-
-```
-GET https://graph.microsoft.com/v1.0/users
-```
-
-
-Capture `id` and corresponding `userPrincipalName` ('$uid', '$userPrincipalName')
-
-
-
-2. List all Role Definitions Using Azure management API:
-
-
-```
-https://management.azure.com/subscriptions/:subscriptionId/providers/Microsoft.Authorization/roleDefinitions?api-version=2017-05-01
-```
-
-
-Capture Role Definition IDs/Name ('$name') and role names ('$properties/roleName') where "properties/roleName" contains (`Owner` or `*contributor` or `admin` )
-
-
-
-3. List All Role Assignments (Mappings `$A.uid` to `$B.name`) Using Azure Management API:
-
-
-```
-GET https://management.azure.com/subscriptions/:subscriptionId/providers/Microsoft.Authorization/roleassignments?api-version=2017-10-01-preview
-```
-
-
-Find all administrative roles (`$B.name`) in `"Properties/roleDefinitionId"` mapped with user ids (`$A.id`) in `"Properties/principalId"` where `"Properties/principalType" == "User"`
-
-
-
-4. Now Match (`$CProperties/principalId`) with `$A.uid` and get `$A.userPrincipalName` save this as `D.userPrincipalName`
-
-**Step 2:** Run MSOL PowerShell command:
-
-
-```
-Get-MsolUser -All | where {$_.StrongAuthenticationMethods.Count -eq 0} | Select-Object -Property UserPrincipalName
-```
-
-
-If the output contains any of the `$D.userPrincipalName`, then this requirement is non-compliant.
-
-**Verification**
-
-Evidence or test output indicates that `MFA Status is `Enabled` for all privileged users.
+**Status:** Removed — Consolidated into 2.14.10 (CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.1.3 covers all users) (was: Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Privileged Users)
 
 ---
 
@@ -3788,7 +3644,7 @@ Evidence or test output indicates that `MFA Status is `Enabled` for all privileg
 
 **Rationale:** Remembering Multi-Factor Authentication (MFA) for devices and browsers allows users to have the option to bypass MFA for a set number of days after performing a successful sign-in using MFA. This can enhance usability by minimizing the number of times a user may need to perform two-step verification on the same device. However, if an account or device is compromised, remembering MFA for trusted devices may affect security. Hence, it is recommended that users not be allowed to bypass MFA.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.1.4
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.1.4
 
 **Evidence**
 
@@ -3821,59 +3677,9 @@ Evidence or test output indicates that `Allow users to remember MFA on devices t
 
 ---
 
-### 2.14.8 Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Non-Privileged Users
-**Platform:** Azure
+### 2.14.8 REMOVED — Consolidated into 2.14.10 in CIS Azure Foundations v7.0.0 (5.1.3)
 
-**Rationale:** Multi-factor authentication requires an individual to present a minimum of two separate forms of authentication before access is granted. Multi-factor authentication provides additional assurance that the individual attempting to gain access is who they claim to be. With multi-factor authentication, an attacker would need to compromise at least two different authentication mechanisms, increasing the difficulty of compromise and thus reducing the risk.**
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.1.3
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select the `Azure Active Directory` blade
-3. Then `Users`
-4. Select `All Users`
-5. Click on `Per-User MFA` button on the top bar
-6. Ensure that for all users `MULTI-FACTOR AUTH STATUS` is `Enabled`
-
-**From REST API**
-
-For Every Subscription, For Every Tenant
-
-Step 1: Identify Users with non-administrative Access
-
-
-
-1. List All Users Using Microsoft Graph API:
-
-Capture `id` and corresponding `userPrincipalName` (`$uid`, `$userPrincipalName`)
-
-
-
-2. List all Role Definitions Using Azure management API:
-
-Capture Role Definition IDs/Name (`$name`) and role names (`$properties/roleName`) where `"properties/roleName"` does NOT contain (`Owner` or `*contributor` or `admin` )
-
-
-
-3. List All Role Assignments (Mappings `$A.uid` to `$B.name`) Using Azure Management API:
-
-Find all non-administrative roles (`$B.name`) in `"Properties/roleDefinationId"` mapped with user ids (`$A.id`) in `"Properties/principalId"` where `"Properties/principalType" == "User"`
-
-D> Now Match (`$CProperties/principalId`) with `$A.uid` and get `$A.userPrincipalName` save this as `D.userPrincipleName`
-
-Step 2: Run MSOL PowerShell command:
-
-If the output contains any of the `$D.userPrincipleName`, then this requirement is non-compliant.
-
-**Verification**
-
-Evidence or test output indicates that MFA is enabled for all non-privileged users.
+**Status:** Removed — Consolidated into 2.14.10 (CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.1.3 covers all users) (was: Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Non-Privileged Users)
 
 ---
 
@@ -3882,7 +3688,7 @@ Evidence or test output indicates that MFA is enabled for all non-privileged use
 
 **Rationale:** Multi-factor authentication (MFA) adds a critical layer of security by requiring users to provide two or more forms of authentication before access is granted. Enabling MFA for all users, not just privileged or non-privileged subsets, ensures comprehensive protection across the entire organization. This prevents unauthorized access even if a user's password is compromised through phishing, brute force, or credential stuffing attacks.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.1.2
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.1.3
 
 **Evidence**
 
@@ -3947,29 +3753,9 @@ Centralizing makes administration simpler and therefore reduces risks related to
 
 ---
 
-### 2.17.1 Ensure that 'Notify users on password resets?' is set to 'Yes'
-**Platform:** Azure
+### 2.17.1 REMOVED — Removed from CIS Azure Foundations v7.0.0 (moved to CIS M365)
 
-**Rationale:** User notification on password reset is a proactive way of confirming password reset activity. It helps the user to recognize unauthorized password reset activities.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 1.9
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Azure Active Directory`
-3. Select `Users`
-4. Go to `Password reset`
-5. Under Manage, select `Notifications`
-6. Ensure that `Notify users on password resets?` is set to `Yes`
-
-**Verification**
-
-Evidence or test output indicates that `Notify users on password resets` is set to `yes`.
+**Status:** Removed — Removed from CIS Microsoft Azure Foundations Benchmark v7.0.0 (was: Ensure that 'Notify users on password resets?' is set to 'Yes')
 
 ## 2.18 Define and Maintain Role-Based Access Control
 
@@ -3992,7 +3778,7 @@ Standardizing the mechanism for granting cloud permissions reduces the risk of a
 
 **Rationale:** To ensure the principle of least privilege is followed, non-privileged role assignments should be reviewed periodically to confirm that users are granted only the minimum level of permissions they need to perform their tasks.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.3.7
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.3.7
 
 **Evidence**
 
@@ -4018,6 +3804,48 @@ Review the output and ensure all assignments follow least privilege.
 
 Evidence confirms non-privileged role assignments have been reviewed and are appropriate.
 
+---
+
+### 2.18.10 Ensure Role Assignment Management is Delegated with the 'Role Based Access Control Administrator' Role and Conditions
+**Platform:** Azure
+
+**Rationale:** User Access Administrator and an unconstrained Role Based Access Control Administrator let the holder assign any role, including Owner, to any principal at their scope, themselves included. A compromised or careless delegate can therefore take full control of every resource in that scope and hand assignment rights to others, with no limit short of removing the assignment.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 5.12
+
+**Evidence**
+
+**From Azure Portal:**
+
+Audit from Azure Portal
+1. Navigate to Subscriptions.
+2. Select a subscription.
+3. Click Access control (IAM).
+4. Click Role assignments.
+5. Click Privileged.
+6. Verify that no User Access Administrator assignment with scope This resource is listed.
+7. Verify that each Role Based Access Control Administrator assignment with scope This resource shows View/Edit in the Condition column.
+8. Repeat steps 1-7 for each subscription. The portal cannot show a condition on an assignment inherited from a management group; audit management group, resource group, and resource scopes from Azure CLI or PowerShell. Audit from Azure CLI For each subscription, list User Access Administrator assignments and unconditioned Role Based Access Control Administrator assignments below the root scope:
+
+```bash
+az role assignment list --all --include-inherited --query "[?scope!='/' &&
+(roleDefinitionName=='User Access Administrator' || (roleDefinitionName=='Role
+Based Access Control Administrator' && condition==null))].{principal:principalName,
+```
+
+type:principalType, role:roleDefinitionName, scope:scope, id:id}" --output table A compliant result returns no rows. Any row is non-compliant. Audit from PowerShell For each subscription, list the same assignments:
+
+```bash
+Get-AzRoleAssignment | Where-Object { $_.Scope -ne '/' -and ($_.RoleDefinitionName
+-eq 'User Access Administrator' -or ($_.RoleDefinitionName -eq 'Role Based Access
+```
+
+Control Administrator' -and -not $_.Condition)) } | Select-Object DisplayName, ObjectType, RoleDefinitionName, Scope, RoleAssignmentId A compliant result returns no output. Any output is non-compliant.
+
+**Verification**
+
+Evidence confirms that delegated role-assignment administration uses the `Role Based Access Control Administrator` role with ABAC conditions rather than broad `User Access Administrator` or `Owner` roles.
+
 # 3 Logging and Monitoring
 ## 3.2 Tune Security Event Alerting Thresholds
 
@@ -4035,73 +3863,15 @@ Tools must be tuned to reduce the prevalence of both false negatives and false p
 
 ---
 
-### 3.2.1 Ensure That 'Notify about alerts with the following severity' is Set to 'High'
-**Platform:** Azure
+### 3.2.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)
 
-**Rationale:** Enabling security alert emails ensures that security alert emails are received from Microsoft. This ensures that the right people are aware of any potential security issues and are able to mitigate the risk.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.20
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Microsoft Defender for Cloud`
-3. Click on `Environment Settings`
-4. Click on the appropriate Management Group, Subscription, or Workspace
-5. Click on `Email notifications`
-6. Ensure that the `Notify about alerts with the following severity (or higher):` setting is checked and set to `High`
-
-**From Azure CLI**
-
-Ensure the output of below command is set to `true`, enter your Subscription ID at the $0 between /subscriptions/<$0>/providers.
-
-
-```
-az account get-access-token --query "{subscription:subscription,accessToken:accessToken}" --out tsv | xargs -L1 bash -c 'curl -X GET -H "Authorization: Bearer $1" -H "Content-Type: application/json" https://management.azure.com/subscriptions/$0/providers/Microsoft.Security/securityContacts?api-version=2020-01-01-preview' | jq '.|.[] | select(.name=="default")'|jq '.properties.alertNotifications'
-```
-
-
-**Verification**
-
-Evidence or test output indicates that email notifications for high-severity (or higher) events are enabled.
+**Status:** Removed — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) is deferred uniformly across cloud providers (was: Ensure That 'Notify about alerts with the following severity' is Set to 'High')
 
 ---
 
-### 3.2.2 Ensure That 'Notify About Alerts with Attack Paths Risk Level' is Set
-**Platform:** Azure
+### 3.2.2 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)
 
-**Rationale:** Microsoft Defender for Cloud can identify attack paths that represent potential routes an attacker could take to compromise resources. Configuring email notifications for attack path risk levels ensures that security teams are promptly informed about potential attack vectors, enabling faster response and remediation of security risks.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 8.1.15
-
-**Evidence**
-
-**From Azure Portal**
-
-1. From Azure Home select the Portal Menu
-2. Select `Microsoft Defender for Cloud`
-3. Click on `Environment Settings`
-4. Click on the appropriate Management Group, Subscription, or Workspace
-5. Click on `Email notifications`
-6. Ensure that notification settings for attack path risk levels are configured appropriately
-
-**From Azure CLI**
-
-Review the Defender for Cloud email notification settings:
-
-```
-az account get-access-token --query "{subscription:subscription,accessToken:accessToken}" --out tsv | xargs -L1 bash -c 'curl -X GET -H "Authorization: Bearer $1" -H "Content-Type: application/json" https://management.azure.com/subscriptions/$0/providers/Microsoft.Security/securityContacts?api-version=2020-01-01-preview' | jq '.|.[] | select(.name=="default")'|jq '.properties.notificationsByRole'
-```
-
-Ensure that the notification configuration includes attack path risk level alerts.
-
-**Verification**
-
-Evidence or test output indicates that email notifications are configured for attack path risk levels.
+**Status:** Removed — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) is deferred uniformly across cloud providers (was: Ensure That 'Notify About Alerts with Attack Paths Risk Level' is Set)
 
 ## 3.3 Establish and Maintain Contact Information for Reporting Security Incidents
 
@@ -4119,75 +3889,15 @@ As time goes by -- and processes and people change within an organization -- it'
 
 ---
 
-### 3.3.1 Ensure That 'All users with the following roles' is set to 'Owner'
-**Platform:** Azure
+### 3.3.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)
 
-**Rationale:** Enabling security alert emails to subscription owners ensures that they receive security alert emails from Microsoft. This ensures that they are aware of any potential security issues and can mitigate the risk in a timely fashion.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.18
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Microsoft Defender for Cloud`
-3. Then `Environment Settings`
-4. Click on the appropriate Management Group, Subscription, or Workspace
-5. Click on `Email notifications`
-6. Ensure that `All users with the following roles` is set to `Owner`
-
-**From Azure CLI**
-
-Ensure the output of below command is set to `true`.
-
-
-```
-az account get-access-token --query "{subscription:subscription,accessToken:accessToken}" --out tsv | xargs -L1 bash -c 'curl -X GET -H "Authorization: Bearer $1" -H "Content-Type: application/json" https://management.azure.com/subscriptions/$0/providers/Microsoft.Security/securityContacts?api-version=2020-01-01-preview' | jq '.|.value[] | select(.name=="default")'|jq '.properties.notificationsByRole'
-```
-
-
-**Verification**
-
-Evidence or test output indicates that people with the role "owner" are subscribed to security alert emails.
+**Status:** Removed — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) is deferred uniformly across cloud providers (was: Ensure That 'All users with the following roles' is set to 'Owner')
 
 ---
 
-### 3.3.2 Ensure 'Additional email addresses' is Configured with a Security Contact Email
-**Platform:** Azure
+### 3.3.2 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)
 
-**Rationale:** Microsoft Defender for Cloud emails the Subscription Owner to notify them about security alerts. Adding your Security Contact's email address to the 'Additional email addresses' field ensures that your organization's Security Team is included in these alerts. This ensures that the proper people are aware of any potential compromise in order to mitigate the risk in a timely fashion.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.19
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu.
-2. Select `Microsoft Defender for Cloud`
-3. Click on `Environment Settings`
-4. Click on the appropriate Management Group, Subscription, or Workspace
-5. Click on `Email notifications`
-6. Ensure that a valid security contact email address is listed in the `Additional email addresses` field
-
-**From Azure CLI**
-
-Ensure the output of the below command is not empty and is set with appropriate email ids.
-
-
-```
-az account get-access-token --query "{subscription:subscription,accessToken:accessToken}" --out tsv | xargs -L1 bash -c 'curl -X GET -H "Authorization: Bearer $1" -H "Content-Type: application/json" https://management.azure.com/subscriptions/$0/providers/Microsoft.Security/securityContacts?api-version=2020-01-01-preview' | jq '.|.[] | select(.name=="default")'|jq '.properties.emails'
-```
-
-
-**Verification**
-
-Evidence or test output indicates that a security POC is subscribed to security alerts.
+**Status:** Removed — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) is deferred uniformly across cloud providers (was: Ensure 'Additional email addresses' is Configured with a Security Contact Email)
 
 ## 3.5 Configure Data Access Control Lists
 
@@ -4225,56 +3935,9 @@ This CIS Control provides guidance for securing hardware and software. As delive
 
 ---
 
-### 3.6.1 Ensure Any of the ASC Default Policy Settings are Not Set to 'Disabled'
-**Platform:** Azure
+### 3.6.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)
 
-**Rationale:** A security policy defines the desired configuration of your workloads and helps ensure compliance with company or regulatory security requirements. ASC Default policy is associated with every subscription by default. ASC default policy assignment is a set of security recommendations based on best practices. Enabling recommendations in ASC default policy ensures that Azure security center provides the ability to monitor all of the supported recommendations and optionally allow automated action for a few of the supported recommendations.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.14
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Microsoft Defender for Cloud`
-3. Then `Environment Settings`
-4. Select subscription
-5. Then on `Security Policy` in the left column.
-6. Click on `ASC Default` under `Default initiative`
-7. Scroll down to `Policy Enforcement` and ensure it is set to `Enabled`
-8. Click on the `Parameters` tab and uncheck `Only show parameters that need input or review`
-9. Review the Parameters to ensure none of the items are set to Disabled.
-
-The `View effective Policy` button can be used to see all effects of policies even if they have not been modified.
-
-**From Azure CLI**
-
-Ensure the `properties.enforcementMode` in the output of the below command is set to `Default`. If `properties.enforcementMode` is set to `DoNotEnforce`, the default policies are disabled and therefore out of compliance.
-
-
-```
-az account get-access-token --query "{<subscription:subscription>,<accessToken:accessToken>}" --out tsv | xargs -L1 bash -c 'curl -X GET -H "Authorization: Bearer $1" -H "Content-Type: application/json" https://management.azure.com/subscriptions/<subscriptionID>/providers/Microsoft.Authorization/policyAssignments/SecurityCenterBuiltIn?api-version=2021-06-01'
-```
-
-
-**Note** policies that have not been modified will not be listed in this output
-
-**From PowerShell**
-
-
-```
-Get-AzPolicyAssignment | Where-Object {$_.Name -eq 'SecurityCenterBuiltIn'} | Select-Object -ExpandProperty Properties
-```
-
-
-If the `EnforcementMode` value equals `Default` the ASC Default Policies are enabled. Because several of the policies are in the `Disabled` state by default, check to see if the `Parameters` attribute in the output of the above command contains policies with the value of `Disabled` or if it's empty altogether. If so, these settings are out of compliance. If none of the values in the `Parameters` attribute show `Disabled`, these settings are in compliance. If the `EnforcementMode` parameter equals `DoNotEnforce` the ASC Default Policies are all disabled and thus out of compliance.
-
-**Verification**
-
-Evidence or test output indicates that Azure Security Center Default Policy Settings are not disabled.
+**Status:** Removed — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) is deferred uniformly across cloud providers (was: Ensure Any of the ASC Default Policy Settings are Not Set to 'Disabled')
 
 ## 3.7 Perform Automated Operating System Patch Management
 
@@ -4292,37 +3955,9 @@ Patching remediates known vulnerabilities. Using automation makes this process r
 
 ---
 
-### 3.7.1 Ensure that Microsoft Defender Recommendation for 'Apply system updates' status is 'Completed'
-**Platform:** Azure
+### 3.7.1 REMOVED — Deferred — Microsoft Defender for Cloud (CSPM/CWPP)
 
-**Rationale:** Windows and Linux virtual machines should be kept updated to:
-
-
-
-* Address a specific bug or flaw
-* Improve an OS or application’s general stability
-* Fix a security vulnerability
-
-The Azure Security Center retrieves a list of available security and critical updates from Windows Update or Windows Server Update Services (WSUS), depending on which service is configured on a Windows VM. The security center also checks for the latest updates in Linux systems. If a VM is missing a system update, the security center will recommend system updates be applied.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.13
-
-**Evidence**
-
-**From Azure Portal**
-
-
-
-1. From Azure Home select the Portal Menu
-2. Select `Microsoft Defender for Cloud`
-3. Then the `Recommendations` blade
-4. Ensure that there are no recommendations for `Apply system updates`
-
-Alternatively, you can employ your own patch assessment and management tool to periodically assess, report and install the required security patches for your OS.
-
-**Verification**
-
-Evidence or test output indicates that there are no unpatched servers or virtual machines where patches for critical or high severity security vulnerabilities exist. An equivalent control may be used in environments where Microsoft Defender is not used.
+**Status:** Removed — Deferred — Microsoft Defender for Cloud (CSPM/CWPP) is deferred uniformly across cloud providers (was: Ensure that Microsoft Defender Recommendation for 'Apply system updates' status is 'Completed')
 
 ## 3.8 Perform Automated Vulnerability Scans of Internal Enterprise Assets
 
@@ -4346,240 +3981,51 @@ Tools can help to identify vulnerabilities that require remediation.
 
 ---
 
-### 3.8.3 Ensure Azure Databricks Is Deployed in a Customer-Managed VNet
-**Platform:** Azure
+### 3.8.3 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Using a customer-managed VNet ensures better control over network security and aligns with zero-trust architecture principles. It allows for restricted outbound internet access, integration with on-premises networks, fine-grained NSG policies, and Private Link for secure API access.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.1
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Go to `Databricks Workspaces`.
-2. Select a workspace.
-3. Under `Networking`, check if the workspace is deployed in a Customer-Managed VNet.
-4. If the Virtual Network field shows `Databricks-Managed VNet`, it is non-compliant.
-
-**From Azure CLI**
-
-```
-az network vnet show --resource-group <resource-group-name> --name <vnet-name>
-```
-
-Ensure that Databricks subnets are present in the VNet configuration.
-
-**Verification**
-
-Evidence confirms Azure Databricks workspaces are deployed in customer-managed VNets.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure Azure Databricks Is Deployed in a Customer-Managed VNet)
 
 ---
 
-### 3.8.4 Ensure NSGs Are Configured for Databricks Subnets
-**Platform:** Azure
+### 3.8.4 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Using NSGs with both explicit allow and deny rules provides clear documentation and control over permitted and prohibited traffic. This strengthens the security posture of Databricks environments by ensuring only essential communication is permitted.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.2
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Navigate to `Virtual Networks` > `Subnets`.
-2. Review NSG assignments for Databricks subnets.
-
-**From Azure CLI**
-
-```
-az network nsg list --query "[].{Name:name, Rules:securityRules}"
-```
-
-Review the output and ensure NSGs are properly configured for Databricks subnets.
-
-**Verification**
-
-Evidence confirms NSGs are configured for all Databricks subnets.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure NSGs Are Configured for Databricks Subnets)
 
 ---
 
-### 3.8.5 Ensure Users and Groups Are Synced from Entra ID to Databricks
-**Platform:** Azure
+### 3.8.5 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Syncing users and groups from Microsoft Entra ID centralizes access control, enforces the least privilege principle, reduces administrative overhead, and ensures auditability and compliance with industry regulations.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.4
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Go to `Microsoft Entra ID`.
-2. Under `Manage`, click `Enterprise applications`.
-3. Click the Azure Databricks SCIM application.
-4. Under `Provisioning`, confirm that SCIM provisioning is enabled and running.
-5. Under `Provisioning Logs`, verify the last successful sync.
-
-**From Databricks**
-
-6. Go to `Admin Console` > `Identity and Access Management`.
-7. Confirm that Users and Groups match those assigned in Microsoft Entra ID.
-
-**Verification**
-
-Evidence confirms users and groups are synced from Entra ID to Databricks via SCIM provisioning.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure Users and Groups Are Synced from Entra ID to Databricks)
 
 ---
 
-### 3.8.6 Ensure Unity Catalog Is Configured for Azure Databricks
-**Platform:** Azure
+### 3.8.6 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Unity Catalog provides centralized governance for managing and securing data in Azure Databricks. It enforces centralized access control policies, enables identity-based authentication, improves compliance, and prevents unauthorized data access through table-, row-, and column-level security.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.5
-
-**Evidence**
-
-**From Azure Databricks**
-
-1. As an account admin, log into the account console.
-2. Click `Workspaces`.
-3. Find the workspace and check the `Metastore` column.
-4. If a metastore name is present, the workspace is enabled for Unity Catalog.
-
-Alternatively, run the following SQL query:
-```
-SELECT CURRENT_METASTORE();
-```
-
-If the query returns a metastore ID, Unity Catalog is enabled.
-
-**Verification**
-
-Evidence confirms Unity Catalog is configured for all Azure Databricks workspaces.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure Unity Catalog Is Configured for Azure Databricks)
 
 ---
 
-### 3.8.7 Ensure PAT Usage Is Restricted and Expiry Is Enforced for Databricks
-**Platform:** Azure
+### 3.8.7 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Restricting usage and enforcing expiry for personal access tokens reduces exposure to long-lived tokens, minimizes the risk of API abuse if compromised, and aligns with security best practices.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.6
-
-**Evidence**
-
-**From Azure Databricks**
-
-Review PAT settings:
-1. Navigate to the Azure Databricks workspace.
-2. Click the `Settings` icon and select `Admin Console`.
-3. Go to the `Advanced` tab.
-4. Under `Personal Access Tokens`, verify that token creation is restricted to approved users/groups and that a maximum token lifetime is enforced.
-
-**From Databricks CLI**
-
-```
-databricks workspace-conf get-status enableTokens
-databricks workspace-conf get-status maxTokenLifetimeDays
-```
-
-Ensure `enableTokens` is appropriately restricted and `maxTokenLifetimeDays` is set (e.g., 90 days).
-
-**Verification**
-
-Evidence confirms PAT usage is restricted and expiry is enforced for all Databricks workspaces.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure PAT Usage Is Restricted and Expiry Is Enforced for Databricks)
 
 ---
 
-### 3.8.8 Ensure Diagnostic Log Delivery Is Configured for Azure Databricks
-**Platform:** Azure
+### 3.8.8 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Diagnostic logging provides visibility into security and operational activities within Databricks workspaces while maintaining an audit trail for forensic investigations, and supports compliance with regulatory standards.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.7
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Go to `Azure Databricks`.
-2. Select a workspace.
-3. In the left-hand menu, select `Monitoring` > `Diagnostic settings`.
-4. Verify that a diagnostic setting is configured with appropriate log categories (accounts, clusters, notebook, jobs).
-
-**From Azure CLI**
-
-```
-az monitor diagnostic-settings list --resource <databricks-resource-id>
-```
-
-If the output is empty, no diagnostic settings are configured.
-
-**Verification**
-
-Evidence confirms diagnostic log delivery is configured for all Azure Databricks workspaces.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure Diagnostic Log Delivery Is Configured for Azure Databricks)
 
 ---
 
-### 3.8.9 Ensure 'No Public IP' Is Enabled for Azure Databricks
-**Platform:** Azure
+### 3.8.9 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Enabling secure cluster connectivity (No Public IP) limits exposure to the public internet, improving security and reducing the risk of external attacks on Databricks compute clusters.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.9
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Go to `Azure Databricks`.
-2. Click the name of a workspace.
-3. Under `Settings`, click `Networking`.
-4. Ensure `Deploy Azure Databricks workspace with Secure Cluster Connectivity (No Public IP)` is set to `Enabled`.
-
-**From Azure CLI**
-
-```
-az databricks workspace show --resource-group <resource-group> --name <workspace> --query parameters.enableNoPublicIp.value
-```
-
-Ensure that `true` is returned.
-
-**Verification**
-
-Evidence confirms No Public IP is enabled for all Azure Databricks workspaces.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure 'No Public IP' Is Enabled for Azure Databricks)
 
 ---
 
-### 3.8.10 Ensure Public Network Access Is Disabled for Azure Databricks
-**Platform:** Azure
+### 3.8.10 REMOVED — Moved to CIS Azure AI & ML Services Benchmark (AI/ML deferred)
 
-**Rationale:** Disabling public network access improves security by ensuring that Azure Databricks workspaces are not exposed on the public internet. Access is limited to private endpoints within trusted networks.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 2.1.10
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Go to `Azure Databricks`.
-2. Click the name of a workspace.
-3. Under `Settings`, click `Networking`.
-4. Ensure `Allow Public Network Access` is set to `Disabled`.
-
-**From Azure CLI**
-
-```
-az databricks workspace show --resource-group <resource-group> --name <workspace> --query publicNetworkAccess
-```
-
-Ensure that `Disabled` is returned.
-
-**Verification**
-
-Evidence confirms public network access is disabled for all Azure Databricks workspaces.
+**Status:** Removed — Moved from CIS Azure Foundations v7.0.0 to CIS Microsoft Azure AI & ML Services Benchmark (cloud AI/ML deferred uniformly) (was: Ensure Public Network Access Is Disabled for Azure Databricks)
 
 ## 3.10 Collect Audit Logs
 
@@ -4634,7 +4080,7 @@ Detailed logs with timestamps provide a record of user activity, system events, 
 
 **Rationale:** A lack of monitoring reduces the visibility into the data plane, and therefore an organization's ability to detect reconnaissance, authorization attempts or other malicious activity. Unlike Activity Logs, Resource Logs are not enabled by default. Specifically, without monitoring it would be impossible to tell which entities had accessed a data store that was breached. In addition, alerts for failed attempts to access APIs for Web Services or Databases are only possible when logging is enabled.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.4
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.4
 
 **Evidence**
 
@@ -4701,7 +4147,7 @@ Evidence or test output indicates that Azure Monitor Resource Logging is enabled
 
 **Rationale:** Monitoring how and when key vaults are accessed, and by whom, enables an audit trail of interactions with confidential information, keys, and certificates managed by Azure Keyvault. Enabling logging for Key Vault saves information in an Azure storage account which the user provides. This creates a new container named insights-logs-auditevent automatically for the specified storage account. This same storage account can be used for collecting logs for multiple key vaults.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.1.5
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.1.4
 
 **Evidence**
 
@@ -4782,7 +4228,7 @@ Evidence or test output indicates that logging for Azure Key Vault is enabled.
 
 **Rationale:** Monitoring for create policy assignment events gives insight into changes done in "Azure policy - assignments" and can reduce the time it takes to detect unsolicited changes.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.1
 
 **Evidence**
 
@@ -4834,7 +4280,7 @@ Evidence or test output indicates that an activity log alert exists for Create P
 
 **Rationale:** Monitoring for delete policy assignment events gives insight into changes done in "azure policy - assignments" and can reduce the time it takes to detect unsolicited changes.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.2
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.2
 
 **Evidence**
 
@@ -4884,7 +4330,7 @@ Evidence or test output indicates that an activity log alert exists for Delete P
 
 **Rationale:** Monitoring for Create or Update Network Security Group events gives insight into network access changes and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.3
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.3
 
 **Evidence**
 
@@ -4934,7 +4380,7 @@ Evidence or test output indicates that an activity log alert exists for Create o
 
 **Rationale:** Monitoring for "Delete Network Security Group" events gives insight into network access changes and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.4
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.4
 
 **Evidence**
 
@@ -4984,7 +4430,7 @@ Evidence or test output indicates that an activity log alert exists for Delete N
 
 **Rationale:** Monitoring for Create or Update Security Solution events gives insight into changes to the active security solutions and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.5
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.5
 
 **Evidence**
 
@@ -5034,7 +4480,7 @@ Evidence or test output indicates that an activity log alert exists for Create o
 
 **Rationale:** Monitoring for Delete Security Solution events gives insight into changes to the active security solutions and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.6
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.6
 
 **Evidence**
 
@@ -5084,7 +4530,7 @@ Evidence or test output indicates that an activity log alert exists for Delete S
 
 **Rationale:** Monitoring for Create or Update SQL Server Firewall Rule events gives insight into network access changes and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.7
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.7
 
 **Evidence**
 
@@ -5134,7 +4580,7 @@ Evidence or test output indicates that an activity log alert exists for Create o
 
 **Rationale:** Monitoring for Delete SQL Server Firewall Rule events gives insight into SQL network access changes and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.8
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.8
 
 **Evidence**
 
@@ -5184,7 +4630,7 @@ Evidence or test output indicates that an activity log alert exists for Delete S
 
 **Rationale:** Monitoring for Create or Update Public IP Address events gives insight into network access changes and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.9
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.9
 
 **Evidence**
 
@@ -5234,7 +4680,7 @@ Evidence or test output indicates that an activity log alert exists for Create o
 
 **Rationale:** Monitoring for Delete Public IP Address events gives insight into network access changes and may reduce the time it takes to detect suspicious activity.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 5.2.10
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.10
 
 **Evidence**
 
@@ -5284,7 +4730,7 @@ Evidence or test output indicates that an activity log alert exists for Delete P
 
 **Rationale:** A diagnostic setting controls how a diagnostic log is exported. Diagnostic settings allow for the configuration of logs and metrics to be sent to various destinations such as Log Analytics workspaces, Storage Accounts, or Event Hubs. Ensuring a diagnostic setting exists for key resources is fundamental to maintaining visibility into the operational and security state of Azure resources.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 6.1.1.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.1.1
 
 **Evidence**
 
@@ -5315,7 +4761,7 @@ Evidence or test output indicates that a diagnostic setting exists for the subsc
 
 **Rationale:** A diagnostic setting should capture all relevant log categories to ensure comprehensive audit logging. The categories include Administrative, Security, ServiceHealth, Alert, Recommendation, Policy, Autoscale, and ResourceHealth. Capturing all categories ensures that all relevant events are logged for security analysis and compliance purposes.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 6.1.1.2
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.1.2
 
 **Evidence**
 
@@ -5347,7 +4793,7 @@ Evidence or test output indicates that the diagnostic setting captures all appro
 
 **Rationale:** Service Health alerts notify you about Azure service incidents, planned maintenance, and health advisories that could impact your resources. Creating alerts for Service Health events ensures that the appropriate personnel are notified promptly about issues that could affect the availability and security of Azure resources.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 6.1.2.11
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.11
 
 **Evidence**
 
@@ -5381,7 +4827,7 @@ Evidence or test output indicates that a service health alert exists covering al
 
 **Rationale:** Diagnostic logs for Batch accounts provide critical information about operations, errors, and security events. These logs are essential for troubleshooting, auditing, and detecting potentially malicious activity.
 
-**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.0, Section 15.7
+**External Reference:** CIS Microsoft Azure Compute Services Benchmark v2.0.1, Section 15.7
 
 **Evidence**
 
@@ -5404,7 +4850,404 @@ Ensure diagnostic settings are configured.
 
 Evidence confirms diagnostic logs are enabled for all Batch accounts.
 
+---
+
+### 3.11.24 Ensure that Activity Log Alert Exists for Create Role Assignment
+**Platform:** Azure
+
+**Rationale:** A role assignment grants a principal its permissions at the assigned scope, so a new Owner, Contributor or User Access Administrator assignment is a privilege escalation that changes no protected resource. Without an alert, the grant goes unnoticed until the next access review, and the new access can be used and removed before then.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.12
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: This recommendation is written at subscription scope and must keep the subscription in the rule's scope: role assignments made on the subscription itself are logged with resource IDs directly under /subscriptions/<subscription- id>/providers/, and a rule's scopes match resource-ID prefixes, so a resource group or resource scope cannot see them. Broaden it (the same rule in every subscription) to fit the scoping decision the organization records for it, as the 'Logging and Monitoring' section overview describes. No built-in Azure Policy definition audits an activity log alert for this operation. Audit from Azure Portal
+1. Navigate to Monitor.
+2. Click Alerts.
+3. Click Alert rules.
+4. Select a subscription in the Subscription filter.
+5. Ensure an enabled alert rule exists where the Condition column contains Operation name=Microsoft.Authorization/roleAssignments/write.
+6. Click the name of that alert rule.
+7. Ensure the Condition panel displays Whenever the Activity Log has an event with Category='Administrative', Operation name='Create role assignment' and does not filter on Level, Status or Caller.
+8. Ensure the rule's Scope includes the subscription itself.
+9. Ensure the Actions panel lists an action group that notifies the appropriate personnel.
+10. Repeat steps 4-9 for each subscription. Audit from Azure CLI Run the following command for each subscription:
+
+```bash
+az monitor activity-log alert list --subscription <subscription-id> --query
+"[?enabled && condition.allOf[?field=='operationName' &&
+equals=='Microsoft.Authorization/roleAssignments/write']].{Name:name,ResourceGroup:
+```
+
+resourceGroup,Condition:condition.allOf,ActionGroups:actions.actionGroups,Scopes:sc opes}" Ensure a returned rule has Scopes including /subscriptions/<subscription- id>, no condition other than category Administrative and the operationName, and a non-empty ActionGroups. If none is returned, the subscription is non-compliant. Audit from PowerShell Run the following command for each subscription:
+
+```bash
+Get-AzActivityLogAlert -SubscriptionId <subscription-id> | Where-Object
+{ $_.Enabled -and $_.ConditionAllOf.Equal -contains
+'Microsoft.Authorization/roleAssignments/write' } | Select-Object
+```
+
+Name,ResourceGroupName,Scope,ConditionAllOf,ActionGroup Ensure a returned rule has Scope including the subscription itself, no entry in ConditionAllOf other than category Administrative and the operationName, and a non-empty ActionGroup. If none is returned, the subscription is non-compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that an enabled Azure Activity Log Alert exists for `Microsoft.Authorization/roleAssignments/write` (Create Role Assignment).
+
+---
+
+### 3.11.25 Ensure that Activity Log Alert Exists for Delete Role Assignment
+**Platform:** Azure
+
+**Rationale:** Deleting a role assignment removes a principal's access without touching any protected resource. An attacker can remove the assignments of legitimate administrators or responders to slow the response, or remove an assignment they granted themselves to hide the escalation, and neither change is visible until someone reviews the assignments.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.13
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: This recommendation is written at subscription scope and must keep the subscription in the rule's scope: role assignments made on the subscription itself are logged with resource IDs directly under /subscriptions/<subscription- id>/providers/, and a rule's scopes match resource-ID prefixes, so a resource group or resource scope cannot see them. Broaden it (the same rule in every subscription) to fit the scoping decision the organization records for it, as the 'Logging and Monitoring' section overview describes. No built-in Azure Policy definition audits an activity log alert for this operation. Audit from Azure Portal
+1. Navigate to Monitor.
+2. Click Alerts.
+3. Click Alert rules.
+4. Select a subscription in the Subscription filter.
+5. Ensure an enabled alert rule exists where the Condition column contains Operation name=Microsoft.Authorization/roleAssignments/delete.
+6. Click the name of that alert rule.
+7. Ensure the Condition panel displays Whenever the Activity Log has an event with Category='Administrative', Operation name='Delete role assignment' and does not filter on Level, Status or Caller.
+8. Ensure the rule's Scope includes the subscription itself.
+9. Ensure the Actions panel lists an action group that notifies the appropriate personnel.
+10. Repeat steps 4-9 for each subscription. Audit from Azure CLI Run the following command for each subscription:
+
+```bash
+az monitor activity-log alert list --subscription <subscription-id> --query
+"[?enabled && condition.allOf[?field=='operationName' &&
+equals=='Microsoft.Authorization/roleAssignments/delete']].{Name:name,ResourceGroup
+```
+
+:resourceGroup,Condition:condition.allOf,ActionGroups:actions.actionGroups,Scopes:s copes}" Ensure a returned rule has Scopes including /subscriptions/<subscription- id>, no condition other than category Administrative and the operationName, and a non-empty ActionGroups. If none is returned, the subscription is non-compliant. Audit from PowerShell Run the following command for each subscription:
+
+```bash
+Get-AzActivityLogAlert -SubscriptionId <subscription-id> | Where-Object
+{ $_.Enabled -and $_.ConditionAllOf.Equal -contains
+'Microsoft.Authorization/roleAssignments/delete' } | Select-Object
+```
+
+Name,ResourceGroupName,Scope,ConditionAllOf,ActionGroup Ensure a returned rule has Scope including the subscription itself, no entry in ConditionAllOf other than category Administrative and the operationName, and a non-empty ActionGroup. If none is returned, the subscription is non-compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that an enabled Azure Activity Log Alert exists for `Microsoft.Authorization/roleAssignments/delete` (Delete Role Assignment).
+
+---
+
+### 3.11.26 Ensure that Activity Log Alert Exists for Create or Update Policy Exemption
+**Platform:** Azure
+
+**Rationale:** A policy exemption removes a resource or scope from evaluation by a policy or initiative assignment, so a Deny effect stops blocking and an Audit effect stops reporting, while the assignment itself is unchanged. Compliance views then show the resource as Exempt rather than Non-compliant, which hides a deliberately weakened configuration from routine compliance review.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.14
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: This recommendation is written at subscription scope and must keep the subscription in the rule's scope: policy exemptions made on the subscription itself are logged with resource IDs directly under /subscriptions/<subscription- id>/providers/, and a rule's scopes match resource-ID prefixes, so a resource group or resource scope cannot see them. Broaden it (the same rule in every subscription) to fit the scoping decision the organization records for it, as the 'Logging and Monitoring' section overview describes. No built-in Azure Policy definition audits an activity log alert for this operation. Audit from Azure Portal
+1. Navigate to Monitor.
+2. Click Alerts.
+3. Click Alert rules.
+4. Select a subscription in the Subscription filter.
+5. Ensure an enabled alert rule exists where the Condition column contains Operation name=Microsoft.Authorization/policyExemptions/write.
+6. Click the name of that alert rule.
+7. Ensure the Condition panel displays Whenever the Activity Log has an event with Category='Administrative', Operation name='Create policy exemption' and does not filter on Level, Status or Caller.
+8. Ensure the rule's Scope includes the subscription itself.
+9. Ensure the Actions panel lists an action group that notifies the appropriate personnel.
+10. Repeat steps 4-9 for each subscription. Audit from Azure CLI Run the following command for each subscription:
+
+```bash
+az monitor activity-log alert list --subscription <subscription-id> --query
+"[?enabled && condition.allOf[?field=='operationName' &&
+equals=='Microsoft.Authorization/policyExemptions/write']].{Name:name,ResourceGroup
+```
+
+:resourceGroup,Condition:condition.allOf,ActionGroups:actions.actionGroups,Scopes:s copes}" Ensure a returned rule has Scopes including /subscriptions/<subscription- id>, no condition other than category Administrative and the operationName, and a non-empty ActionGroups. If none is returned, the subscription is non-compliant. Audit from PowerShell Run the following command for each subscription:
+
+```bash
+Get-AzActivityLogAlert -SubscriptionId <subscription-id> | Where-Object
+{ $_.Enabled -and $_.ConditionAllOf.Equal -contains
+'Microsoft.Authorization/policyExemptions/write' } | Select-Object
+```
+
+Name,ResourceGroupName,Scope,ConditionAllOf,ActionGroup Ensure a returned rule has Scope including the subscription itself, no entry in ConditionAllOf other than category Administrative and the operationName, and a non-empty ActionGroup. If none is returned, the subscription is non-compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that an enabled Azure Activity Log Alert exists for `Microsoft.Authorization/policyExemptions/write` (Create or Update Policy Exemption).
+
+---
+
+### 3.11.27 Ensure that Activity Log Alert Exists for Delete Diagnostic Setting
+**Platform:** Azure
+
+**Rationale:** A diagnostic setting is what sends resource logs and the activity log to a workspace, storage account or event hub. Deleting one silently stops that export, which blinds the detections and retention that depend on it, and disabling cloud logs is a documented defense evasion technique used before acting on the resources those logs covered.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.15
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: This recommendation is written at subscription scope and must keep the subscription in the rule's scope: diagnostic settings on the subscription itself, which export its activity log, are logged with resource IDs directly under /subscriptions/<subscription-id>/providers/, and a rule's scopes match resource-ID prefixes, so a resource group or resource scope cannot see them. Broaden it (the same rule in every subscription) to fit the scoping decision the organization records for it, as the 'Logging and Monitoring' section overview describes. No built-in Azure Policy definition audits an activity log alert for this operation. Audit from Azure Portal
+1. Navigate to Monitor.
+2. Click Alerts.
+3. Click Alert rules.
+4. Select a subscription in the Subscription filter.
+5. Ensure an enabled alert rule exists where the Condition column contains Operation name=Microsoft.Insights/diagnosticSettings/delete.
+6. Click the name of that alert rule.
+7. Ensure the Condition panel displays Whenever the Activity Log has an event with Category='Administrative', Operation name='Delete diagnostic setting' and does not filter on Level, Status or Caller.
+8. Ensure the rule's Scope includes the subscription itself.
+9. Ensure the Actions panel lists an action group that notifies the appropriate personnel.
+10. Repeat steps 4-9 for each subscription. Audit from Azure CLI Run the following command for each subscription:
+
+```bash
+az monitor activity-log alert list --subscription <subscription-id> --query
+"[?enabled && condition.allOf[?field=='operationName' &&
+equals=='Microsoft.Insights/diagnosticSettings/delete']].{Name:name,ResourceGroup:r
+```
+
+esourceGroup,Condition:condition.allOf,ActionGroups:actions.actionGroups,Scopes:sco pes}" Ensure a returned rule has Scopes including /subscriptions/<subscription- id>, no condition other than category Administrative and the operationName, and a non-empty ActionGroups. If none is returned, the subscription is non-compliant. Audit from PowerShell Run the following command for each subscription:
+
+```bash
+Get-AzActivityLogAlert -SubscriptionId <subscription-id> | Where-Object
+{ $_.Enabled -and $_.ConditionAllOf.Equal -contains
+'Microsoft.Insights/diagnosticSettings/delete' } | Select-Object
+```
+
+Name,ResourceGroupName,Scope,ConditionAllOf,ActionGroup Ensure a returned rule has Scope including the subscription itself, no entry in ConditionAllOf other than category Administrative and the operationName, and a non-empty ActionGroup. If none is returned, the subscription is non-compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that an enabled Azure Activity Log Alert exists for `Microsoft.Insights/diagnosticSettings/delete` (Delete Diagnostic Setting).
+
+---
+
+### 3.11.28 Ensure that Activity Log Alert Exists for Delete Resource Lock
+**Platform:** Azure
+
+**Rationale:** A CanNotDelete or ReadOnly lock blocks deletion or modification for every user regardless of role, so removing it is the step that comes before deleting or overwriting a locked resource. Without an alert, the lock removal and the destructive change that follows can happen minutes apart with no notification in between.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.16
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: This recommendation is written at subscription scope and must keep the subscription in the rule's scope: locks on the subscription itself are logged with resource IDs directly under /subscriptions/<subscription-id>/providers/, and a rule's scopes match resource-ID prefixes, so a resource group or resource scope cannot see them. Broaden it (the same rule in every subscription) to fit the scoping decision the organization records for it, as the 'Logging and Monitoring' section overview describes. No built-in Azure Policy definition audits an activity log alert for this operation. Audit from Azure Portal
+1. Navigate to Monitor.
+2. Click Alerts.
+3. Click Alert rules.
+4. Select a subscription in the Subscription filter.
+5. Ensure an enabled alert rule exists where the Condition column contains Operation name=Microsoft.Authorization/locks/delete.
+6. Click the name of that alert rule.
+7. Ensure the Condition panel displays Whenever the Activity Log has an event with Category='Administrative', Operation name='Delete management locks' and does not filter on Level, Status or Caller.
+8. Ensure the rule's Scope includes the subscription itself.
+9. Ensure the Actions panel lists an action group that notifies the appropriate personnel.
+10. Repeat steps 4-9 for each subscription. Audit from Azure CLI Run the following command for each subscription:
+
+```bash
+az monitor activity-log alert list --subscription <subscription-id> --query
+"[?enabled && condition.allOf[?field=='operationName' &&
+equals=='Microsoft.Authorization/locks/delete']].{Name:name,ResourceGroup:resourceG
+```
+
+roup,Condition:condition.allOf,ActionGroups:actions.actionGroups,Scopes:scopes}" Ensure a returned rule has Scopes including /subscriptions/<subscription- id>, no condition other than category Administrative and the operationName, and a non-empty ActionGroups. If none is returned, the subscription is non-compliant. Audit from PowerShell Run the following command for each subscription:
+
+```bash
+Get-AzActivityLogAlert -SubscriptionId <subscription-id> | Where-Object
+{ $_.Enabled -and $_.ConditionAllOf.Equal -contains
+'Microsoft.Authorization/locks/delete' } | Select-Object
+```
+
+Name,ResourceGroupName,Scope,ConditionAllOf,ActionGroup Ensure a returned rule has Scope including the subscription itself, no entry in ConditionAllOf other than category Administrative and the operationName, and a non-empty ActionGroup. If none is returned, the subscription is non-compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that an enabled Azure Activity Log Alert exists for `Microsoft.Authorization/locks/delete` (Delete Resource Lock).
+
+---
+
+### 3.11.29 Ensure that Activity Log Alert Exists for Update Key Vault Access Policy
+**Platform:** Azure
+
+**Rationale:** On a vault that uses the access policy permission model, an access policy grants data plane permissions to keys, secrets and certificates, and any principal with key vault write permission, such as Contributor, can grant itself that access. An added or widened policy therefore exposes the vault's secrets while appearing as a routine vault change.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 6.1.2.17
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: This recommendation is written at subscription scope; narrow it (one or more resource groups or resources as the rule's scope) or broaden it (the same rule in every subscription) to fit the scoping decision the organization records for it, as the 'Logging and Monitoring' section overview describes. A resource group or resource scope does not see operations on the subscription itself, and without a recorded decision the subscription scope applies. No built-in Azure Policy definition audits an activity log alert for this operation. Audit from Azure Portal
+1. Navigate to Monitor.
+2. Click Alerts.
+3. Click Alert rules.
+4. Select a subscription in the Subscription filter.
+5. Ensure an enabled alert rule exists where the Condition column contains Operation name=Microsoft.KeyVault/vaults/accessPolicies/write.
+6. Click the name of that alert rule.
+7. Ensure the Condition panel displays Whenever the Activity Log has an event with Category='Administrative', Operation name='Update Access Policy' and does not filter on Level, Status or Caller.
+8. Ensure the rule's Scope includes the subscription itself, or covers the narrower scope recorded in the organization's scoping decision.
+9. Ensure the Actions panel lists an action group that notifies the appropriate personnel.
+10. Repeat steps 4-9 for each subscription. Audit from Azure CLI Run the following command for each subscription:
+
+```bash
+az monitor activity-log alert list --subscription <subscription-id> --query
+"[?enabled && condition.allOf[?field=='operationName' &&
+equals=='Microsoft.KeyVault/vaults/accessPolicies/write']].{Name:name,ResourceGroup
+```
+
+:resourceGroup,Condition:condition.allOf,ActionGroups:actions.actionGroups,Scopes:s copes}" Ensure a returned rule has Scopes including /subscriptions/<subscription- id> or covering the narrower scope recorded in the organization's scoping decision, no condition other than category Administrative and the operationName, and a non-empty ActionGroups. If none is returned, the subscription is non-compliant. Audit from PowerShell Run the following command for each subscription:
+
+```bash
+Get-AzActivityLogAlert -SubscriptionId <subscription-id> | Where-Object
+{ $_.Enabled -and $_.ConditionAllOf.Equal -contains
+'Microsoft.KeyVault/vaults/accessPolicies/write' } | Select-Object
+```
+
+Name,ResourceGroupName,Scope,ConditionAllOf,ActionGroup Ensure a returned rule has Scope including the subscription itself or covering the narrower scope recorded in the organization's scoping decision, no entry in ConditionAllOf other than category Administrative and the operationName, and a non-empty ActionGroup. If none is returned, the subscription is non-compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that an enabled Azure Activity Log Alert exists for `Microsoft.KeyVault/vaults/accessPolicies/write` (Update Key Vault Access Policy).
+
+---
+
+### 3.11.30 Ensure that Logging for Azure Key Vault Managed HSM is 'Enabled'
+**Platform:** Azure
+
+**Rationale:** Without a diagnostic setting, the HSM's key operations, local role assignment changes, and security domain downloads leave no retained record. Misuse of a key, an over- broad role assignment, or a security domain export by an insider then cannot be detected or attributed, for the keys that protect an estate's most sensitive data.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.3.1.2
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: Data-plane access is not required; Azure Resource Manager read access is sufficient. Audit from Azure Portal
+1. Go to Managed HSM Pools.
+2. Click the name of a Managed HSM.
+3. Under Monitoring, click Diagnostic settings.
+4. Click Edit setting next to a diagnostic setting.
+5. Ensure that a destination is configured.
+6. Ensure that audit or allLogs is checked under Category groups, or that the AuditEvent category is checked.
+7. Repeat steps 1-6 for each Managed HSM. Audit from Azure CLI List Managed HSMs:
+
+```bash
+az keyvault list --resource-type hsm --query "[].id" --output tsv
+```
+
+For each Managed HSM, list its diagnostic settings:
+
+```bash
+az monitor diagnostic-settings list --resource <managed-hsm-resource-id>
+```
+
+Ensure that at least one setting has a destination (workspaceId, storageAccountId, eventHubAuthorizationRuleId, or marketplacePartnerId) and an enabled logs entry for the audit or allLogs category group or the AuditEvent category. Audit from PowerShell List Managed HSMs:
+
+```bash
+Get-AzKeyVaultManagedHsm | Select-Object Name, ResourceId
+```
+
+For each Managed HSM, list its diagnostic settings:
+
+```bash
+Get-AzDiagnosticSetting -ResourceId <managed-hsm-resource-id> |
+```
+
+Select-Object Name, WorkspaceId, StorageAccountId, EventHubAuthorizationRuleId, MarketplacePartnerId, @{Name = 'EnabledLogs'; Expression = { ($_.Log | Where-Object
+
+```bash
+{ $_.Enabled } | ForEach-Object { if ($_.CategoryGroup) { $_.CategoryGroup } else
+{ $_.Category } }) -join ', ' }}
+```
+
+Ensure that at least one setting shows a destination and EnabledLogs containing audit, allLogs, or AuditEvent. Audit from Azure Policy If referencing a digital copy of this Benchmark, clicking a Policy ID will open a link to the associated Policy definition in Azure. If referencing a printed copy, you can search Policy IDs from this URL: https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade/~/Definitions
+- Policy ID: a2a5b911-5617-447e-a49e-59dbe0e0434b - Name: 'Resource logs in Azure Key Vault Managed HSM should be enabled' This Policy does not check the destination, and it reports a setting that sends logs to a storage account with legacy retention enabled for fewer than 365 days as non- compliant; confirm those cases with the Azure CLI or PowerShell method.
+
+**Verification**
+
+Evidence or CLI output confirms that diagnostic logging is enabled for all in-scope Azure Key Vault Managed HSM instances (or Managed HSM is not used).
+
 # 4 Networking
+
+## 4.1 Encrypt Confidential Data in Transit
+
+### Description
+
+Encrypt confidential data in transit. Example implementations can include: Transport Layer Security (TLS) and Open Secure Shell (OpenSSH).
+
+
+### Rationale
+
+Encryption protects confidential data when transmitted over untrusted network connections.
+
+### Audit
+
+---
+
+### 4.1.4 Ensure the SSL Policy's 'Min protocol version' is Set to 'TLSv1_2' or Higher on Azure Application Gateway
+**Platform:** Azure
+
+**Rationale:** In NIST SP 800-52 Rev. 2, NIST has mandated that servers that support both government-only applications as well as citizen or business-facing applications "shall be configured to use [or negotiate] TLS 1.2 and should be configured to use [or negotiate] TLS 1.3 as well." Further, NIST specifies that "agencies shall support TLS 1.3 by January 1, 2024 [for both government-only and citizen or business-facing applications]." In general, NIST indicates that "servers that support TLS 1.3 should be configured to use TLS 1.2 as well. However, TLS 1.2 may be disabled on servers that support TLS 1.3 [if TLS 1.2 is not needed for interoperability]." POST-QUANTUM CRYPTOGRAPHY: TLS v1.3 introduces cryptographic suites which make Post-Quantum Cryptography (PQC) algorithms accessible. Where possible, TLS v1.3 should be implemented as the sole protocol in use for the security of data in transit, but only if TLS 1.2 interoperability is not required. These protocols are outdated, vulnerable, and shall not be used: TLS 1.0, TLS 1.1, SSL 2.0, SSL 3.0.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.2.2
+
+**Evidence**
+
+**From Azure Portal:**
+
+Audit from Azure Portal
+1. Navigate to Application gateways.
+2. Click the name of an application gateway.
+3. Under Settings, click Listeners.
+4. Under SSL Policy, ensure Min protocol version is TLSv1_2 or TLSv1_3.
+5. Under Settings, click SSL settings.
+6. Click the name of an SSL profile.
+7. Click the SSL Policy tab.
+8. If Enable listener-specific SSL Policy is checked, ensure Min protocol version is TLSv1_2 or TLSv1_3.
+9. Repeat steps 6-8 for each SSL profile.
+10. Repeat steps 1-9 for each application gateway. A Min protocol version of TLSv1_0 or TLSv1_1 is non-compliant. Audit from Azure CLI List the SSL policies of every gateway and SSL profile:
+
+```bash
+az network application-gateway list --query "[].{name:name,
+```
+
+policyType:sslPolicy.policyType, policyName:sslPolicy.policyName, minProtocolVersion:sslPolicy.minProtocolVersion, sslProfiles:sslProfiles[].{name:name, policyType:sslPolicy.policyType, policyName:sslPolicy.policyName, minProtocolVersion:sslPolicy.minProtocolVersion}}" Any minProtocolVersion of TLSv1_0 or TLSv1_1, or policyName of AppGwSslPolicy20150501 or AppGwSslPolicy20170401, is non-compliant. Any other result is compliant; an empty gateway policy uses the default. Audit from PowerShell List the SSL policies of every gateway and SSL profile:
+
+```bash
+Get-AzApplicationGateway | ForEach-Object {
+$gw = $_
+[pscustomobject]@{ Gateway = $gw.Name; Scope = 'Gateway'; PolicyType =
+$gw.SslPolicy.PolicyType; PolicyName = $gw.SslPolicy.PolicyName; MinProtocolVersion
+```
+
+= $gw.SslPolicy.MinProtocolVersion } foreach ($p in $gw.SslProfiles) {
+
+```bash
+[pscustomobject]@{ Gateway = $gw.Name; Scope = $p.Name; PolicyType =
+$p.SslPolicy.PolicyType; PolicyName = $p.SslPolicy.PolicyName; MinProtocolVersion =
+$p.SslPolicy.MinProtocolVersion }
+}
+} | Format-Table
+```
+
+Any MinProtocolVersion of TLSv1_0 or TLSv1_1, or PolicyName of AppGwSslPolicy20150501 or AppGwSslPolicy20170401, is non-compliant. Any other result is compliant. Audit from Azure Policy If referencing a digital copy of this Benchmark, clicking a Policy ID will open a link to the associated Policy definition in Azure. If referencing a printed copy, you can search Policy IDs from this URL: https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade/~/Definitions
+- Policy ID: 6313cbe8-6fb7-451b-a9e3-3f23b59843ca - Name: 'Azure Application Gateway should be running TLS version 1.2 or newer' [Preview]
+
+**Verification**
+
+Evidence or CLI output confirms that every in-scope Azure Application Gateway SSL policy enforces a minimum protocol version of `TLSv1_2` or higher (or Application Gateway is not used).
+
 ## 4.2 Establish and Maintain a Secure Configuration Process for Network Infrastructure
 
 ### Description
@@ -5426,7 +5269,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 
 **Rationale:** Public IP Addresses allocated to the tenant should be periodically reviewed for necessity. Public IP Addresses that are not intentionally assigned and controlled present a publicly facing vector for threat actors and significant risk to the tenant.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 7.7
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.3
 
 **Evidence**
 
@@ -5449,6 +5292,85 @@ For each Public IP address, review the associated resource and ensure it is stil
 
 Evidence confirms all Public IP addresses have been reviewed and are necessary, with appropriate controls in place for associated resources.
 
+---
+
+### 4.2.14 Ensure 'Shareable Link' is Disabled on Azure Bastion Hosts
+**Platform:** Azure
+
+**Rationale:** A shareable link exposes a virtual machine's RDP or SSH sign-in to anyone who obtains the URL, with no Microsoft Entra ID authentication, Conditional Access, or Azure role assignment in front of it. A leaked or forwarded link leaves only the virtual machine's local credentials between an attacker and an interactive session until the link expires or is deleted.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.4.2
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: No built-in Azure Policy definition evaluates the Shareable Link setting, so this recommendation has no Azure Policy method. Audit from Azure Portal
+1. Go to Bastions.
+2. Click the name of a Bastion host.
+3. Click Configuration.
+4. Confirm Tier is Standard or Premium; Basic and Developer hosts are out of scope.
+5. Ensure Shareable Link is not selected.
+6. Repeat steps 1-5 for each Bastion host. Audit from Azure CLI List the SKU and Shareable Link setting of every Bastion host:
+
+```bash
+az network bastion list --query "[].{Name:name, ResourceGroup:resourceGroup,
+```
+
+Sku:sku.name, ShareableLink:enableShareableLink}" --output table Ensure no Standard or Premium host returns True for ShareableLink; False or an empty value is compliant. Audit from PowerShell List the SKU and Shareable Link setting of every Bastion host:
+
+```bash
+Get-AzBastion | Select-Object Name, ResourceGroupName, @{n='Sku'; e={$_.Sku.Name}},
+```
+
+EnableShareableLink Ensure no Standard or Premium host returns True for EnableShareableLink; False or an empty value is compliant.
+
+**Verification**
+
+Evidence or CLI output confirms that `enableShareableLink` is disabled (`false`) on all in-scope Azure Bastion hosts (or Azure Bastion is not used).
+
+---
+
+### 4.2.15 Ensure Azure DDoS Protection is Enabled on Public IP Addresses
+**Platform:** Azure
+
+**Rationale:** Without IP Protection or Network Protection, a public IP address relies only on Azure DDoS infrastructure protection, whose mitigation thresholds are set for the platform rather than the application. Attack traffic below those thresholds can still exhaust the bandwidth, connections, or compute behind the address, and no attack telemetry, alerting, or mitigation report is produced.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 8.5
+
+**Evidence**
+
+**From Azure Portal:**
+
+Note: Exclude public IP addresses that Azure DDoS Protection does not support, such as those attached to a NAT gateway. Audit from Azure Portal
+1. Go to Public IP addresses.
+2. Click the name of a public IP address.
+3. In the Overview pane, select the Properties tab, then click DDoS protection.
+4. Ensure Protection status shows that the public IP address is protected.
+5. Repeat steps 1-4 for each public IP address. Audit from Azure CLI Run the following command to list the DDoS protection mode of each public IP address:
+
+```bash
+az network public-ip list --query "[].{Name:name, ResourceGroup:resourceGroup,
+```
+
+ProtectionMode:ddosSettings.protectionMode}" --output table A value of Enabled means the address is protected directly. For any other or empty value, run the following command:
+
+```bash
+az network public-ip ddos-protection show --resource-group <resource-group> --name
+```
+
+<public-ip-address> --query isWorkloadProtected Ensure True is returned. Audit from PowerShell Run the following command to list the DDoS protection mode of each public IP address:
+
+```bash
+Get-AzPublicIpAddress | Select-Object Name, ResourceGroupName,
+```
+
+@{Name='ProtectionMode'; Expression={$_.DdosSettings.ProtectionMode}} A value of Enabled means the address is protected directly. For any other or empty value, run the following command: (Invoke-AzRestMethod -Method POST -Path "/subscriptions/<subscription- id>/resourceGroups/<resource- group>/providers/Microsoft.Network/publicIPAddresses/<public-ip- address>/ddosProtectionStatus?api-version=2026-01-01" -WaitForCompletion).Content | ConvertFrom-Json | Select-Object isWorkloadProtected Ensure True is returned.
+
+**Verification**
+
+Evidence or CLI output confirms that Azure DDoS Protection is enabled on all in-scope public IP addresses / VNets requiring public exposure.
+
 ## 4.3 Implement and Manage a Firewall on Servers
 
 ### Description
@@ -5470,7 +5392,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 
 **Rationale:** The potential security problem with using RDP over the Internet is that attackers can use various brute force techniques to gain access to Azure Virtual Machines. Once the attackers gain access, they can use a virtual machine as a launch point for compromising other machines on an Azure Virtual Network or even attack networked devices outside of Azure.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 6.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.1.1
 
 **Evidence**
 
@@ -5517,7 +5439,7 @@ Evidence or test output indicates that no network security group is configured t
 
 **Rationale:** The potential security problem with using SSH over the Internet is that attackers can use various brute force techniques to gain access to Azure Virtual Machines. Once the attackers gain access, they can use a virtual machine as a launch point for compromising other machines on the Azure Virtual Network or even attack networked devices outside of Azure.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 6.2
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.1.5
 
 **Evidence**
 
@@ -5564,7 +5486,7 @@ Evidence or test output indicates that no network security group is configured t
 
 **Rationale:** The potential security problem with broadly opening UDP to the Internet is that attackers can use DDoS amplification techniques to reflect traffic through unprotected UDP services. UDP services such as DNS, NTP, and SNMP can be abused for amplification attacks if exposed to the public internet without proper restrictions.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 7.3
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.1.4
 
 **Evidence**
 
@@ -5602,7 +5524,7 @@ Evidence or test output indicates that no network security group is configured t
 
 **Rationale:** Allowing unrestricted HTTP and HTTPS access from the internet to Azure resources increases the attack surface. While some web-facing services may require HTTP(S) access, this should be restricted to known IP ranges and not broadly opened to all internet sources. Unrestricted HTTP(S) access can lead to web application attacks, data exfiltration, and unauthorized access.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 7.4
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.1.3
 
 **Evidence**
 
@@ -5640,7 +5562,7 @@ Evidence or test output indicates that no network security group is configured t
 
 **Rationale:** Network Security Groups (NSGs) provide a layer of network filtering that controls traffic flow to and from Azure resources within a virtual network. Every subnet should have an NSG associated with it to ensure that all traffic is subject to security rules. Subnets without an NSG have no network-level access control, which could allow unrestricted traffic flow.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 7.11
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.4
 
 **Evidence**
 
@@ -5666,36 +5588,9 @@ Evidence or test output indicates that all subnets have a Network Security Group
 
 ---
 
-### 4.3.12 Ensure Application Gateway has WAF Enabled and Uses OWASP 3.2 or Higher Rule Set with No Disabled Rules
-**Platform:** Azure
+### 4.3.12 REMOVED — Reclassified to Level 2 in CIS Azure Foundations v7.0.0 (7.2.6)
 
-**Rationale:** Azure Application Gateway with Web Application Firewall (WAF) provides centralized protection of web applications from common exploits and vulnerabilities. The WAF should use the latest OWASP rule set to ensure comprehensive protection. Having TLS policies configured properly ensures secure communication. Disabling WAF rules reduces the security coverage and may leave applications vulnerable to known attack patterns.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 7.12
-
-**Evidence**
-
-**From Azure Portal**
-
-1. Go to `Application Gateways`
-2. For each Application Gateway, click on `Web application firewall`
-3. Ensure WAF is enabled and set to `Prevention` mode
-4. Verify the OWASP rule set version is 3.2 or higher
-5. Check that no rules are disabled
-
-**From Azure CLI**
-
-List all Application Gateways and their WAF configuration:
-
-```
-az network application-gateway list --query "[].{name:name, wafConfig:webApplicationFirewallConfiguration, sslPolicy:sslPolicy}"
-```
-
-Ensure that `webApplicationFirewallConfiguration.enabled` is `true`, `firewallMode` is `Prevention`, and the rule set version is 3.2 or higher.
-
-**Verification**
-
-Evidence or test output indicates that all Application Gateways have WAF enabled with OWASP 3.2 or higher rule set and no disabled rules.
+**Status:** Removed — Reclassified to Level 2 in CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.2.6 (was: Ensure Application Gateway has WAF Enabled and Uses OWASP 3.2 or Higher Rule Set with No Disabled Rules)
 
 ---
 
@@ -5704,7 +5599,7 @@ Evidence or test output indicates that all Application Gateways have WAF enabled
 
 **Rationale:** HTTP/2 is a major revision of the HTTP protocol that provides significant performance improvements over HTTP/1.1, including header compression and multiplexing. HTTP/2 also provides improved security through mandatory TLS negotiation. Enabling HTTP/2 on Application Gateway ensures improved performance and security for web applications served through the gateway.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 7.13
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.2.1
 
 **Evidence**
 
@@ -5728,6 +5623,102 @@ Ensure that `enableHttp2` is set to `true` for all Application Gateways.
 
 Evidence or test output indicates that HTTP/2 is enabled for all Application Gateways.
 
+---
+
+### 4.3.35 Ensure that WinRM Access from the Internet is Evaluated and Restricted
+**Platform:** Azure
+
+**Rationale:** Windows Server enables PowerShell Remoting over WinRM by default and accepts remoting connections only from administrators, so a WinRM port reachable from the Internet exposes administrator remote command execution to password guessing. A compromised virtual machine can then be used to attack other resources on the virtual network or outside Azure.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.1.2
+
+**Evidence**
+
+**From Azure Portal:**
+
+Audit from Azure Portal
+1. Go to Network security groups.
+2. Click the name of a network security group.
+3. Under Settings, click Inbound security rules.
+4. Ensure that no inbound security rule exists that matches the following:
+- Port: 5985, 5986, Any, or range including 5985 or 5986
+- Protocol: TCP or Any
+- Source: 0.0.0.0/0, ::/0, Internet, or Any
+- Action: Allow
+5. Repeat steps 1-4 for each network security group. To audit from Azure Resource Graph:
+1. Go to Resource Graph Explorer.
+2. Click New query.
+3. Paste the following into the query window: resources | where type =~ "microsoft.network/networksecuritygroups" | project id, name, securityRule = properties.securityRules | mv-expand securityRule limit 1000 | extend access = securityRule.properties.access, direction = securityRule.properties.direction, protocol = securityRule.properties.protocol, destinationPort = case(isempty(securityRule.properties.destinationPortRange), securityRule.properties.destinationPortRanges, securityRule.properties.destinationPortRange), sourceAddress = case(isempty(securityRule.properties.sourceAddressPrefix), securityRule.properties.sourceAddressPrefixes, securityRule.properties.sourceAddressPrefix) | where access =~ "Allow" and direction =~ "Inbound" and protocol in~ ("tcp", "*") | mv-expand destinationPort | mv-expand sourceAddress | extend destinationPort = tostring(destinationPort) | extend destinationPortMin = toint(split(destinationPort, "-")[0]), destinationPortMax = toint(split(destinationPort, "-")[-1]) | where destinationPort in ("*", "") or (destinationPortMin <= 5985 and destinationPortMax >= 5985) or (destinationPortMin <= 5986 and destinationPortMax >= 5986) | where sourceAddress in~ ("*", "0.0.0.0", "internet", "any") or sourceAddress endswith "/0"
+4. Click Run query.
+5. Ensure that no results are returned. Audit from Azure CLI List network security groups with non-default security rules:
+
+```bash
+az network nsg list --query "[*].[name,securityRules]"
+```
+
+Ensure that no network security group has an inbound security rule that matches the following: "access" : "Allow" "destinationPortRange" : "5985", "5986", "*", or "<range-including-5985-or-5986>" "direction" : "Inbound" "protocol" : "Tcp" or "*" "sourceAddressPrefix" : "0.0.0.0/0", "::/0", "Internet", or "*" Check each entry of destinationPortRanges and sourceAddressPrefixes the same way. Audit from PowerShell List inbound Allow rules for TCP or any protocol:
+
+```bash
+Get-AzNetworkSecurityGroup | ForEach-Object {
+$nsg = $_
+$nsg.SecurityRules | Where-Object { $_.Direction -eq 'Inbound' -and $_.Access -
+```
+
+eq 'Allow' -and $_.Protocol -in 'Tcp', '*' } | Select-Object @{n='NetworkSecurityGroup'; e={$nsg.Name}}, @{n='ResourceGroup'; e={$nsg.ResourceGroupName}}, Name, DestinationPortRange, SourceAddressPrefix } Ensure that no listed rule combines a DestinationPortRange entry of 5985, 5986, *, or a range including either port with a SourceAddressPrefix entry of 0.0.0.0/0, ::/0, Internet, or *. Audit from Azure Policy If referencing a digital copy of this Benchmark, clicking a Policy ID will open a link to the associated Policy definition in Azure. If referencing a printed copy, you can search Policy IDs from this URL: https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade/~/Definitions
+- Policy ID: 9daedab3-fb2d-461e-b861-71790eead4f6 - Name: 'All network ports should be restricted on network security groups associated to your virtual machine' This definition flags inbound rules from Any or Internet on any port for network security groups associated with virtual machines, so it also reports exposures other than WinRM.
+
+**Verification**
+
+Evidence or CLI output confirms that no Network Security Group permits unrestricted inbound internet access (`*`, `0.0.0.0/0`, `Internet`) to WinRM ports (5985/5986).
+
+---
+
+### 4.3.36 Ensure that Database Port Access from the Internet is Evaluated and Restricted
+**Platform:** Azure
+
+**Rationale:** A database port reachable from the Internet exposes the engine's authentication to password guessing and its listener to exploitation of unpatched vulnerabilities. An attacker who gets in can read, alter, or delete the data directly and use the virtual machine to reach other resources on the virtual network.
+
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 7.1.6
+
+**Evidence**
+
+**From Azure Portal:**
+
+Audit from Azure Portal
+1. Go to Network security groups.
+2. Click the name of a network security group.
+3. Under Settings, click Inbound security rules.
+4. Ensure that no inbound security rule exists that matches the following:
+- Port: 1433, 1434, 1521, 3306, 5432, 6379, 27017, Any, or a range including any of these ports
+- Protocol: TCP, UDP, or Any
+- Source: 0.0.0.0/0, ::/0, Internet, or Any
+- Action: Allow
+5. Repeat steps 1-4 for each network security group. To audit from Azure Resource Graph:
+1. Go to Resource Graph Explorer.
+2. Click New query.
+3. Paste the following into the query window: resources | where type =~ "microsoft.network/networksecuritygroups" | project id, name, securityRule = properties.securityRules | mv-expand securityRule limit 1000 | extend access = securityRule.properties.access, direction = securityRule.properties.direction, protocol = securityRule.properties.protocol, destinationPort = case(isempty(securityRule.properties.destinationPortRange), securityRule.properties.destinationPortRanges, securityRule.properties.destinationPortRange), sourceAddress = case(isempty(securityRule.properties.sourceAddressPrefix), securityRule.properties.sourceAddressPrefixes, securityRule.properties.sourceAddressPrefix) | where access =~ "Allow" and direction =~ "Inbound" and protocol in~ ("tcp", "udp", "*") | mv-expand destinationPort | mv-expand sourceAddress | extend destinationPort = tostring(destinationPort) | extend destinationPortMin = toint(split(destinationPort, "-")[0]), destinationPortMax = toint(split(destinationPort, "-")[-1]) | where destinationPort in ("*", "") or (destinationPortMin <= 1433 and destinationPortMax >= 1433) or (destinationPortMin <= 1434 and destinationPortMax >= 1434) or (destinationPortMin <= 1521 and destinationPortMax >= 1521) or (destinationPortMin <= 3306 and destinationPortMax >= 3306) or (destinationPortMin <= 5432 and destinationPortMax >= 5432) or (destinationPortMin <= 6379 and destinationPortMax >= 6379) or (destinationPortMin <= 27017 and destinationPortMax >= 27017) | where sourceAddress in~ ("*", "0.0.0.0", "internet", "any") or sourceAddress endswith "/0"
+4. Click Run query.
+5. Ensure that no results are returned. Audit from Azure CLI List network security groups with non-default security rules:
+
+```bash
+az network nsg list --query "[*].[name,securityRules]"
+```
+
+Ensure that no network security group has an inbound security rule that matches the following: "access" : "Allow" "destinationPortRange" : "1433", "1434", "1521", "3306", "5432", "6379", "27017", "*", or "<range-including-one-of-these-ports>" "direction" : "Inbound" "protocol" : "Tcp", "Udp", or "*" "sourceAddressPrefix" : "0.0.0.0/0", "::/0", "Internet", or "*" Check each entry of destinationPortRanges and sourceAddressPrefixes the same way. Audit from PowerShell List inbound Allow rules for TCP, UDP, or any protocol:
+
+```bash
+Get-AzNetworkSecurityGroup | ForEach-Object {
+$nsg = $_
+$nsg.SecurityRules | Where-Object { $_.Direction -eq 'Inbound' -and $_.Access -
+```
+
+eq 'Allow' -and $_.Protocol -in 'Tcp', 'Udp', '*' } | Select-Object @{n='NetworkSecurityGroup'; e={$nsg.Name}}, @{n='ResourceGroup'; e={$nsg.ResourceGroupName}}, Name, DestinationPortRange, SourceAddressPrefix } Ensure no listed rule pairs a DestinationPortRange entry of 1433, 1434, 1521, 3306, 5432, 6379, 27017, *, or a range including one of them with a SourceAddressPrefix entry of 0.0.0.0/0, ::/0, Internet, or *. Audit from Azure Policy If referencing a digital copy of this Benchmark, clicking a Policy ID will open a link to the associated Policy definition in Azure. If referencing a printed copy, you can search Policy IDs from this URL: https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade/~/Definitions
+- Policy ID: 9daedab3-fb2d-461e-b861-71790eead4f6 - Name: 'All network ports should be restricted on network security groups associated to your virtual machine' This definition flags inbound rules from Any or Internet on any port for network security groups associated with virtual machines, so it also reports exposures other than database ports.
+
+**Verification**
+
+Evidence or CLI output confirms that no Network Security Group permits unrestricted inbound internet access to database service ports (e.g., 1433, 3306, 5432, 1521, 27017, 6379).
+
 # 5 Storage
 ## 5.1 Establish and Maintain a Data Recovery Process
 
@@ -5750,7 +5741,7 @@ Organizations need to establish and maintain data recovery practices sufficient 
 
 **Rationale:** Containers and Blob Storage data can be incorrectly deleted. An attacker/malicious user may do this deliberately in order to cause disruption. Deleting an Azure Storage blob causes immediate data loss. Enabling this configuration for Azure storage ensures that even if blobs/data were deleted from the storage account, Blobs/data objects are recoverable for a particular time which is set in the "Retention policies," ranging from 7 days to 365 days.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.11
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 9.1.1
 
 **Evidence**
 
@@ -5796,7 +5787,7 @@ Evidence or test output indicates that soft delete is enabled for all Azure Cont
 
 **Rationale:** Azure file shares can be accidentally deleted or corrupted. Enabling soft delete for file shares ensures that deleted shares can be recovered within the retention period, preventing permanent data loss due to accidental or malicious deletion.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.1.1
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 7.2.1
 
 **Evidence**
 
@@ -5828,7 +5819,7 @@ Evidence or test output indicates that soft delete is enabled for all Azure file
 
 **Rationale:** SMB 3.1.1 is the most secure version of the SMB protocol and includes important security improvements such as pre-authentication integrity and encryption negotiation. Using older versions of SMB may expose file shares to known vulnerabilities and attacks. Enforcing SMB 3.1.1 ensures that file share connections use the strongest available security protections.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.1.2
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 7.2.3
 
 **Evidence**
 
@@ -5860,7 +5851,7 @@ Evidence or test output indicates that SMB protocol version 3.1.1 is enforced fo
 
 **Rationale:** SMB channel encryption ensures that data transferred between the client and the Azure file share is encrypted in transit. Without encryption, data transmitted over the SMB protocol could be intercepted by attackers. Enabling SMB encryption provides confidentiality and integrity protection for file share data.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.1.3
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 7.2.2
 
 **Evidence**
 
@@ -5892,7 +5883,7 @@ Evidence or test output indicates that SMB channel encryption is enabled for all
 
 **Rationale:** Container soft delete protects against accidental or malicious deletion of containers within a storage account. When enabled, deleted containers are retained for a specified period, allowing recovery of the container and its contents. This provides an additional layer of data protection and helps prevent permanent data loss.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.2.2
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 16.7
 
 **Evidence**
 
@@ -5937,7 +5928,7 @@ Malicious actors can exploit insecure services, poor firewall and network config
 
 **Rationale:** Storage accounts should be configured to deny access to traffic from all networks (including internet traffic). Access can be granted to traffic from specific Azure Virtual networks, allowing a secure network boundary for specific applications to be built. Access can also be granted to public internet IP address ranges to enable connections from specific internet or on-premises clients. When network rules are configured, only applications from allowed networks can access a storage account. When calling from an allowed network, applications continue to require proper authorization (a valid access key or SAS token) to access the storage account.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.8
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 9.2.1.2
 
 **Evidence**
 
@@ -5997,7 +5988,7 @@ Evidence or test output indicates that all storage accounts are configured such 
 
 **Rationale:** Disabling public network access for storage accounts improves security by ensuring that the storage account is not exposed to the public internet. Restricting access to the storage account to only authorized virtual networks and private endpoints reduces the attack surface and helps prevent unauthorized access to sensitive data.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.3.2.2
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 9.2.1.1
 
 **Evidence**
 
@@ -6028,7 +6019,7 @@ Evidence or test output indicates that public network access is disabled for all
 
 **Rationale:** Disabling Cross Tenant Replication minimizes the risk of unauthorized data access and ensures that data governance policies are strictly adhered to. This control prevents accidental sharing of sensitive information across tenant boundaries.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.3.7
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 16.12
 
 **Evidence**
 
@@ -6072,7 +6063,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 
 **Rationale:** The secure transfer option enhances the security of a storage account by only allowing requests to the storage account by a secure connection. For example, when calling REST APIs to access storage accounts, the connection must use HTTPS. Any requests using HTTP will be rejected when 'secure transfer required' is enabled. When using the Azure files service, connection without encryption will fail, including scenarios using SMB 2.1, SMB 3.0 without encryption, and some flavors of the Linux SMB client. Because Azure storage doesn’t support HTTPS for custom domain names, this option is not applied when using a custom domain name.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 9.2.3
 
 **Evidence**
 
@@ -6105,7 +6096,7 @@ Evidence or test output indicates that all storage accounts are configured such 
 
 **Rationale:** TLS 1.0 has known vulnerabilities and has been replaced by later versions of the TLS protocol. Continued use of this legacy protocol affects the security of data in transit.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.15
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 9.2.4
 
 **Evidence**
 
@@ -6176,7 +6167,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 
 **Rationale:** The default configuration for a storage account permits a user with appropriate permissions to configure public (anonymous) access to containers and blobs in a storage account. Keep in mind that public access to a container is always turned off by default and must be explicitly configured to permit anonymous requests. It grants read-only access to these resources without sharing the account key, and without requiring a shared access signature. It is recommended not to provide anonymous access to blob containers until, and unless, it is strongly desired. A shared access signature token or Azure AD RBAC should be used for providing controlled and timed access to blob containers. If no anonymous access is needed on any container in the storage account, it’s recommended to set allowBlobPublicAccess false at the account level, which forbids any container to accept anonymous access in the future.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.7
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 9.2.5
 
 **Evidence**
 
@@ -6219,7 +6210,7 @@ Evidence or test output indicates that `Public access level` is disabled for sto
 
 **Rationale:** Microsoft Entra ID provides superior security and ease of use over Shared Key for authorizing access to storage data. When this property is enabled, the Azure portal authorizes requests to blobs, files, queues, and tables with Microsoft Entra ID by default.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.3.3.1
+**External Reference:** CIS Microsoft Azure Foundations Benchmark v7.0.0, Section 9.2.2.1
 
 **Evidence**
 
@@ -6267,7 +6258,7 @@ Cryptographic key rotation periods will vary depending on your organization's se
 
 For the purposes of this requirement, 90 days are prescribed as the reminder frequency. Review and adjustment of the 90 day period is recommended, and may even be necessary. Your organization's security requirements should dictate the appropriate setting.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.3
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 16.1.1
 
 **Evidence**
 
@@ -6310,7 +6301,7 @@ Cryptographic key rotation periods will vary depending on your organization's se
 
 For the purposes of this requirement, 90 days are prescribed as the reminder frequency. Review and adjustment of the 90 day period is recommended, and may even be necessary. Your organization's security requirements should dictate the appropriate setting.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.4
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 16.1.3
 
 **Evidence**
 
@@ -6367,7 +6358,7 @@ Evidence or test output indicates that all storage account access keys have been
 
 **Rationale:** Shared key authorization provides a storage account access key that grants full access to the data within the storage account. Disabling shared key authorization forces clients to use Azure Active Directory (Azure AD) or a shared access signature (SAS) for authorization. Azure AD provides superior security and ease of use over shared key authorization, as it does not require storing access keys in application code or configuration.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.3.1.3
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 16.1.7
 
 **Evidence**
 
@@ -6398,7 +6389,7 @@ Evidence or test output indicates that storage account key access is disabled fo
 
 **Rationale:** Applying a Delete lock on storage accounts protects the availability of data by preventing the accidental or unauthorized deletion of the entire storage account. It is a fundamental protective control that can prevent data loss.
 
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 9.3.9
+**External Reference:** CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 16.14
 
 **Evidence**
 
@@ -6436,20 +6427,9 @@ Ensuring that access grants are revoked when they're no longer needed reduces th
 
 ---
 
-### 5.8.1 Ensure that Shared Access Signature Tokens Expire Within an Hour
-**Platform:** Azure
+### 5.8.1 REMOVED — Reclassified to Level 2 in CIS Azure Storage v2.0.1 (10.2)
 
-**Rationale:** A shared access signature (SAS) is a URI that grants restricted access rights to Azure Storage resources. A shared access signature can be provided to clients who should not be trusted with the storage account key but for whom it may be necessary to delegate access to certain storage account resources. Providing a shared access signature URI to these clients allows them access to a resource for a specified period of time. This time should be set as low as possible and preferably no longer than an hour.
-
-**External Reference:** CIS Microsoft Azure Foundations Benchmark v5.0.0, Section 3.6
-
-**Evidence**
-
-Currently, SAS token expiration times cannot be audited. Until Microsoft makes token expiration time a setting rather than a token creation parameter, this requirement will rely on manual verification.
-
-**Verification**
-
-Developer provides evidence (a written statement or code samples) that indicates that the token creation parameter used limits access signature token validity to less than 60 minutes.
+**Status:** Removed — Reclassified to Level 2 in CIS Microsoft Azure Storage Services Benchmark v2.0.1, Section 10.2 (was: Ensure that Shared Access Signature Tokens Expire Within an Hour)
 
 # 6 Database Services
 ## 6.3 Encrypt Confidential Data in Transit
@@ -6473,7 +6453,7 @@ Encryption protects confidential data when transmitted over untrusted network co
 
 **Rationale:** `SSL connectivity` helps to provide a new layer of security by connecting database servers to client applications using Secure Sockets Layer (SSL). Enforcing SSL connections between database server and client applications helps protect against "man in the middle" attacks by encrypting the data stream between the server and application.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.10 (PostgreSQL SSL)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.10 (PostgreSQL SSL)
 
 **Evidence**
 
@@ -6517,7 +6497,7 @@ Evidence or test output indicates that all PostgreSQL database servers are confi
 
 **Rationale:** SSL connectivity helps to provide a new layer of security by connecting database servers to client applications using Secure Sockets Layer (SSL). Enforcing SSL connections between database server and client applications helps protect against "man in the middle" attacks by encrypting the data stream between the server and application.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 5.8 (MySQL SSL)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 5.8 (MySQL SSL)
 
 **Evidence**
 
@@ -6551,7 +6531,7 @@ Evidence or test output indicates that all Standard MySQL database servers are c
 
 **Rationale:** TLS connectivity helps to provide a new layer of security by connecting database servers to client applications using Transport Layer Security (TLS). Enforcing TLS connections between database server and client applications helps protect against "man in the middle" attacks by encrypting the data stream between the server and application.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 5.9 (MySQL TLS)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 5.9 (MySQL TLS)
 
 **Evidence**
 
@@ -6609,7 +6589,7 @@ Evidence or test output indicates that all MySQL flexible database servers are c
 
 **Rationale:** Microsoft Entra ID authentication for Azure Cache for Redis provides centralized identity management and enables the use of conditional access policies. It replaces the less secure access keys authentication method.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 2.1
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 2.1
 
 **Evidence**
 
@@ -6639,7 +6619,7 @@ Evidence confirms Entra ID authentication is configured for all Azure Cache for 
 
 **Rationale:** Enabling SSL ensures that all communication between clients and the Redis cache is encrypted, protecting data in transit from interception.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 2.2
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 2.2
 
 **Evidence**
 
@@ -6669,7 +6649,7 @@ Evidence confirms SSL-only access is enabled for all Azure Cache for Redis insta
 
 **Rationale:** TLS 1.0 and 1.1 are known to have security vulnerabilities. Requiring TLS 1.2 or higher ensures that connections to the Redis cache use a secure protocol version.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 2.3
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 2.3
 
 **Evidence**
 
@@ -6699,7 +6679,7 @@ Evidence confirms TLS 1.2 or higher is required for all Azure Cache for Redis in
 
 **Rationale:** Enabling Entra ID-only authentication for MySQL Flexible Server disables local MySQL authentication, ensuring all access is managed through centralized identity governance. This provides better audit trails and enforces organizational security policies.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 5.2
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 5.2
 
 **Evidence**
 
@@ -6729,7 +6709,7 @@ Evidence confirms Entra ID-only authentication is enabled for all MySQL Flexible
 
 **Rationale:** Enabling Entra ID-only authentication for PostgreSQL Flexible Server ensures all access is managed through centralized identity governance, providing better audit trails and enforcement of organizational security policies.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.2
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.2
 
 **Evidence**
 
@@ -6759,7 +6739,7 @@ Evidence confirms Entra ID-only authentication is enabled for all PostgreSQL Fle
 
 **Rationale:** Older TLS versions have known vulnerabilities. Setting the minimum SSL protocol version to TLSv1.2 ensures that connections use a secure protocol, protecting data in transit.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.11
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.11
 
 **Evidence**
 
@@ -6790,7 +6770,7 @@ Evidence confirms ssl_min_protocol_version is set to TLSv1.2 for all PostgreSQL 
 
 **Rationale:** TLS 1.0 and 1.1 have known vulnerabilities. Setting the minimum TLS version to 1.2 ensures that connections to the SQL Database use a secure protocol.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 9.8
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 9.8
 
 **Evidence**
 
@@ -6834,7 +6814,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 
 **Rationale:** Azure SQL Database transparent data encryption helps protect against the threat of malicious activity by performing real-time encryption and decryption of the database, associated backups, and transaction log files at rest without requiring changes to the application.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 9.6 (SQL encryption)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 9.6 (SQL encryption)
 
 **Evidence**
 
@@ -6916,7 +6896,7 @@ Additionally, a custom rule can be set up with StartIp of 0.0.0.0 and EndIP of 2
 
 In order to reduce the potential attack surface for a SQL server, firewall rules should be defined with more granular IP addresses by referencing the range of addresses available from specific data centers.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 9.3 (SQL firewall)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 9.3 (SQL firewall)
 
 **Evidence**
 
@@ -6983,7 +6963,7 @@ Evidence or test output indicates that no Azure SQL Database instance allows ing
 
 **Rationale:** Disabling local authentication for Cosmos DB forces the use of Entra ID authentication, providing centralized identity management and reducing the risk of key-based credential exposure.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 3.3
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 3.3
 
 **Evidence**
 
@@ -7027,7 +7007,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 
 **Rationale:** Connection throttling helps protect the database from brute-force login attacks by temporarily blocking IP addresses with too many login failures. This limits the effectiveness of password-guessing attacks.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.5
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.5
 
 **Evidence**
 
@@ -7078,7 +7058,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 
 **Rationale:** Configuring firewall rules for Cosmos DB restricts access to only approved networks and IP addresses, reducing the risk of unauthorized access to the database.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 3.6
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 3.6
 
 **Evidence**
 
@@ -7135,7 +7115,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 * Azure AD supports connections from SQL Server Management Studio that use Active Directory Universal Authentication, which includes Multi-Factor Authentication (MFA). MFA includes strong authentication with a range of easy verification options — phone call, text message, smart cards with pin, or mobile app notification.
 
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 9.5 (SQL Entra admin)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 9.5 (SQL Entra admin)
 
 **Evidence**
 
@@ -7202,7 +7182,7 @@ Having log files of what actions have taken place by users and also system event
 
 **Rationale:** Enabling `log_checkpoints` helps the PostgreSQL Database to `Log each checkpoint` in turn generates query and error logs. However, access to transaction logs is not supported. Query and error logs can be used to identify, troubleshoot, and repair configuration errors and sub-optimal performance.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.7 (PostgreSQL log_checkpoints)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.7 (PostgreSQL log_checkpoints)
 
 **Evidence**
 
@@ -7247,7 +7227,7 @@ Evidence or test output indicates that all PostgreSQL instances are configured w
 
 **Rationale:** Enabling `log_connections` helps PostgreSQL Database to log attempted connection to the server, as well as successful completion of client authentication. Log data can be used to identify, troubleshoot, and repair configuration errors and suboptimal performance.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.9 (PostgreSQL log_connections)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.9 (PostgreSQL log_connections)
 
 **Evidence**
 
@@ -7292,7 +7272,7 @@ Evidence or test output indicates that all PostgreSQL instances are configured w
 
 **Rationale:** Enabling `log_disconnections` helps PostgreSQL Database to `Logs end of a session`, including duration, which in turn generates query and error logs. Query and error logs can be used to identify, troubleshoot, and repair configuration errors and sub-optimal performance.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.8 (PostgreSQL log_disconnections)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.8 (PostgreSQL log_disconnections)
 
 **Evidence**
 
@@ -7351,7 +7331,7 @@ Once configured, logs may generate large volumes of data. Organizations must ens
 
 **Rationale:** Configuring `log_retention_days` determines the duration in days that `Azure Database for PostgreSQL` retains log files. Query and error logs can be used to identify, troubleshoot, and repair configuration errors and sub-optimal performance.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 6.6 (PostgreSQL log_retention)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 6.6 (PostgreSQL log_retention)
 
 **Evidence**
 
@@ -7412,7 +7392,7 @@ Detailed logs with timestamps provide a record of user activity, system events, 
 
 Auditing tracks database events and writes them to an audit log in the Azure storage account. It also helps to maintain regulatory compliance, understand database activity, and gain insight into discrepancies and anomalies that could indicate business concerns or suspected security violations.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 9.1 (SQL auditing)
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 9.1 (SQL auditing)
 
 **Evidence**
 
@@ -7456,7 +7436,7 @@ Evidence or test output indicates that all SQL Server instances are configured w
 
 **Rationale:** Diagnostic logs for Cosmos DB capture requests, data access patterns, and errors. These logs are essential for security monitoring, compliance, and troubleshooting.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 3.7
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 3.7
 
 **Evidence**
 
@@ -7486,7 +7466,7 @@ Evidence confirms diagnostic logging is enabled for all Cosmos DB accounts.
 
 **Rationale:** Audit logs should be retained for at least 90 days to support forensic investigations and compliance requirements. Insufficient retention may result in loss of critical audit data needed for security incident analysis.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 9.7
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 9.7
 
 **Evidence**
 
@@ -7530,7 +7510,7 @@ Centralizing makes administration simpler and therefore reduces risks related to
 
 **Rationale:** Using managed identities for Azure Cache for Redis eliminates the need for managing and rotating credentials, reducing the risk of credential exposure.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 2.5
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 2.5
 
 **Evidence**
 
@@ -7560,7 +7540,7 @@ Evidence confirms managed identities are used for all Azure Cache for Redis inst
 
 **Rationale:** Disabling access key authentication forces the use of Entra ID authentication, providing better security through centralized identity management, conditional access, and audit logging.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 2.9
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 2.9
 
 **Evidence**
 
@@ -7590,7 +7570,7 @@ Evidence confirms access key authentication is disabled for all Azure Cache for 
 
 **Rationale:** Using the stable update channel ensures that Redis instances receive well-tested updates and security patches without exposure to potential issues from preview or early-access features.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 2.10
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 2.10
 
 **Evidence**
 
@@ -7620,7 +7600,7 @@ Evidence confirms the stable update channel is used for all Azure Cache for Redi
 
 **Rationale:** Data Factory uses managed identities to authenticate to other Azure services. Using managed identities eliminates the need for storing credentials in Data Factory pipelines and linked services, reducing the risk of credential exposure.
 
-**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.0, Section 4.2
+**External Reference:** CIS Microsoft Azure Database Services Benchmark v2.0.1, Section 4.2
 
 **Evidence**
 
