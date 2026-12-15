@@ -235,7 +235,7 @@ Detailed evidence requirements, audit procedures, and verification criteria are 
 
 This profile builds upon the work of the Center for Internet Security (CIS), specifically their cloud foundations benchmarks.
 
-1. [CIS Amazon Web Services Foundations Benchmark v7.0.0](https://workbench.cisecurity.org/benchmarks/14207)
+1. [CIS Amazon Web Services Foundations Benchmark v7.1.0](https://workbench.cisecurity.org/benchmarks/14207)
 2. [CIS Google Cloud Platform Foundation Benchmark v4.0.0](https://workbench.cisecurity.org/benchmarks/9562)
 3. [CIS Microsoft Azure Foundations Benchmark v5.0.0](https://workbench.cisecurity.org/benchmarks/10624)
 4. [CIS Microsoft Azure Compute Services Benchmark v2.0.0](https://workbench.cisecurity.org/benchmarks)
@@ -252,7 +252,7 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 # Coverage Notes
 
-This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, Alibaba Cloud, Tencent Cloud, and Snowflake (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites and managed Kubernetes benchmarks across cloud providers, are deferred for future releases.
+This release provides full CIS Level 1 coverage for AWS, GCP, OCI, IBM Cloud, Alibaba Cloud, Tencent Cloud, and Snowflake (excluding deferred managed Kubernetes and vendor CSPM/CWPP checks). Azure coverage includes all requirements from the CIS Azure Foundations Benchmark v5.0.0, CIS Azure Compute Services Benchmark v2.0.0, and CIS Azure Database Services Benchmark v2.0.0 that were present in the v1.0 profile, plus 76 additional requirements added in v2.1.0. Additional Azure CIS Level 1 requirements — including Microsoft Defender for Cloud, additional networking controls, and expanded private endpoint and CMK encryption checks — as well as vendor CSPM/CWPP suites, managed Kubernetes benchmarks, and cloud AI/ML service controls (such as AWS Section 7 Bedrock and Azure AI & ML / Databricks) across cloud providers, are deferred for future releases.
 
 
 # 1 Compute
@@ -1188,8 +1188,8 @@ Logs may contain indications of compromise, so it's important to review logs reg
 | 3.9.7 | AWS | Ensure route table changes are monitored |
 | 3.9.8 | AWS | Ensure VPC changes are monitored |
 | 3.9.9 | AWS | Ensure AWS Organizations changes are monitored |
-| 3.9.12 | AWS | Ensure security group changes are monitored |
-| 3.9.13 | AWS | Ensure Network Access Control Lists (NACL) changes are monitored |
+| 3.9.12 | AWS | REMOVED — Reclassified to Level 2 in CIS AWS v7.1.0 (5.10) |
+| 3.9.13 | AWS | REMOVED — Reclassified to Level 2 in CIS AWS v7.1.0 (5.11) |
 | 3.9.10 | Google | Ensure That Cloud Audit Logging Is Configured Properly |
 | 3.9.11 | Google | Ensure That Cloud DNS Logging Is Enabled for All VPC Networks |
 | 3.9.14 | OCI | Create at least one notification topic and subscription to receive monitoring alerts |

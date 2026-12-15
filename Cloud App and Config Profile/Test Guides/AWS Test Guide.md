@@ -102,9 +102,9 @@
 
 [3.9.9 Ensure AWS Organizations changes are monitored](#399-ensure-aws-organizations-changes-are-monitored)
 
-[3.9.12 Ensure security group changes are monitored](#3912-ensure-security-group-changes-are-monitored)
+[3.9.12 REMOVED — Reclassified to Level 2 in CIS AWS Foundations v7.1.0 (Section 5.10)](#3912-removed--reclassified-to-level-2-in-cis-aws-foundations-v710-section-510)
 
-[3.9.13 Ensure Network Access Control Lists (NACL) changes are monitored](#3913-ensure-network-access-control-lists-nacl-changes-are-monitored)
+[3.9.13 REMOVED — Reclassified to Level 2 in CIS AWS Foundations v7.1.0 (Section 5.11)](#3913-removed--reclassified-to-level-2-in-cis-aws-foundations-v710-section-511)
 
 [3.10 Collect Audit Logs](#310-collect-audit-logs)
 
@@ -171,7 +171,7 @@
 
 # Overview
 
-This document provides test procedures, evidence requirements, and verification criteria for the ADA Cloud App and Config Profile requirements applicable to Amazon Web Services (AWS). It emphasizes foundational, testable, and architecture-agnostic settings suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information.
+This document provides test procedures, evidence requirements, and verification criteria for the ADA Cloud App and Config Profile requirements applicable to Amazon Web Services (AWS). It emphasizes foundational, testable, and architecture-agnostic settings suitable for applications that process non-public data such as user data, user device data, company data, credentials, keys, or other types of confidential information. Generative AI / Amazon Bedrock controls in CIS Section 7 are deferred for cross-provider consistency alongside Azure AI & ML Services and GCP Vertex AI.
 
 # Applicability
 
@@ -181,7 +181,7 @@ This document is intended for system and application administrators, security sp
 
 This test guide builds upon the work of the Center for Internet Security (CIS), specifically:
 
-1. [CIS Amazon Web Services Foundations Benchmark v7.0.0](https://workbench.cisecurity.org/benchmarks/14207)
+1. [CIS Amazon Web Services Foundations Benchmark v7.1.0](https://workbench.cisecurity.org/benchmarks/14207)
 
 # 1 Compute
 ## 1.2 Ensure Authorized Software is Currently Supported
@@ -261,7 +261,7 @@ Without an incident response plan, an enterprise may not discover an attack in t
 
 **Rationale:** By implementing least privilege for access control, an IAM Role will require an appropriate IAM Policy to allow Support Center Access in order to manage Incidents with AWS Support.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.15
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.15
 
 **Evidence**
 
@@ -306,7 +306,7 @@ As time goes by -- and processes and people change within an organization -- it'
 
 **Rationale:** If an AWS account is observed to be behaving in a prohibited or suspicious manner, AWS will attempt to contact the account owner by email and phone using the contact details listed. If this is unsuccessful and the account behavior needs urgent mitigation, proactive measures may be taken, including throttling of traffic between the account exhibiting suspicious behavior and the AWS API endpoints and the Internet. This will result in impaired service to and from the account in question, so it is in both the customers' and AWS' best interests that prompt contact can be established. This is best achieved by setting AWS account contact details to point to resources which have multiple individuals as recipients, such as email aliases and PABX hunt groups.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.2
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.2
 
 **Evidence**
 
@@ -342,7 +342,7 @@ Evidence or test output indicates that the tenant is configured with contact inf
 
 **Rationale:** Specifying security-specific contact information will help ensure that security advisories sent by AWS reach the team in your organization that is best equipped to respond to them.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.3
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.3
 
 **Evidence**
 
@@ -398,7 +398,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 
 **Rationale:** Deleting access keys associated with the 'root' user account limits vectors by which the account can be compromised. Additionally, deleting the 'root' access keys encourages the creation and use of role based accounts that are least privileged.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.4
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.4
 
 **Evidence**
 
@@ -448,7 +448,7 @@ Providing full administrative privileges instead of restricting to the minimum s
 
 IAM policies that have a statement with "Effect": "Allow" with "Action": "\*" over "Resource": "\*" should be removed.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.14, [AWS Security Hub IAM.1](https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html#iam-1)
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.14, [AWS Security Hub IAM.1](https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html#iam-1)
 
 **Evidence**
 
@@ -491,7 +491,7 @@ Evidence or test output indicates that no customer-managed IAM policy that allow
 
 **Rationale:** AWS CloudShell provides browser-based shell access to AWS resources. The AWSCloudShellFullAccess managed policy grants full CloudShell permissions including file upload/download capabilities, which could be used for data exfiltration if not properly restricted. Access should be limited to users who specifically require it.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.20
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.20
 
 **Evidence**
 
@@ -525,7 +525,7 @@ Evidence or test output indicates that access to AWSCloudShellFullAccess is rest
 
 **Rationale:** Resource-based policies on S3 buckets, SQS queues, SNS topics, and Lambda functions that specify `"Principal": "*"` with `"Effect": "Allow"` without restrictive conditions grant access to any AWS principal in any account. This significantly increases the risk of unauthorized data access, resource abuse, or data exfiltration.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.21
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.21
 
 **Evidence**
 
@@ -582,7 +582,7 @@ Establish and maintain a secure configuration process for enterprise assets (end
 
 **Rationale:** Setting a password complexity policy increases account resiliency against brute force login attempts.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.8
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.8
 
 **Evidence**
 
@@ -626,7 +626,7 @@ Evidence or test output indicates that the IAM password policy requires a minimu
 
 Access keys should be rotated to ensure that data cannot be accessed with an old key which might have been lost, cracked, or stolen.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.12
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.12
 
 **Evidence**
 
@@ -664,7 +664,7 @@ Evidence or test output indicates that no user has an active access key with the
 
 **Rationale:** Removing expired SSL/TLS certificates eliminates the risk that an invalid certificate will be deployed accidentally to a resource such as AWS Elastic Load Balancer (ELB), which can damage the credibility of the application or website behind the ELB. As a best practice, it is recommended to delete expired certificates and migrate certificate management to AWS Certificate Manager (ACM) where supported.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.17
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.17
 
 **Evidence**
 
@@ -709,7 +709,7 @@ Malicious users automate login attempts using username and password databases fr
 
 **Rationale:** Preventing password reuse increases account resiliency against brute force login attempts.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.9
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.9
 
 **Evidence**
 
@@ -758,7 +758,7 @@ Ensuring that dormant accounts are disabled when they're no longer needed reduce
 
 **Rationale:** Disabling or removing unnecessary credentials will reduce the window of opportunity for credentials associated with a compromised or abandoned account to be used.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.11
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.11
 
 **Evidence**
 
@@ -834,7 +834,7 @@ As a matter of good practice, users who can take administrative actions should u
 
 **Rationale:** The 'root user' has unrestricted access to and control over all account resources. Use of it is inconsistent with the principles of least privilege and separation of duties, and can lead to unnecessary harm due to error or account compromise.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.7
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.7
 
 **Evidence**
 
@@ -890,7 +890,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 
 **Rationale:** Multi-Factor Authentication (MFA) adds an extra layer of authentication assurance beyond traditional credentials. With MFA enabled, when a user signs in to the AWS Console, they are prompted for their username and password as well as an authentication code from their physical or virtual MFA device. It is recommended that MFA be enabled for all IAM users that have a console password.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.10
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.10
 
 **Evidence**
 
@@ -937,7 +937,7 @@ Requiring MFA makes it harder for malicious attackers to takeover accounts, e.g.
 
 **Rationale:** Enabling MFA provides increased security for console access as it requires the authenticating principal to possess a device that emits a time-sensitive key and have knowledge of a credential.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.5
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.5
 
 **Evidence**
 
@@ -995,7 +995,7 @@ Standardizing the mechanism for granting cloud permissions reduces the risk of a
 
 **Rationale:** Assigning IAM policy only through groups unifies permissions management to a single, flexible layer consistent with organizational functional roles. By unifying permissions management, the likelihood of excessive permissions is reduced.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.13
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.13
 
 **Evidence**
 
@@ -1052,7 +1052,7 @@ Organizations need reliable forensic information about access, modification, and
 
 **Rationale:** By enabling S3 bucket logging on target S3 buckets, it is possible to capture all events which may affect objects within any target buckets. Configuring logs to be placed in a separate bucket allows access to log information which can be useful in security and incident response workflows.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 4.4
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 4.4
 
 **Evidence**
 
@@ -1155,7 +1155,7 @@ Tools can help to identify vulnerabilities that require remediation.
 
 **Rationale:** IAM Access Analyzer continuously monitors resource policies to identify resources shared with external entities. Enabling it in all regions ensures comprehensive detection of unintended access across the entire AWS account.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 2.18
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 2.18
 
 **Evidence**
 
@@ -1204,7 +1204,7 @@ Logs may contain indications of compromise, so it's important to review logs reg
 
 Monitoring for single-factor console logins will increase visibility into accounts that are not protected by MFA. These types of accounts are more susceptible to compromise and unauthorized access.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.2
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.2
 
 **Evidence**
 
@@ -1326,7 +1326,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 Cloud Watch is an AWS native service that allows you to observe and monitor resources and applications. CloudTrail Logs can also be sent to an external Security information and event management (SIEM) environment for monitoring and alerting.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.3
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.3
 
 **Evidence**
 
@@ -1439,7 +1439,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 Monitoring changes to IAM policies will help ensure authentication and authorization controls remain intact.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.4
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.4
 
 **Evidence**
 
@@ -1550,7 +1550,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 **Rationale:** Monitoring changes to CloudTrail's configuration will help ensure sustained visibility to activities performed in the AWS account.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.5
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.5
 
 **Evidence**
 
@@ -1654,7 +1654,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 Monitoring changes to S3 bucket policies may reduce time to detect and correct permissive policies on sensitive S3 buckets.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.8
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.8
 
 **Evidence**
 
@@ -1758,7 +1758,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 Monitoring changes to network gateways will help ensure that all ingress/egress traffic traverses the VPC border via a controlled path.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.12
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.12
 
 **Evidence**
 
@@ -1862,7 +1862,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 Monitoring changes to route tables will help ensure that all VPC traffic flows through an expected path and prevent any accidental or intentional modifications that may lead to uncontrolled network traffic. An alarm should be triggered every time an AWS API call is performed to create, replace, delete, or disassociate a Route Table.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.13
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.13
 
 **Evidence**
 
@@ -1965,7 +1965,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 VPCs in AWS are logically isolated virtual networks that can be used to launch AWS resources. Monitoring changes to VPC configuration will help ensure VPC traffic flow is not getting impacted. Changes to VPCs can impact network accessibility from the public internet and additionally impact VPC traffic flow to and from resources launched in the VPC.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.14
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.14
 
 **Evidence**
 
@@ -2069,7 +2069,7 @@ Evidence or test output indicates that there is at least one active multi-region
 
 Monitoring AWS Organizations changes can help you prevent any unwanted, accidental or intentional modifications that may lead to unauthorized access or other security breaches. This monitoring technique helps you to ensure that any unexpected changes performed within your AWS Organizations can be investigated and any unwanted changes can be rolled back.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.15
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 5.15
 
 **Evidence**
 
@@ -2171,47 +2171,15 @@ Evidence or test output indicates that there is at least one active multi-region
 
 ---
 
-### 3.9.12 Ensure security group changes are monitored
-**Platform:** AWS
+### 3.9.12 REMOVED — Reclassified to Level 2 in CIS AWS Foundations v7.1.0 (Section 5.10)
 
-**Rationale:** Monitoring security group changes helps detect unauthorized modifications to network access controls. Real-time monitoring of API calls related to security group modifications provides visibility into potential security misconfigurations.
-
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.10
-
-**Evidence**
-
-**From Console:**
-
-1. Navigate to `CloudWatch` > `Logs` > `Metric filters`.
-2. Verify a metric filter exists for the CloudTrail log group with a filter pattern matching security group change events (AuthorizeSecurityGroupIngress, AuthorizeSecurityGroupEgress, RevokeSecurityGroupIngress, RevokeSecurityGroupEgress, CreateSecurityGroup, DeleteSecurityGroup).
-3. Verify an alarm exists for the metric.
-4. Verify the alarm has an SNS topic with at least one active subscriber.
-
-**Verification**
-
-Evidence or test output indicates that a metric filter, alarm, and SNS subscriber are configured for security group change events.
+**Status:** Removed — Reclassified to Level 2 in CIS AWS Foundations Benchmark v7.1.0, Section 5.10 (was: Ensure security group changes are monitored)
 
 ---
 
-### 3.9.13 Ensure Network Access Control Lists (NACL) changes are monitored
-**Platform:** AWS
+### 3.9.13 REMOVED — Reclassified to Level 2 in CIS AWS Foundations v7.1.0 (Section 5.11)
 
-**Rationale:** Monitoring NACL changes helps detect unauthorized modifications to network-level access controls. NACLs operate at the subnet level and changes could impact network security across multiple resources.
-
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 5.11
-
-**Evidence**
-
-**From Console:**
-
-1. Navigate to `CloudWatch` > `Logs` > `Metric filters`.
-2. Verify a metric filter exists for the CloudTrail log group with a filter pattern matching NACL change events (CreateNetworkAcl, CreateNetworkAclEntry, DeleteNetworkAcl, DeleteNetworkAclEntry, ReplaceNetworkAclEntry, ReplaceNetworkAclAssociation).
-3. Verify an alarm exists for the metric.
-4. Verify the alarm has an SNS topic with at least one active subscriber.
-
-**Verification**
-
-Evidence or test output indicates that a metric filter, alarm, and SNS subscriber are configured for NACL change events.
+**Status:** Removed — Reclassified to Level 2 in CIS AWS Foundations Benchmark v7.1.0, Section 5.11 (was: Ensure Network Access Control Lists (NACL) changes are monitored)
 
 ## 3.10 Collect Audit Logs
 
@@ -2290,7 +2258,7 @@ Detailed logs with timestamps provide a record of user activity, system events, 
 * ensuring that a multi-regions trail exists will ensure that `Global Service Logging` is enabled for a trail by default to capture recording of events generated on AWS global services
 * for a multi-regions trail, ensuring that management events configured for all types of Read/Writes ensures recording of management operations that are performed on all resources in an AWS account.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 4.1
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 4.1
 
 **Evidence**
 
@@ -2352,7 +2320,7 @@ Evidence or test output indicates that CloudTrail is enabled in all regions.
 
 **Rationale:** Ensuring access logging is enabled on web-facing services like CloudFront distributions, Application Load Balancers, and API Gateways provides visibility into incoming requests. These logs are essential for security monitoring, incident response, and compliance requirements.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 4.10
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 4.10
 
 **Evidence**
 
@@ -2400,7 +2368,7 @@ This CIS Control provides guidance for securing hardware and software. As delive
 
 **Rationale:** Allowing Version 1 of the service may open EC2 instances to Server-Side Request Forgery (SSRF) attacks, so Amazon recommends utilizing Version 2 for better instance security.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 6.7
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 6.7
 
 **Evidence**
 
@@ -2458,7 +2426,7 @@ Firewalls help to prevent unauthorized users from accessing servers or sending m
 
 **Rationale:** Public access to remote server administration ports, such as 22 and 3389, increases resource attack surface and unnecessarily raises the risk of resource compromise.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 6.3
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 6.2
 
 **Evidence**
 
@@ -2488,7 +2456,7 @@ Evidence or test output indicates that no security group allows ingress to port 
 
 **Rationale:** Public access to remote server administration ports, such as 22 and 3389, increases resource attack surface and unnecessarily raises the risk of resource compromise.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 6.4
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 6.4
 
 **Evidence**
 
@@ -2518,7 +2486,7 @@ Evidence or test output indicates that no security group allows ingress to port 
 
 **Rationale:** Common Internet File System (CIFS) is a network file-sharing protocol. Unrestricted CIFS access on port 445 can expose file shares to unauthorized users, leading to data breaches. Security groups should not allow ingress from 0.0.0.0/0 or ::/0 on port 445.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 6.1.2
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 6.1.2
 
 **Evidence**
 
@@ -2571,7 +2539,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 
 **Rationale:** Encrypting data at rest reduces the likelihood that it is unintentionally exposed and can nullify the impact of disclosure if the encryption remains unbroken.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 6.1.1
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 6.1.1
 
 **Evidence**
 
@@ -2616,7 +2584,7 @@ Evidence or test output indicates that all regions are configured such that EBS 
 
 **Rationale:** Data should be encrypted at rest to reduce the risk of a data breach via direct access to the storage device.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 3.3.1
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 3.3.1
 
 **Evidence**
 
@@ -2687,7 +2655,7 @@ Amazon S3 `Block public access (account settings)` prevents the accidental or ma
 
 Whether blocking public access to all or some buckets is an organizational decision that should be based on data sensitivity, least privilege, and use case.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 3.1.4
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 3.1.4
 
 **Evidence**
 
@@ -2799,7 +2767,7 @@ Industry-recommended hardening configuration templates reduce the attack surface
 
 **Rationale:** Database availability is crucial for maintaining service uptime, particularly for applications critical to the business. Multi-AZ deployments provide enhanced availability and durability using synchronous replication to a standby instance in a different Availability Zone, with automatic failover in the event of infrastructure failure.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 3.2.4
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 3.2.4
 
 **Evidence**
 
@@ -2845,7 +2813,7 @@ Encryption at rest protects against some risks of unauthorized access to data, f
 
 **Rationale:** Databases are likely to hold sensitive and critical data, it is highly recommended to implement encryption in order to protect your data from unauthorized access or disclosure. With RDS encryption enabled, the data stored on the instance's underlying storage, the automated backups, read replicas, and snapshots, are all encrypted.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 3.2.1; [Amazon Relational Database Service controls - AWS Security Hub](https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-3)
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 3.2.1; [Amazon Relational Database Service controls - AWS Security Hub](https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-3)
 
 **Evidence**
 
@@ -2914,7 +2882,7 @@ The principle of least privilege reduces the risk of unauthorized actions being 
 
 **Rationale:** Ensure that no public-facing RDS database instances are provisioned in your AWS account and restrict unauthorized access in order to minimize security risks. When the RDS instance allows unrestricted access (0.0.0.0/0), everyone and everything on the Internet can establish a connection to your database and this can increase the opportunity for malicious activities such as brute force attacks, PostgreSQL injections, or DoS/DDoS attacks.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 3.2.3
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 3.2.3
 
 **Evidence**
 
@@ -3032,7 +3000,7 @@ Patching remediates known vulnerabilities. Using automation makes this process r
 
 **Rationale:** AWS RDS will occasionally deprecate minor engine versions and provide new ones for an upgrade. When the last version number within the release is replaced, the version changed is considered minor. With Auto Minor Version Upgrade feature enabled, the version upgrades will occur automatically during the specified maintenance window so your RDS instances can get the new features, bug fixes, and security patches for their database engines.
 
-**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.0.0, Section 3.2.2
+**External Reference:** CIS Amazon Web Services Foundations Benchmark v7.1.0, Section 3.2.2
 
 **Evidence**
 
