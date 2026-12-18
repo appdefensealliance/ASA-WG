@@ -27,16 +27,24 @@ def check_ssl_policies(session: GCPSession) -> RequirementResult:
         target_https_client = compute_v1.TargetHttpsProxiesClient(credentials=session.credentials)
         target_ssl_client = compute_v1.TargetSslProxiesClient(credentials=session.credentials)
 
-        # Get all SSL policies
+        # SSL policies and HTTPS proxies exist at global and regional scope:
+        # aggregated_list returns every scope, and a proxy's policy URL is
+        # looked up among the policies of all scopes.
         ssl_policies = {}
-        for policy in ssl_client.list(project=session.project_id):
-            ssl_policies[policy.self_link] = policy
+        for _scope, scoped in ssl_client.aggregated_list(project=session.project_id):
+            for policy in scoped.ssl_policies:
+                ssl_policies[policy.self_link] = policy
 
         weak_proxies = []
         total_proxies = 0
 
-        # Check HTTPS proxies
-        for proxy in target_https_client.list(project=session.project_id):
+        # Check HTTPS proxies (global and regional)
+        https_proxies = [
+            proxy
+            for _scope, scoped in target_https_client.aggregated_list(project=session.project_id)
+            for proxy in scoped.target_https_proxies
+        ]
+        for proxy in https_proxies:
             total_proxies += 1
             if proxy.ssl_policy:
                 policy = ssl_policies.get(proxy.ssl_policy)
@@ -50,7 +58,7 @@ def check_ssl_policies(session: GCPSession) -> RequirementResult:
                     f"HTTPS proxy '{proxy.name}' has no SSL policy (uses GCP default)"
                 )
 
-        # Check SSL proxies
+        # Check SSL proxies (global only: there are no regional target SSL proxies)
         for proxy in target_ssl_client.list(project=session.project_id):
             total_proxies += 1
             if proxy.ssl_policy:
