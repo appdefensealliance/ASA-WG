@@ -56,17 +56,24 @@ _MAX_LABEL_MESSAGE = 200  # unread labels keep the start of an error message
 
 
 def unread_label(err: BaseException, resource: str | None = None, service: str | None = None) -> str:
-    """Name what could not be read: ``service:Operation: Code (resource)``.
+    """Name what could not be read: ``iam-action: Code (resource)``.
 
-    A botocore ClientError gives ``Operation: Code`` (with ``service:`` in front
-    when given); an Azure HttpResponseError gives ``HttpResponseError: status
-    code`` (status and a shortened message when the error has no code); any other exception gives ``ExceptionType: message``.
+    A botocore ClientError gives ``Operation: Code``, or, when the botocore
+    service is given, the IAM action the call needs
+    (``elasticloadbalancing:DescribeLoadBalancers: AccessDenied``; see
+    ``checks.aws.regions.iam_action``); an Azure HttpResponseError gives
+    ``HttpResponseError: status code`` (status and a shortened message when
+    the error has no code); any other exception gives ``ExceptionType: message``.
     """
     response = getattr(err, "response", None)
     if isinstance(response, dict) and hasattr(err, "operation_name"):
         code = response.get("Error", {}).get("Code") or "Unknown"
-        prefix = f"{service}:" if service else ""
-        label = f"{prefix}{err.operation_name}: {code}"
+        if service:
+            from ada_cloud_audit.checks.aws.regions import iam_action
+
+            label = f"{iam_action(service, err.operation_name)}: {code}"
+        else:
+            label = f"{err.operation_name}: {code}"
     else:
         status = getattr(err, "status_code", None)
         code = getattr(getattr(err, "error", None), "code", None)

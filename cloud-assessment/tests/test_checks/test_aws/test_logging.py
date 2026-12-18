@@ -671,7 +671,7 @@ def test_web_frontend_unreadable_lb_attributes_beside_unlogged_lb_is_fail():
     assert result.verdict == Verdict.FAIL
     entry = result.by_region["sa-east-1"]
     assert entry["failing"] == [unlogged]
-    assert entry["unread"] == [f"elbv2:DescribeLoadBalancerAttributes: AccessDenied ({opaque})"]
+    assert entry["unread"] == [f"elasticloadbalancing:DescribeLoadBalancerAttributes: AccessDenied ({opaque})"]
 
 
 @mock_aws
@@ -706,8 +706,8 @@ def test_web_frontend_unreadable_api_stages_are_unread():
         result = check_web_frontend_logging(session)
     assert result.verdict == Verdict.INCONCLUSIVE
     assert sorted(result.by_region["sa-east-1"]["unread"]) == sorted([
-        f"apigateway:GetStages: AccessDenied (arn:aws:apigateway:sa-east-1::/restapis/{rest_api})",
-        f"apigatewayv2:GetStages: AccessDenied (arn:aws:apigateway:sa-east-1::/apis/{http_api})",
+        f"apigateway:GET (GetStages): AccessDenied (arn:aws:apigateway:sa-east-1::/restapis/{rest_api})",
+        f"apigateway:GET (GetStages): AccessDenied (arn:aws:apigateway:sa-east-1::/apis/{http_api})",
     ])
 
 
@@ -746,7 +746,7 @@ def test_web_frontend_list_error_beside_unlogged_lb_is_fail():
     assert result.verdict == Verdict.FAIL
     entry = result.by_region["sa-east-1"]
     assert entry["failing"] == [arn]
-    assert entry["unread"] == ["apigateway:GetRestApis: AccessDeniedException"]
+    assert entry["unread"] == ["apigateway:GET (GetRestApis): AccessDeniedException"]
 
 
 @mock_aws
@@ -758,7 +758,7 @@ def test_web_frontend_scp_on_lb_list_beside_unlogged_stage_is_fail():
         result = check_web_frontend_logging(session)
     assert result.verdict == Verdict.FAIL
     assert result.by_region["sa-east-1"]["failing"] == [stage]
-    assert result.by_region["sa-east-1"]["unread"] == ["elbv2:DescribeLoadBalancers: AccessDenied"]
+    assert result.by_region["sa-east-1"]["unread"] == ["elasticloadbalancing:DescribeLoadBalancers: AccessDenied"]
 
 
 @mock_aws

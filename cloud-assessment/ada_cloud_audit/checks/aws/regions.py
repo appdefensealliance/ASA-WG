@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from functools import lru_cache
 from typing import Any
 
 from botocore.exceptions import ClientError
@@ -179,9 +180,52 @@ class FailedCalls:
             self._events.unregister("after-call", unique_id=self._id)
 
     def label(self, err: ClientError) -> str:
-        """``service:Operation: Code`` (``Operation: Code`` if the service is unknown)."""
+        """``iam-action: Code`` (``Operation: Code`` if the service is unknown); see ``iam_action``."""
         operation = err.operation_name
         for service, name in reversed(self._failed):
             if name == operation:
-                return f"{service}:{operation}: {error_code(err)}"
+                return f"{iam_action(service, operation)}: {error_code(err)}"
         return f"{operation}: {error_code(err)}"
+
+
+# IAM names some services differently from botocore (for the services the checks call).
+_IAM_PREFIX = {
+    "accessanalyzer": "access-analyzer",
+    "apigatewayv2": "apigateway",
+    "efs": "elasticfilesystem",
+    "elbv2": "elasticloadbalancing",
+}
+# API Gateway authorizes by HTTP verb (apigateway:GET), not by operation name.
+_HTTP_VERB_SERVICES = frozenset({"apigateway", "apigatewayv2"})
+# Operations whose IAM action has another name.
+_IAM_ACTION = {
+    ("s3", "ListBuckets"): "ListAllMyBuckets",
+    ("s3", "GetPublicAccessBlock"): "GetBucketPublicAccessBlock",
+}
+
+
+@lru_cache(maxsize=None)
+def _http_method(service: str, operation: str) -> str | None:
+    import botocore.session
+
+    try:
+        model = botocore.session.get_session().get_service_model(service)
+        return model.operation_model(operation).http["method"]
+    except Exception:  # an unknown service or operation: fall back to the operation name
+        return None
+
+
+def iam_action(service: str, operation: str) -> str:
+    """The IAM action a botocore call needs: ``elasticloadbalancing:DescribeLoadBalancers``.
+
+    API Gateway calls give the HTTP verb with the operation:
+    ``apigateway:GET (GetRestApis)``; a renamed action gives the operation the
+    same way: ``s3:ListAllMyBuckets (ListBuckets)``.
+    """
+    prefix = _IAM_PREFIX.get(service, service)
+    if service in _HTTP_VERB_SERVICES:
+        verb = _http_method(service, operation)
+        if verb:
+            return f"{prefix}:{verb} ({operation})"
+    action = _IAM_ACTION.get((service, operation), operation)
+    return f"{prefix}:{action}" + (f" ({operation})" if action != operation else "")

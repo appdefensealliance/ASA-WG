@@ -270,12 +270,20 @@ def _assess_metric_filter(
         }
         # DescribeAlarms cannot filter by metric (the API has no such parameters):
         # list the region's metric alarms and keep those on a wanted metric.
-        for page in cloudwatch.get_paginator("describe_alarms").paginate(AlarmTypes=["MetricAlarm"]):
-            for alarm in page["MetricAlarms"]:
-                if (alarm.get("MetricName"), alarm.get("Namespace", "")) in wanted or (
-                    (alarm.get("MetricName"), "") in wanted
-                ):
-                    alarms.append(alarm)
+        try:
+            for page in cloudwatch.get_paginator("describe_alarms").paginate(AlarmTypes=["MetricAlarm"]):
+                for alarm in page["MetricAlarms"]:
+                    if (alarm.get("MetricName"), alarm.get("Namespace", "")) in wanted or (
+                        (alarm.get("MetricName"), "") in wanted
+                    ):
+                        alarms.append(alarm)
+        except ClientError as err:
+            unread = [unread_label(err, region or "", "cloudwatch")]
+            return make_result(
+                spec_id, title, "AWS", Verdict.INCONCLUSIVE,
+                f"Could not read the CloudWatch alarms for {description}" + unread_note(unread),
+                {"unread": unread},
+            )
         metric_desc = ", ".join(sorted(name for name, _ in wanted))
 
         if not alarms:
