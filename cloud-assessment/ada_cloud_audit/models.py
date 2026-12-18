@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -19,6 +20,12 @@ class Verdict(Enum):
     INCONCLUSIVE = "INC"
 
 
+class Status(Enum):
+    AUTOMATED = "automated"
+    MANUAL = "manual"
+    RETIRED = "retired"
+
+
 @dataclass
 class RequirementResult:
     """Result of evaluating a single ADA requirement."""
@@ -29,9 +36,41 @@ class RequirementResult:
     section_id: str        # e.g. "2.8"
     section_name: str      # e.g. "Establish and Maintain a Secure Configuration Process"
     domain: str            # e.g. "Identity and Access Management"
-    verdict: Verdict
+    verdict: Verdict | None  # None for manual and retired requirements
     evidence: str          # Formatted evidence text for the report
     details: dict = field(default_factory=dict)  # Raw API response data
+    status: Status = Status.AUTOMATED
+    check_title: str | None = None  # Title the check reported, if it differs from the list
+
+
+def aggregation_verdict(result: RequirementResult) -> Verdict | None:
+    """Verdict used when aggregating: manual counts as INC, retired is skipped."""
+    if result.status == Status.MANUAL:
+        return Verdict.INCONCLUSIVE
+    if result.status == Status.RETIRED:
+        return None
+    return result.verdict
+
+
+def _aggregate(results: list[RequirementResult]) -> Verdict:
+    verdicts = [v for v in map(aggregation_verdict, results) if v is not None]
+    if not verdicts:
+        return Verdict.NOT_APPLICABLE
+    if Verdict.FAIL in verdicts:
+        return Verdict.FAIL
+    if Verdict.INCONCLUSIVE in verdicts:
+        return Verdict.INCONCLUSIVE
+    return Verdict.PASS
+
+
+def overall_value(results: Iterable[RequirementResult]) -> str:
+    """Overall run outcome: remediation_required, incomplete or no_failures_found."""
+    verdicts = [aggregation_verdict(r) for r in results]
+    if Verdict.FAIL in verdicts:
+        return "remediation_required"
+    if Verdict.INCONCLUSIVE in verdicts:
+        return "incomplete"
+    return "no_failures_found"
 
 
 @dataclass
@@ -44,32 +83,25 @@ class AssessmentReport:
     app_name: str = ""
     app_version: str = ""
     company: str = ""
+    provider_key: str = ""
+    tool_version: str = ""
+    list_schema_version: int | None = None
+    profile_version: str = ""
+    list_sha256: str = ""
 
     def section_verdict(self, section_id: str) -> Verdict:
         """Compute aggregate verdict for a section.
 
         FAIL if any requirement fails; PASS if all pass or NA;
-        INCONCLUSIVE if any inconclusive and none fail.
+        INCONCLUSIVE if any inconclusive (or manual) and none fail; retired
+        results are ignored.
         """
         section_results = [r for r in self.results if r.section_id == section_id]
-        if not section_results:
-            return Verdict.NOT_APPLICABLE
-        if any(r.verdict == Verdict.FAIL for r in section_results):
-            return Verdict.FAIL
-        if any(r.verdict == Verdict.INCONCLUSIVE for r in section_results):
-            return Verdict.INCONCLUSIVE
-        return Verdict.PASS
+        return _aggregate(section_results)
 
     def domain_verdict(self, domain: str) -> Verdict:
         """Compute aggregate verdict for a domain."""
-        domain_results = [r for r in self.results if r.domain == domain]
-        if not domain_results:
-            return Verdict.NOT_APPLICABLE
-        if any(r.verdict == Verdict.FAIL for r in domain_results):
-            return Verdict.FAIL
-        if any(r.verdict == Verdict.INCONCLUSIVE for r in domain_results):
-            return Verdict.INCONCLUSIVE
-        return Verdict.PASS
+        return _aggregate([r for r in self.results if r.domain == domain])
 
 
 # Domain and section constants for the ADA Cloud profile

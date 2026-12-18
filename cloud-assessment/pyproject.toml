@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ada-cloud-audit"
-version = "0.1.0"
+dynamic = ["version"]
 description = "ADA Cloud App and Config assessment automation tool"
 requires-python = ">=3.12"
 dependencies = [
@@ -54,6 +54,12 @@ dev = [
     "pytest>=7.0",
     "moto[all]>=4.0",
 ]
+
+[tool.setuptools.dynamic]
+version = {attr = "ada_cloud_audit.__version__"}
+
+[tool.setuptools.package-data]
+ada_cloud_audit = ["data/*.json"]
 
 [project.scripts]
 ada-cloud-audit = "ada_cloud_audit.cli:main"
