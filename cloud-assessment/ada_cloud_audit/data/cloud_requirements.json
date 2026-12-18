@@ -89,7 +89,7 @@
       "id": "1.1.1",
       "provider": "azure",
       "section_id": "1.1",
-      "title": "REMOVED — Not in CIS Azure Foundations v5.0.0 L1",
+      "title": "REMOVED — Not in CIS Azure Foundations v5.0.0 L1 (stale)",
       "status": "retired",
       "retired_reason": "Not in CIS Azure Foundations v5.0.0 L1",
       "guide_sha256": "bc8dfe545a22203fb273b1b8c030870b4647bdf8c5e8959d41191737b04b0a7f"
