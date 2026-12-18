@@ -164,7 +164,7 @@ def run_checks(
 
 
 def _reconcile_region_skips(ledger: RegionLedger, results: list[RequirementResult], emit) -> None:
-    """A requirement's region skip stands only if the run found the whole region skipped (R38)."""
+    """A requirement's region skip stands only if the run found the whole region skipped."""
     from ada_cloud_audit.checks.base import reconcile_region_skips
 
     states = ledger.states()

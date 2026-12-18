@@ -742,7 +742,7 @@ def test_runner_azure_has_no_region_fields(tmp_path, patch_registry):
     assert "start_region" not in meta and "regions" not in meta
 
 
-# --- R38: a requirement's region skip stands only if the region as a whole is skipped --
+# --- a requirement's region skip stands only if the region as a whole is skipped -------
 
 import ada_cloud_audit.checks.aws.regions as regions_mod  # noqa: E402
 

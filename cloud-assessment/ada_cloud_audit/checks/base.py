@@ -203,7 +203,7 @@ def _unread_entry(*what: str) -> dict:
     return {"verdict": Verdict.INCONCLUSIVE.value, "resources_checked": 0, "unread": list(what)}
 
 
-# Travels with every region entry skipped as blocked_by_org_policy (F7).
+# Travels with every region entry skipped as blocked_by_org_policy.
 SCP_SKIP_NOTE = (
     "Skipped because AWS's denial message says a service control policy denied this call; the "
     "tool cannot see the policy (one that denies only read actions, or targets the lab's role, "

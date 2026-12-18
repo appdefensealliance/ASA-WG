@@ -60,7 +60,7 @@ def test_check_lambda_runtimes_fail_deprecated():
     assert entry["resources_checked"] == 1
 
 
-# --- 1.2.1 runtime table (R36) --------------------------------------------------------
+# --- 1.2.1 runtime table --------------------------------------------------------------
 
 from datetime import date  # noqa: E402
 
@@ -175,7 +175,7 @@ def test_lambda_runtime_deprecated_after_the_run_date_passes_until_that_date():
 @pytest.mark.parametrize("runtime", [None, "custom"], ids=["container-image", "custom"])
 @mock_aws
 def test_lambda_function_without_a_managed_runtime_is_listed_not_judged(runtime):
-    """R40: container images (no Runtime) and customer-managed runtimes (Runtime "custom") are
+    """Container images (no Runtime) and customer-managed runtimes (Runtime "custom") are
     counted and listed, but not judged against AWS's list."""
     session = boto3.Session(region_name="us-east-1")
     _functions(session, {"own": runtime, "fine": "python3.13"})

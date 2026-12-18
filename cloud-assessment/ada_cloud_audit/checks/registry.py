@@ -171,7 +171,7 @@ def _register_azure_checks() -> None:
         "2.18.2": az_identity.check_non_privileged_role_assignments,
 
         # Key Vault 2.1.1, 2.1.2 and 2.5.1-2.5.4 are manual: their checks read vault
-        # properties that vaults.list() does not return, and were unregistered (R34).
+        # properties that vaults.list() does not return, and were unregistered.
 
         # Security - Defender (6 checks)
         "3.2.1": az_security.check_notify_severity_high,

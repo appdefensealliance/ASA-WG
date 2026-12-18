@@ -1,4 +1,4 @@
-"""INC labels name the IAM action a developer would grant, not botocore's service name (F11).
+"""INC labels name the IAM action a developer would grant, not botocore's service name.
 
 botocore calls Elastic Load Balancing ``elbv2`` and EFS ``efs``, but IAM
 actions are ``elasticloadbalancing:...`` and ``elasticfilesystem:...``; API

@@ -47,7 +47,7 @@ def _linux(stack):
     return {}, {"linuxFxVersion": stack}
 
 
-# --- 1.2.3-1.2.5 Linux apps (R35) ----------------------------------------------------
+# --- 1.2.3-1.2.5 Linux apps --------------------------------------------------------
 
 @pytest.mark.parametrize("check, stack", [
     (check_php_version, "PHP|7.4"),
@@ -114,7 +114,7 @@ def test_linux_app_with_unparsable_stack_is_inconclusive(azure_session, mock_azu
     assert "odd" in result.evidence and stack in result.evidence
 
 
-# --- 1.3.5 end-to-end TLS (R39) ------------------------------------------------------
+# --- 1.3.5 end-to-end TLS ----------------------------------------------------------
 
 def test_e2e_tls_fields_exist_on_the_installed_models():
     assert SiteConfig(min_tls_version="1.2").min_tls_version == "1.2"

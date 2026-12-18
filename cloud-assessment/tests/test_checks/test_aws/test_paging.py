@@ -1,4 +1,4 @@
-"""AWS checks read every page of a paginated listing (F1).
+"""AWS checks read every page of a paginated listing.
 
 ``paged_calls`` answers the listing page by page with botocore's own paginator
 model, and puts the item that decides the verdict on the last page, so a

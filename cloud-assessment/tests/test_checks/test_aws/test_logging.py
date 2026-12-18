@@ -801,7 +801,7 @@ def test_web_frontend_endpoint_error_in_one_service_beside_unlogged_lb_is_fail()
     assert result.by_region["sa-east-1"]["unread"][0].startswith("EndpointConnectionError: ")
 
 
-# --- organization trails seen from a member account (R37) ------------------------------
+# --- organization trails seen from a member account ------------------------------------
 # An organization trail's CloudWatchLogsLogGroupArn names the management account's log
 # group; a member account can't read it, and a same-named local group is not it.
 
