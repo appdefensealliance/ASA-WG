@@ -13,12 +13,11 @@ from botocore.exceptions import ClientError
 
 from ada_cloud_audit.checks.base import (
     RegionResult,
+    finding_result,
     make_result,
     region_result,
     run_multi_region,
     unread_label,
-    unread_note,
-    verdict_for,
 )
 from ada_cloud_audit.models import Verdict
 
@@ -126,26 +125,12 @@ def check_s3_block_public_access(session: boto3.Session) -> "RequirementResult":
                     unread.append(unread_label(e, name, "s3"))
 
         title = "Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'"
-        verdict = verdict_for(non_compliant, unread)
-        note = unread_note(unread)
-        if verdict == Verdict.PASS:
-            return make_result(
-                "5.5.1", title, "AWS", verdict,
-                f"All {len(compliant)} S3 buckets have Block Public Access enabled",
-                {"compliant_count": len(compliant)},
-            )
-        if verdict == Verdict.FAIL:
-            return make_result(
-                "5.5.1", title, "AWS", verdict,
-                "S3 buckets without full Block Public Access:\n" + "\n".join(non_compliant)
-                + note,
-                {"non_compliant": non_compliant, "compliant_count": len(compliant), "unread": unread},
-            )
-        return make_result(
-            "5.5.1", title, "AWS", verdict,
-            "Could not read the Block Public Access setting of every S3 bucket" + note,
-            {"compliant_count": len(compliant), "unread": unread},
-        )
+        return finding_result(
+            "5.5.1", title, "AWS", non_compliant, unread,
+            fail_evidence="S3 buckets without full Block Public Access:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {len(compliant)} S3 buckets have Block Public Access enabled",
+            unread_what="the Block Public Access setting of every S3 bucket",
+            details={"compliant_count": len(compliant)}, failing_key="non_compliant")
     except ClientError as e:
         return make_result(
             "5.5.1",

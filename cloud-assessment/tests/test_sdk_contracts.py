@@ -46,7 +46,7 @@ AZURE_CLIENT_GROUPS = {
     # Same class name as the rdbms client above; 6.3.8 uses this package for Entra administrators.
     "mysqlflexibleservers.MySQLManagementClient": (
         "azure.mgmt.mysqlflexibleservers",
-        ["azure_ad_administrators", "servers"],
+        ["azure_ad_administrators", "configurations", "servers"],
     ),
     "NetworkManagementClient": (
         "azure.mgmt.network",

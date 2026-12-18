@@ -65,6 +65,28 @@ def test_unread_label_other_azure_error_uses_message():
         "ClientAuthenticationError: bad token (app1)"
 
 
+def test_unread_label_status_without_code_keeps_shortened_message():
+    response = MagicMock()
+    response.status_code = 403
+    response.reason = "Forbidden"
+    response.headers = {}
+    response.content_type = None
+    response.text.return_value = "not json: missing permission x"
+    err = HttpResponseError(response=response)
+    assert err.error is None
+    label = base.unread_label(err, "app1")
+    assert label.startswith("HttpResponseError: 403 ") and "missing permission x" in label
+
+
+def test_unread_label_status_stand_in_keeps_message_and_truncates():
+    class FakeHttpError(Exception):
+        status_code = 403
+
+    label = base.unread_label(FakeHttpError("Permission 'compute.disks.list' denied " + "x" * 400), "p")
+    assert label.startswith("FakeHttpError: 403 Permission 'compute.disks.list' denied")
+    assert len(label) < 280
+
+
 # --- web apps: shared helper, through 1.3.3 and 1.2.6 ---
 
 @pytest.fixture
@@ -356,34 +378,66 @@ def _admins(by_server):
     return list_by_server
 
 
-def test_6_3_8_server_with_entra_admin_passes(azure_session, mysql_admins):
-    mysql_admins.servers.list.return_value = [_named("DBforMySQL/flexibleServers", "good")]
-    mysql_admins.azure_ad_administrators.list_by_server.side_effect = _admins({"good": [MagicMock()]})
-    assert check_mysql_entra_only_auth(azure_session).verdict == Verdict.PASS
+def _aad_only(by_server):
+    def get(rg, server, name):
+        assert name == "aad_auth_only"
+        value = by_server[server]
+        if isinstance(value, Exception):
+            raise value
+        return MagicMock(value=value)
+    return get
+
+
+def _run_638(azure_session, client, servers):
+    """servers: name -> (administrators or error, aad_auth_only value or error)."""
+    client.servers.list.return_value = [_named("DBforMySQL/flexibleServers", n) for n in servers]
+    client.azure_ad_administrators.list_by_server.side_effect = _admins({n: v[0] for n, v in servers.items()})
+    client.configurations.get.side_effect = _aad_only({n: v[1] for n, v in servers.items()})
+    return check_mysql_entra_only_auth(azure_session)
+
+
+def test_6_3_8_admin_and_entra_only_on_passes(azure_session, mysql_admins):
+    result = _run_638(azure_session, mysql_admins, {"good": ([MagicMock()], "ON")})
+    assert result.verdict == Verdict.PASS
+
+
+def test_6_3_8_admin_but_entra_only_off_fails(azure_session, mysql_admins):
+    result = _run_638(azure_session, mysql_admins, {"mixed": ([MagicMock()], "OFF")})
+    assert result.verdict == Verdict.FAIL
+    assert "mixed" in result.evidence and "aad_auth_only" in result.evidence
+
+
+def test_6_3_8_entra_only_on_value_is_case_insensitive(azure_session, mysql_admins):
+    assert _run_638(azure_session, mysql_admins, {"good": ([MagicMock()], "on")}).verdict == Verdict.PASS
 
 
 def test_6_3_8_server_without_entra_admin_fails(azure_session, mysql_admins):
-    mysql_admins.servers.list.return_value = [_named("DBforMySQL/flexibleServers", "bare")]
-    mysql_admins.azure_ad_administrators.list_by_server.side_effect = _admins({"bare": []})
-    result = check_mysql_entra_only_auth(azure_session)
+    result = _run_638(azure_session, mysql_admins, {"bare": ([], "ON")})
     assert result.verdict == Verdict.FAIL
-    assert "bare" in result.evidence
+    assert "bare" in result.evidence and "no Entra ID admin" in result.evidence
 
 
 def test_6_3_8_unreadable_administrators_is_inconclusive(azure_session, mysql_admins):
-    mysql_admins.servers.list.return_value = [_named("DBforMySQL/flexibleServers", "opaque")]
-    mysql_admins.azure_ad_administrators.list_by_server.side_effect = _admins({"opaque": _http_error()})
-    result = check_mysql_entra_only_auth(azure_session)
+    result = _run_638(azure_session, mysql_admins, {"opaque": (_http_error(), "ON")})
     assert result.verdict == Verdict.INCONCLUSIVE
     _assert_named(result, "opaque", "AuthorizationFailed")
 
 
+def test_6_3_8_unreadable_parameter_is_inconclusive(azure_session, mysql_admins):
+    result = _run_638(azure_session, mysql_admins, {"opaque": ([MagicMock()], _http_error())})
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "opaque", "AuthorizationFailed", "aad_auth_only")
+
+
+def test_6_3_8_parameter_not_found_is_inconclusive(azure_session, mysql_admins):
+    result = _run_638(azure_session, mysql_admins, {"old": ([MagicMock()], _http_error(404, "ResourceNotFound"))})
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "old", "ResourceNotFound")
+
+
 def test_6_3_8_failure_elsewhere_is_fail_with_unread_named(azure_session, mysql_admins):
-    mysql_admins.servers.list.return_value = [_named("DBforMySQL/flexibleServers", "opaque"),
-                                              _named("DBforMySQL/flexibleServers", "bare")]
-    mysql_admins.azure_ad_administrators.list_by_server.side_effect = _admins(
-        {"opaque": _http_error(), "bare": []})
-    result = check_mysql_entra_only_auth(azure_session)
+    result = _run_638(azure_session, mysql_admins,
+                      {"opaque": (_http_error(), "ON"), "bare": ([], "ON")})
     assert result.verdict == Verdict.FAIL
     assert "bare" in result.evidence
     _assert_named(result, "opaque", "AuthorizationFailed")

@@ -18,7 +18,7 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import make_result, unread_label, unread_note, verdict_for
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.models import Verdict
 
 
@@ -218,28 +218,12 @@ def check_cloudtrail_s3_access_logging(session: boto3.Session) -> "RequirementRe
                 unread.append(unread_label(err, bucket, "s3"))
 
         title = "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket"
-        verdict = verdict_for(failing_buckets, unread)
-        note = unread_note(unread)
-        details = {"passing_buckets": passing_buckets}
-        if verdict == Verdict.PASS:
-            return make_result(
-                "3.4.1", title, "AWS", verdict,
-                f"Access logging enabled on CloudTrail S3 bucket(s): {', '.join(passing_buckets)}",
-                details,
-            )
-        if verdict == Verdict.FAIL:
-            return make_result(
-                "3.4.1", title, "AWS", verdict,
-                f"Access logging NOT enabled on CloudTrail S3 bucket(s): {', '.join(failing_buckets)}"
-                + note,
-                {**details, "failing_buckets": failing_buckets, "unread": unread},
-            )
-        return make_result(
-            "3.4.1", title, "AWS", verdict,
-            "Could not read the access logging setting of every CloudTrail S3 bucket"
-            + note,
-            {**details, "unread": unread},
-        )
+        return finding_result(
+            "3.4.1", title, "AWS", failing_buckets, unread,
+            fail_evidence=f"Access logging NOT enabled on CloudTrail S3 bucket(s): {', '.join(failing_buckets)}",
+            pass_evidence=f"Access logging enabled on CloudTrail S3 bucket(s): {', '.join(passing_buckets)}",
+            unread_what="the access logging setting of every CloudTrail S3 bucket",
+            details={"passing_buckets": passing_buckets}, failing_key="failing_buckets")
     except ClientError as e:
         return make_result(
             "3.4.1",

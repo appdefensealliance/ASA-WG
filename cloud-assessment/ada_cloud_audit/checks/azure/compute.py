@@ -45,8 +45,8 @@ Virtual Machines:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result, unread_label
-from ada_cloud_audit.checks.azure.base import AzureSession, finding_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
+from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
 
@@ -98,8 +98,8 @@ def _check_web_app_property(session: AzureSession, spec_id: str, title: str,
             unread.append(unread_label(e, app.name))
 
     return finding_result(
-        spec_id, title, non_compliant, unread,
-        fail_header="Non-compliant apps:",
+        spec_id, title, "Azure", non_compliant, unread,
+        fail_evidence="Non-compliant apps:" + "\n" + "\n".join(non_compliant),
         pass_evidence=f"All {len(apps)} web apps are compliant",
         unread_what="the configuration of every web app")
 
@@ -235,8 +235,8 @@ def check_app_service_auth(session: AzureSession) -> RequirementResult:
         return finding_result(
             "1.8.1",
             "Ensure that Register with Azure Active Directory is enabled on App Service",
-            non_compliant, unread,
-            fail_header="Apps without authentication:",
+            "Azure", non_compliant, unread,
+            fail_evidence="Apps without authentication:" + "\n" + "\n".join(non_compliant),
             pass_evidence=f"All {len(apps)} web apps have authentication enabled",
             unread_what="the authentication settings of every web app")
     except Exception as e:
@@ -352,8 +352,8 @@ def check_basic_auth_disabled(session: AzureSession) -> RequirementResult:
                 unread.append(unread_label(e, app.name))
 
         return finding_result(
-            spec_id, title, non_compliant, unread,
-            fail_header="Apps with basic auth enabled:",
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence="Apps with basic auth enabled:" + "\n" + "\n".join(non_compliant),
             pass_evidence=f"All {len(apps)} web apps have basic auth disabled",
             unread_what="the basic auth publishing settings of every web app")
     except Exception as e:

@@ -25,7 +25,7 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import get_credential_report, make_result, unread_label, unread_note, verdict_for
+from ada_cloud_audit.checks.base import finding_result, get_credential_report, make_result, unread_label
 from ada_cloud_audit.models import Verdict
 
 
@@ -154,28 +154,15 @@ def check_no_full_admin_policies(session: boto3.Session) -> "RequirementResult":
                 except ClientError as err:
                     unread.append(unread_label(err, policy["PolicyName"], "iam"))
 
-        verdict = verdict_for(violating_policies, unread)
         title = 'Ensure IAM policies that allow full "*:*" administrative privileges are not attached'
-        notes = unread_note(unread)
-        if verdict == Verdict.PASS:
-            return make_result(
-                "2.7.3", title, "AWS", verdict,
-                "No attached customer-managed IAM policies allow full administrative privileges",
-                {"violating_policies": []},
-            )
-        if verdict == Verdict.FAIL:
-            return make_result(
-                "2.7.3", title, "AWS", verdict,
-                f"Attached customer-managed IAM policies with full admin privileges: {', '.join(violating_policies)}"
-                + notes,
-                {"violating_policies": violating_policies, "unread": unread},
-            )
-        return make_result(
-            "2.7.3", title, "AWS", verdict,
-            "Could not read every attached customer-managed IAM policy; none of the policies read "
-            "allows full administrative privileges" + notes,
-            {"violating_policies": [], "unread": unread},
-        )
+        return finding_result(
+            "2.7.3", title, "AWS", violating_policies, unread,
+            fail_evidence="Attached customer-managed IAM policies with full admin privileges: "
+            + ", ".join(violating_policies),
+            pass_evidence="No attached customer-managed IAM policies allow full administrative privileges",
+            unread_what="every attached customer-managed IAM policy; none of the policies read "
+            "allows full administrative privileges",
+            details={"violating_policies": []}, failing_key="violating_policies")
     except ClientError as e:
         return make_result(
             "2.7.3",
@@ -252,26 +239,12 @@ def check_access_keys_rotated(session: boto3.Session) -> "RequirementResult":
                         )
 
         title = "Ensure access keys are rotated every 90 days or less"
-        verdict = verdict_for(violating_users, unread)
-        if verdict == Verdict.PASS:
-            return make_result(
-                "2.8.4", title, "AWS", verdict,
-                "All active access keys have been rotated within the last 90 days",
-                {"violating_users": []},
-            )
-        if verdict == Verdict.FAIL:
-            return make_result(
-                "2.8.4", title, "AWS", verdict,
-                "Access keys not rotated within 90 days:\n" + "\n".join(violating_users)
-                + unread_note(unread),
-                {"violating_users": violating_users, "unread": unread},
-            )
-        return make_result(
-            "2.8.4", title, "AWS", verdict,
-            "Could not read every access key's rotation date; none of the keys read is older than 90 days"
-            + unread_note(unread),
-            {"violating_users": [], "unread": unread},
-        )
+        return finding_result(
+            "2.8.4", title, "AWS", violating_users, unread,
+            fail_evidence="Access keys not rotated within 90 days:\n" + "\n".join(violating_users),
+            pass_evidence="All active access keys have been rotated within the last 90 days",
+            unread_what="every access key's rotation date; none of the keys read is older than 90 days",
+            details={"violating_users": []}, failing_key="violating_users")
     except ClientError as e:
         return make_result(
             "2.8.4",
@@ -380,26 +353,13 @@ def check_credentials_unused(session: boto3.Session) -> "RequirementResult":
                             )
 
         title = "Ensure credentials unused for 45 days or greater are disabled"
-        verdict = verdict_for(violating_users, unread)
-        if verdict == Verdict.PASS:
-            return make_result(
-                "2.10.1", title, "AWS", verdict,
-                "No credentials unused for 45+ days found",
-                {"violating_users": []},
-            )
-        if verdict == Verdict.FAIL:
-            return make_result(
-                "2.10.1", title, "AWS", verdict,
-                "Credentials unused for 45+ days:\n" + "\n".join(violating_users)
-                + unread_note(unread),
-                {"violating_users": violating_users, "unread": unread},
-            )
-        return make_result(
-            "2.10.1", title, "AWS", verdict,
-            "Could not read every credential's last-use date; none of the credentials read "
-            "is unused for 45+ days" + unread_note(unread),
-            {"violating_users": [], "unread": unread},
-        )
+        return finding_result(
+            "2.10.1", title, "AWS", violating_users, unread,
+            fail_evidence="Credentials unused for 45+ days:\n" + "\n".join(violating_users),
+            pass_evidence="No credentials unused for 45+ days found",
+            unread_what="every credential's last-use date; none of the credentials read "
+            "is unused for 45+ days",
+            details={"violating_users": []}, failing_key="violating_users")
     except ClientError as e:
         return make_result(
             "2.10.1",

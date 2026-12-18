@@ -52,12 +52,15 @@ def verdict_for(failing: list, unread: list) -> Verdict:
     return Verdict.PASS
 
 
+_MAX_LABEL_MESSAGE = 200  # unread labels keep the start of an error message
+
+
 def unread_label(err: BaseException, resource: str | None = None, service: str | None = None) -> str:
     """Name what could not be read: ``service:Operation: Code (resource)``.
 
     A botocore ClientError gives ``Operation: Code`` (with ``service:`` in front
     when given); an Azure HttpResponseError gives ``HttpResponseError: status
-    code``; any other exception gives ``ExceptionType: message``.
+    code`` (status and a shortened message when the error has no code); any other exception gives ``ExceptionType: message``.
     """
     response = getattr(err, "response", None)
     if isinstance(response, dict) and hasattr(err, "operation_name"):
@@ -67,11 +70,38 @@ def unread_label(err: BaseException, resource: str | None = None, service: str |
     else:
         status = getattr(err, "status_code", None)
         code = getattr(getattr(err, "error", None), "code", None)
-        detail = " ".join(str(part) for part in (status, code) if isinstance(part, (int, str)))
-        if not detail:
-            detail = " ".join(str(err).split())
+        message = " ".join(str(err).split())[:_MAX_LABEL_MESSAGE]
+        if isinstance(status, int) and isinstance(code, str) and code:
+            detail = f"{status} {code}"
+        elif isinstance(status, int):
+            detail = f"{status} {message}".strip()
+        else:
+            detail = message
         label = f"{type(err).__name__}: {detail}".rstrip(": ")
     return f"{label} ({resource})" if resource else label
+
+
+def finding_result(spec_id: str, title: str, platform: str, failing: list[str], unread: list[str], *,
+                   fail_evidence: str, pass_evidence: str, unread_what: str,
+                   details: dict | None = None, failing_key: str = "failing") -> RequirementResult:
+    """Result for a per-resource check: F on any failure, INC when only unread data remains, else P.
+
+    ``fail_evidence`` is the F text (without the unread note, which is added);
+    the INC text is "Could not read <unread_what>" plus the note. Unread
+    resources are named in the evidence and in ``details["unread"]`` whether the
+    verdict is F or INC (REQ-024). ``details`` goes on every verdict; the F
+    result also lists ``failing`` under ``failing_key``.
+    """
+    verdict = verdict_for(failing, unread)
+    details = dict(details or {})
+    if verdict == Verdict.PASS:
+        return make_result(spec_id, title, platform, verdict, pass_evidence, details)
+    if verdict == Verdict.FAIL:
+        return make_result(spec_id, title, platform, verdict, fail_evidence + unread_note(unread),
+                           {**details, failing_key: failing, "unread": unread})
+    return make_result(spec_id, title, platform, verdict,
+                       f"Could not read {unread_what}" + unread_note(unread),
+                       {**details, "unread": unread})
 
 
 def unread_note(unread: list[str]) -> str:
