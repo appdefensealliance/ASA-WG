@@ -78,9 +78,16 @@ def guide_sources(root):
     """Return {platform: guide path}, or {None: combined guide path} if not split."""
     lint_path = Path(root) / "scripts" / "spec_guide_lint.py"
     if lint_path.is_file():
-        spec = importlib.util.spec_from_file_location("_spec_guide_lint_for_cloud", lint_path)
+        name = "_spec_guide_lint_for_cloud"
+        spec = importlib.util.spec_from_file_location(name, lint_path)
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        # Register before executing (dataclasses and typing look the module up
+        # by name), and never leave a half-initialised module behind.
+        sys.modules[name] = module
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            sys.modules.pop(name, None)
         guides = getattr(module, "PAIRS", {}).get("Cloud", {}).get("guides")
         if guides:
             return dict(guides)

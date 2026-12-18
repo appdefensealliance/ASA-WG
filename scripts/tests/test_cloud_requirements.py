@@ -149,6 +149,27 @@ class BuildTests(Base):
         root = self.root(extra={"scripts/spec_guide_lint.py": lint})
         self.assertEqual(cr.guide_sources(root), {"AWS": "a.md"})
 
+    def test_guide_sources_survives_dataclass_in_lint_script(self):
+        lint = (
+            "from __future__ import annotations\n"
+            "from dataclasses import dataclass\n"
+            "from typing import ClassVar\n"
+            "@dataclass\n"
+            "class Pair:\n"
+            "    name: str = 'x'\n"
+            "    kind: ClassVar[str] = 'y'\n"
+            'PAIRS = {"Cloud": {"guides": {"AWS": "a.md"}}}\n'
+        )
+        root = self.root(extra={"scripts/spec_guide_lint.py": lint})
+        self.assertEqual(cr.guide_sources(root), {"AWS": "a.md"})
+        self.assertNotIn("_spec_guide_lint_for_cloud", sys.modules)
+
+    def test_guide_sources_failed_import_leaves_no_module(self):
+        root = self.root(extra={"scripts/spec_guide_lint.py": "raise RuntimeError('x')\n"})
+        with self.assertRaises(RuntimeError):
+            cr.guide_sources(root)
+        self.assertNotIn("_spec_guide_lint_for_cloud", sys.modules)
+
     def test_duplicate_id_fails(self):
         spec = SPEC.replace("| 1.1.10 | Google | Ensure C |", "| 1.1.2 | AWS | Ensure A |")
         with self.assertRaises(cr.GeneratorError) as ctx:
