@@ -40,7 +40,7 @@ class RequirementResult:
     evidence: str          # Formatted evidence text for the report
     details: dict = field(default_factory=dict)  # Raw API response data
     status: Status = Status.AUTOMATED
-    check_title: str | None = None  # Title the check reported, if it differs from the list
+    check_title: str | None = None  # Title the check reported (the runner always sets it for automated checks)
 
 
 def aggregation_verdict(result: RequirementResult) -> Verdict | None:
@@ -52,10 +52,16 @@ def aggregation_verdict(result: RequirementResult) -> Verdict | None:
     return result.verdict
 
 
-def _aggregate(results: list[RequirementResult]) -> Verdict:
+def _aggregate(results: list[RequirementResult]) -> Verdict | None:
+    """Aggregate verdict, or None when every result is retired.
+
+    NA is a lab judgment the tool does not assert for retired requirements,
+    so an all-retired group has no aggregate verdict. A group with no results
+    at all still aggregates to NA.
+    """
     verdicts = [v for v in map(aggregation_verdict, results) if v is not None]
     if not verdicts:
-        return Verdict.NOT_APPLICABLE
+        return Verdict.NOT_APPLICABLE if not results else None
     if Verdict.FAIL in verdicts:
         return Verdict.FAIL
     if Verdict.INCONCLUSIVE in verdicts:
@@ -89,17 +95,17 @@ class AssessmentReport:
     profile_version: str = ""
     list_sha256: str = ""
 
-    def section_verdict(self, section_id: str) -> Verdict:
+    def section_verdict(self, section_id: str) -> Verdict | None:
         """Compute aggregate verdict for a section.
 
         FAIL if any requirement fails; PASS if all pass or NA;
         INCONCLUSIVE if any inconclusive (or manual) and none fail; retired
-        results are ignored.
+        results are ignored, and None if every result is retired.
         """
         section_results = [r for r in self.results if r.section_id == section_id]
         return _aggregate(section_results)
 
-    def domain_verdict(self, domain: str) -> Verdict:
+    def domain_verdict(self, domain: str) -> Verdict | None:
         """Compute aggregate verdict for a domain."""
         return _aggregate([r for r in self.results if r.domain == domain])
 

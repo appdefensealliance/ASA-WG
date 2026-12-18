@@ -593,6 +593,17 @@ def test_compliance_retired_excluded(tmp_path):
 
 
 @skipif_no_templates
+def test_compliance_all_retired_section_ticks_no_box(tmp_path):
+    from ada_cloud_audit.models import Status
+
+    doc = _compliance(
+        tmp_path,
+        _rep(_res("2.8.1", None, Status.RETIRED), _res("2.8.2", None, Status.RETIRED)),
+    )
+    assert _section_marks(doc, "2.8") == ["", "", "", ""]
+
+
+@skipif_no_templates
 def test_developer_manual_and_retired_text(tmp_path):
     from ada_cloud_audit.models import Status
 

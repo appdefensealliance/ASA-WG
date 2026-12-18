@@ -109,8 +109,8 @@ def test_section_verdict():
     assert report.section_verdict("2.8") == Verdict.PASS
     # Section 2.7 has only a FAIL -> should be FAIL
     assert report.section_verdict("2.7") == Verdict.FAIL
-    # Section 4.3 has only a retired result, which is ignored -> NA
-    assert report.section_verdict("4.3") == Verdict.NOT_APPLICABLE
+    # Section 4.3 has only a retired result: no aggregate verdict (NA is a lab judgment)
+    assert report.section_verdict("4.3") is None
     # Non-existent section -> NA
     assert report.section_verdict("99.99") == Verdict.NOT_APPLICABLE
 
@@ -119,8 +119,8 @@ def test_domain_verdict():
     report = _make_sample_report()
     # IAM has a FAIL -> should be FAIL
     assert report.domain_verdict("Identity and Access Management") == Verdict.FAIL
-    # Networking has only a retired result -> NA
-    assert report.domain_verdict("Networking") == Verdict.NOT_APPLICABLE
+    # Networking has only a retired result -> no aggregate verdict
+    assert report.domain_verdict("Networking") is None
 
 
 def _result(spec_id, verdict, status=Status.AUTOMATED):

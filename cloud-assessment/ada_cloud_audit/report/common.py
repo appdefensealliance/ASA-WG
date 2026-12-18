@@ -19,8 +19,12 @@ def docx_summary_text(report: AssessmentReport) -> str:
 
 
 def section_verdicts(report: AssessmentReport) -> dict[str, Verdict]:
-    """Aggregate verdict per section id (manual counts as INC, retired is ignored)."""
-    return {
+    """Aggregate verdict per section id (manual counts as INC, retired is ignored).
+
+    A section whose results are all retired has no verdict and is left out.
+    """
+    verdicts = {
         sid: report.section_verdict(sid)
         for sid in dict.fromkeys(r.section_id for r in report.results)
     }
+    return {sid: v for sid, v in verdicts.items() if v is not None}

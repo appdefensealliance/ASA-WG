@@ -42,3 +42,12 @@ def test_section_verdict_manual_counts_as_inc_and_retired_ignored():
         _r("2.8.1", Verdict.PASS), _r("2.8.2", None, Status.RETIRED)])
     assert rep.section_verdict("2.8") == Verdict.PASS
     assert rep.domain_verdict("Identity and Access Management") == Verdict.PASS
+
+
+def test_all_retired_section_and_domain_have_no_verdict():
+    rep = AssessmentReport(provider=Provider.AWS, results=[
+        _r("2.8.1", None, Status.RETIRED), _r("2.8.2", None, Status.RETIRED)])
+    assert rep.section_verdict("2.8") is None
+    assert rep.domain_verdict("Identity and Access Management") is None
+    from ada_cloud_audit.report.common import section_verdicts
+    assert "2.8" not in section_verdicts(rep)
