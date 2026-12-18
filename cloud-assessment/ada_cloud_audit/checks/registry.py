@@ -12,6 +12,9 @@ logger = logging.getLogger(__name__)
 
 PROVIDER_REGISTRIES: dict[Provider, dict[str, Callable[[Any], RequirementResult]]] = {}
 
+# Import error text per provider whose checks could not be registered.
+REGISTRY_IMPORT_ERRORS: dict[Provider, str] = {}
+
 
 def _register_aws_checks() -> None:
     """Register AWS checks if boto3 is installed."""
@@ -24,8 +27,9 @@ def _register_aws_checks() -> None:
             storage,
             database,
         )
-    except ImportError:
-        logger.debug("AWS dependencies not installed, skipping AWS check registration")
+    except ImportError as exc:
+        REGISTRY_IMPORT_ERRORS[Provider.AWS] = str(exc)
+        logger.debug("AWS dependencies not installed, skipping AWS check registration: %s", exc)
         return
 
     PROVIDER_REGISTRIES[Provider.AWS] = {
@@ -106,8 +110,9 @@ def _register_azure_checks() -> None:
             security as az_security,
             storage as az_storage,
         )
-    except ImportError:
-        logger.debug("Azure dependencies not installed, skipping Azure check registration")
+    except ImportError as exc:
+        REGISTRY_IMPORT_ERRORS[Provider.AZURE] = str(exc)
+        logger.debug("Azure dependencies not installed, skipping Azure check registration: %s", exc)
         return
 
     PROVIDER_REGISTRIES[Provider.AZURE] = {
@@ -331,8 +336,9 @@ def _register_gcp_checks() -> None:
             storage as gcp_storage,
             database as gcp_database,
         )
-    except ImportError:
-        logger.debug("GCP dependencies not installed, skipping GCP check registration")
+    except ImportError as exc:
+        REGISTRY_IMPORT_ERRORS[Provider.GCP] = str(exc)
+        logger.debug("GCP dependencies not installed, skipping GCP check registration: %s", exc)
         return
 
     PROVIDER_REGISTRIES[Provider.GCP] = {
@@ -422,3 +428,17 @@ def get_checks_for_provider(
 ) -> dict[str, Callable[[Any], RequirementResult]]:
     """Return the check registry for a given provider."""
     return PROVIDER_REGISTRIES.get(provider, {})
+
+
+def registry_available(provider: Provider) -> bool:
+    """True if the provider's checks were registered (its SDK imported)."""
+    return provider in PROVIDER_REGISTRIES
+
+
+def registry_import_error(provider: Provider) -> str | None:
+    """The import error that kept the provider's checks from registering, if any."""
+    return REGISTRY_IMPORT_ERRORS.get(provider)
+
+
+# Checks kept out of runs while their requirements are not yet re-enabled.
+PARKED_CHECKS: dict[Provider, dict[str, Callable[[Any], RequirementResult]]] = {}

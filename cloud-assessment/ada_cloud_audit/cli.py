@@ -9,9 +9,10 @@ import os
 import sys
 from datetime import datetime, timezone
 
-from ada_cloud_audit.models import AssessmentReport, Provider, Verdict
-from ada_cloud_audit.checks.registry import get_checks_for_provider
+from ada_cloud_audit.models import AssessmentReport, Provider, Status, Verdict, overall_value
 from ada_cloud_audit.report.json_report import write_json_report
+from ada_cloud_audit.requirements_list import PROVIDER_KEYS
+from ada_cloud_audit.runner import RunnerError, RunPlan, build_report, prepare_run, run_checks
 
 logger = logging.getLogger("ada_cloud_audit")
 
@@ -85,6 +86,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Skip .docx generation, produce only JSON",
     )
     parser.add_argument(
+        "--coverage",
+        action="store_true",
+        help="Print how many requirements each provider's checks automate, "
+        "and exit (reads only the packaged list; no cloud access)",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Detailed console output during assessment",
@@ -92,9 +99,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def run_assessment(args: argparse.Namespace) -> AssessmentReport:
-    """Run all checks for the specified provider and return the assessment report."""
-    provider = Provider(args.provider.upper())
+_PROVIDERS_BY_KEY = {key: provider for provider, key in PROVIDER_KEYS.items()}
+
+
+def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
+    """Run the planned requirement list against the cloud and return the report."""
+    provider = plan.provider
 
     # Create provider-specific session
     if provider == Provider.AZURE:
@@ -155,58 +165,12 @@ def run_assessment(args: argparse.Namespace) -> AssessmentReport:
             session_kwargs["region_name"] = detected_region
             session = boto3.Session(**session_kwargs)
 
-    checks = get_checks_for_provider(provider)
-    if not checks:
-        logger.error("No checks registered for provider: %s", provider.value)
-        sys.exit(1)
-
-    report = AssessmentReport(
-        provider=provider,
-        lab_name=args.lab_name,
-        app_name=args.app_name,
-        app_version=args.app_version,
-        company=args.company,
-    )
-
-    # Sort checks by spec_id for consistent ordering
-    sorted_checks = sorted(checks.items(), key=lambda x: [int(p) for p in x[0].split(".")])
-
-    total = len(sorted_checks)
-    for i, (spec_id, check_fn) in enumerate(sorted_checks, 1):
-        logger.info("[%d/%d] Running check %s ...", i, total, spec_id)
+    def progress(message: str) -> None:
         if args.verbose:
-            print(f"[{i}/{total}] Running check {spec_id}: {check_fn.__doc__ or ''}")
+            print(message)
 
-        try:
-            result = check_fn(session)
-            report.results.append(result)
-
-            symbol = {
-                Verdict.PASS: "PASS",
-                Verdict.FAIL: "FAIL",
-                Verdict.NOT_APPLICABLE: "N/A",
-                Verdict.INCONCLUSIVE: "INC",
-            }.get(result.verdict, "???")
-
-            if args.verbose:
-                print(f"  -> {symbol}: {result.evidence[:120]}")
-            logger.info("  %s %s: %s", symbol, spec_id, result.title)
-        except Exception as e:
-            logger.error("  ERROR running check %s: %s", spec_id, e)
-            if args.verbose:
-                print(f"  -> ERROR: {e}")
-            from ada_cloud_audit.checks.base import make_result
-            report.results.append(
-                make_result(
-                    spec_id,
-                    check_fn.__doc__ or spec_id,
-                    provider.value,
-                    Verdict.INCONCLUSIVE,
-                    f"Unexpected error running check: {e}",
-                )
-            )
-
-    return report
+    results = run_checks(plan, session, progress)
+    return build_report(plan, results, args)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -218,6 +182,26 @@ def main(argv: list[str] | None = None) -> None:
         level=log_level,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+
+    if args.coverage:
+        from ada_cloud_audit.coverage import build_coverage, current_registries, format_coverage
+        from ada_cloud_audit.requirements_list import ListError, load_requirement_list
+
+        try:
+            req_list = load_requirement_list()
+        except ListError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(2)
+        registries, parked, available = current_registries()
+        print(format_coverage(build_coverage(req_list, registries, parked, available)))
+        sys.exit(0)
+
+    # Fail closed before touching the cloud or the output directory.
+    try:
+        plan = prepare_run(_PROVIDERS_BY_KEY[args.provider])
+    except RunnerError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
 
     print(f"\nADA Cloud Assessment Tool")
     print(f"Provider: {args.provider.upper()}")
@@ -232,7 +216,7 @@ def main(argv: list[str] | None = None) -> None:
     print()
 
     # Run assessment
-    report = run_assessment(args)
+    report = run_assessment(args, plan)
 
     # Create output directory
     os.makedirs(args.output_dir, exist_ok=True)
@@ -244,6 +228,11 @@ def main(argv: list[str] | None = None) -> None:
 
     # Write DOCX reports if not json-only
     if not args.json_only:
+        print(
+            "WARNING: DOCX reports are deprecated and will be removed in a later "
+            "release. assessment_results.json is the tool's complete record of this run.",
+            file=sys.stderr,
+        )
         try:
             from ada_cloud_audit.report.compliance_report import write_compliance_report
             from ada_cloud_audit.report.developer_report import write_developer_report
@@ -287,17 +276,24 @@ def main(argv: list[str] | None = None) -> None:
             print(f"WARNING: Error generating DOCX reports: {e}")
 
     # Print summary
-    pass_count = sum(1 for r in report.results if r.verdict == Verdict.PASS)
-    fail_count = sum(1 for r in report.results if r.verdict == Verdict.FAIL)
-    na_count = sum(1 for r in report.results if r.verdict == Verdict.NOT_APPLICABLE)
-    inc_count = sum(1 for r in report.results if r.verdict == Verdict.INCONCLUSIVE)
+    def count(verdict: Verdict) -> int:
+        return sum(
+            1 for r in report.results
+            if r.status == Status.AUTOMATED and r.verdict == verdict
+        )
+
+    manual_count = sum(1 for r in report.results if r.status == Status.MANUAL)
+    retired_count = sum(1 for r in report.results if r.status == Status.RETIRED)
     total = len(report.results)
 
     print(f"\n{'='*50}")
     print(f"Assessment Summary ({total} requirements)")
     print(f"{'='*50}")
-    print(f"  PASS:           {pass_count}")
-    print(f"  FAIL:           {fail_count}")
-    print(f"  NOT APPLICABLE: {na_count}")
-    print(f"  INCONCLUSIVE:   {inc_count}")
+    print(f"  PASS:           {count(Verdict.PASS)}")
+    print(f"  FAIL:           {count(Verdict.FAIL)}")
+    print(f"  NOT APPLICABLE: {count(Verdict.NOT_APPLICABLE)}")
+    print(f"  INCONCLUSIVE:   {count(Verdict.INCONCLUSIVE)}")
+    print(f"  MANUAL:         {manual_count}")
+    print(f"  RETIRED:        {retired_count}")
+    print(f"  Overall:        {overall_value(report.results)}")
     print(f"{'='*50}")

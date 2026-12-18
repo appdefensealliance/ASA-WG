@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ada-cloud-audit"
-version = "0.1.0"
+dynamic = ["version"]
 description = "ADA Cloud App and Config assessment automation tool"
 requires-python = ">=3.12"
 dependencies = [
@@ -23,11 +23,13 @@ azure = [
     "azure-mgmt-databricks>=2.0",
     "azure-mgmt-datafactory>=4.0",
     "azure-mgmt-keyvault>=10.0",
-    "azure-mgmt-monitor>=6.0",
+    # 7.0.0 dropped the diagnostic settings operation groups the checks use
+    "azure-mgmt-monitor>=6.0.2,<7",
     "azure-mgmt-network>=25.0",
     "azure-mgmt-rdbms>=10.0",
     "azure-mgmt-redis>=14.0",
     "azure-mgmt-resource>=23.0",
+    "azure-mgmt-resource-locks>=1.0",
     "azure-mgmt-security>=5.0",
     "azure-mgmt-sql>=4.0",
     "azure-mgmt-storage>=21.0",
@@ -46,7 +48,8 @@ gcp = [
     "google-cloud-functions>=1.0",
     "google-cloud-kms>=2.0",
     "google-cloud-asset>=3.0",
-    "google-cloud-sqladmin>=0.1",
+    "google-cloud-bigquery>=3.0",
+    "google-api-python-client>=2.0",
     "google-auth>=2.0",
     "google-cloud-essential-contacts>=0.1",
 ]
@@ -54,6 +57,12 @@ dev = [
     "pytest>=7.0",
     "moto[all]>=4.0",
 ]
+
+[tool.setuptools.dynamic]
+version = {attr = "ada_cloud_audit.__version__"}
+
+[tool.setuptools.package-data]
+ada_cloud_audit = ["data/*.json"]
 
 [project.scripts]
 ada-cloud-audit = "ada_cloud_audit.cli:main"

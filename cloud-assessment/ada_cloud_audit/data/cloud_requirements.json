@@ -1,0 +1,2726 @@
+{
+  "schema_version": 1,
+  "profile_version": "2.1.1",
+  "providers": {
+    "aws": {
+      "display_name": "AWS",
+      "guide_path": "Cloud App and Config Profile/Cloud App and Config Test Guide.md",
+      "guide_sha256": "e6dd3eb53ed315bde577a49a8915dc82dbd8a1c52f1a185bfe09c195fa9fe44e"
+    },
+    "azure": {
+      "display_name": "Azure",
+      "guide_path": "Cloud App and Config Profile/Cloud App and Config Test Guide.md",
+      "guide_sha256": "e6dd3eb53ed315bde577a49a8915dc82dbd8a1c52f1a185bfe09c195fa9fe44e"
+    },
+    "gcp": {
+      "display_name": "Google",
+      "guide_path": "Cloud App and Config Profile/Cloud App and Config Test Guide.md",
+      "guide_sha256": "e6dd3eb53ed315bde577a49a8915dc82dbd8a1c52f1a185bfe09c195fa9fe44e"
+    }
+  },
+  "sections": {
+    "1.1": "Establish and Maintain a Software Inventory",
+    "1.2": "Ensure Authorized Software is Currently Supported",
+    "1.3": "Encrypt Confidential Data in Transit",
+    "1.4": "Encrypt Confidential Data at Rest",
+    "1.5": "Implement and Manage a Firewall on Servers",
+    "1.6": "Manage Default Accounts on Enterprise Assets and Software",
+    "1.7": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+    "1.8": "Centralize Account Management",
+    "2.1": "Establish and Maintain a Data Recovery Process",
+    "2.2": "Designate Personnel to Manage Incident Handling",
+    "2.3": "Establish and Maintain Contact Information for Reporting Security Incidents",
+    "2.4": "Address Unauthorized Software",
+    "2.5": "Establish and Maintain a Data Management Process",
+    "2.6": "Encrypt Confidential Data at Rest",
+    "2.7": "Configure Data Access Control Lists",
+    "2.8": "Establish and Maintain a Secure Configuration Process",
+    "2.9": "Use Unique Passwords",
+    "2.10": "Disable Dormant Accounts",
+    "2.11": "Restrict Administrator Privileges to Dedicated Administrator Accounts",
+    "2.12": "Centralize Account Management",
+    "2.13": "Establish an Access Revoking Process",
+    "2.14": "Require MFA for Externally-Exposed Applications",
+    "2.15": "Require MFA for Remote Network Access",
+    "2.16": "Require MFA for Administrative Access",
+    "2.17": "Centralize Access Control",
+    "2.18": "Define and Maintain Role-Based Access Control",
+    "3.1": "Establish and Maintain Detailed Enterprise Asset Inventory",
+    "3.2": "Tune Security Event Alerting Thresholds",
+    "3.3": "Establish and Maintain Contact Information for Reporting Security Incidents",
+    "3.4": "Log Confidential Data Access",
+    "3.5": "Configure Data Access Control Lists",
+    "3.6": "Establish and Maintain a Secure Configuration Process",
+    "3.7": "Perform Automated Operating System Patch Management",
+    "3.8": "Perform Automated Vulnerability Scans of Internal Enterprise Assets",
+    "3.9": "Conduct Audit Log Reviews",
+    "3.10": "Collect Audit Logs",
+    "3.11": "Collect Detailed Audit Logs",
+    "4.1": "Encrypt Confidential Data in Transit",
+    "4.2": "Establish and Maintain a Secure Configuration Process for Network Infrastructure",
+    "4.3": "Implement and Manage a Firewall on Servers",
+    "5.1": "Establish and Maintain a Data Recovery Process",
+    "5.2": "Establish and Maintain a Secure Network Architecture",
+    "5.3": "Encrypt Confidential Data in Transit",
+    "5.4": "Encrypt Confidential Data at Rest",
+    "5.5": "Configure Data Access Control Lists",
+    "5.6": "Establish and Maintain a Secure Configuration Process",
+    "5.7": "Securely Manage Enterprise Assets and Software",
+    "5.8": "Establish an Access Revoking Process",
+    "6.1": "Use Standard Hardening Configuration Templates for Application Infrastructure",
+    "6.2": "Allowlist Authorized Scripts",
+    "6.3": "Encrypt Confidential Data in Transit",
+    "6.4": "Encrypt Confidential Data at Rest",
+    "6.5": "Configure Data Access Control Lists",
+    "6.6": "Establish and Maintain a Secure Configuration Process",
+    "6.7": "Implement and Manage a Firewall on Servers",
+    "6.8": "Securely Manage Enterprise Assets and Software",
+    "6.9": "Manage Default Accounts on Enterprise Assets and Software",
+    "6.10": "Uninstall or Disable Unnecessary Services on Enterprise Assets and Software",
+    "6.11": "Centralize Account Management",
+    "6.12": "Perform Automated Application Patch Management",
+    "6.13": "Collect Audit Logs",
+    "6.14": "Ensure Adequate Audit Log Storage",
+    "6.15": "Collect Detailed Audit Logs",
+    "6.16": "Centralize Account Management for Database Services"
+  },
+  "requirements": [
+    {
+      "id": "1.1.1",
+      "provider": "azure",
+      "section_id": "1.1",
+      "title": "REMOVED — Not in CIS Azure Foundations v5.0.0 L1",
+      "status": "retired",
+      "retired_reason": "Not in CIS Azure Foundations v5.0.0 L1",
+      "guide_sha256": "bc8dfe545a22203fb273b1b8c030870b4647bdf8c5e8959d41191737b04b0a7f"
+    },
+    {
+      "id": "1.1.2",
+      "provider": "azure",
+      "section_id": "1.1",
+      "title": "Ensure Virtual Machines Are Utilizing Managed Disks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0698ff0006d91b69b4cc7f2e55efc1ddf23349255b9a72882e869d79e2731bb7"
+    },
+    {
+      "id": "1.1.3",
+      "provider": "azure",
+      "section_id": "1.1",
+      "title": "Ensure Only Approved Extensions Are Installed on Virtual Machines",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "267f1b5c28d53180fb113cce6b5972c02f7084d519cf3bac2ac4cc83c900bc0d"
+    },
+    {
+      "id": "1.2.1",
+      "provider": "aws",
+      "section_id": "1.2",
+      "title": "Ensure that all AWS Lambda functions are configured to use a current (not deprecated) runtime",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8b3ae6cb8c89afb7c01edae22641e9583d7e8aaa87b5db5a94873828f5fc3a7a"
+    },
+    {
+      "id": "1.2.2",
+      "provider": "azure",
+      "section_id": "1.2",
+      "title": "Ensure that all Azure Functions are configured to use a current (not deprecated) runtime",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "734d212956ce53bfff91744510040c1c37e3deb334cbdce4b4cb45c174eafc92"
+    },
+    {
+      "id": "1.2.3",
+      "provider": "azure",
+      "section_id": "1.2",
+      "title": "Ensure That 'PHP version' is the Latest, If Used to Run the Web App",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4403e90c08038ed6b9f44b9182d2ecf784d5962e8a0057bdaa4eb6f0f143b4cb"
+    },
+    {
+      "id": "1.2.4",
+      "provider": "azure",
+      "section_id": "1.2",
+      "title": "Ensure that 'Python version' is the Latest Stable Version, if Used to Run the Web App",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "734f2c4035448b87c4f7af014cc353c36add74d31073bb593fe60a9e8be6ab55"
+    },
+    {
+      "id": "1.2.5",
+      "provider": "azure",
+      "section_id": "1.2",
+      "title": "Ensure that 'Java version' is the latest, if used to run the Web App",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f0f8b821be49c96a9979abfab888f0772f89179ea451a9345d33744a773c4237"
+    },
+    {
+      "id": "1.2.6",
+      "provider": "azure",
+      "section_id": "1.2",
+      "title": "Ensure that 'HTTP Version' is the Latest, if Used to Run the Web App",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dd256e7f3b6d696b85f8590657c9bd6ea7ac111073636c83ad11c3031199bfb6"
+    },
+    {
+      "id": "1.2.7",
+      "provider": "gcp",
+      "section_id": "1.2",
+      "title": "Ensure that all GCP Cloud functions are configured to use a current (not deprecated) runtime",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "9bdb527dbbae74fafd94b56c189f709e5f2d773d44d91542eee0f79be8299457"
+    },
+    {
+      "id": "1.3.1",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure Web App Redirects All HTTP traffic to HTTPS in Azure App Service",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "580573cb06d16eb6ea0f17dfee566c46ca2c2a5fcc1eef8ad645e278a8ffc39f"
+    },
+    {
+      "id": "1.3.2",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure Web App is using the latest version of TLS encryption",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "3603b1b283b736eb856adc9ef7a830c8eb52544dab3f846f0ce784500cbe88b1"
+    },
+    {
+      "id": "1.3.3",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure FTP deployments are Disabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e4043a208ca55ff830edc46383394998ae171d8f3069fd8a91152c1644c2b65a"
+    },
+    {
+      "id": "1.3.4",
+      "provider": "gcp",
+      "section_id": "1.3",
+      "title": "Ensure “Block Project-Wide SSH Keys” Is Enabled for VM Instances",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "716b74893ca7c938928a102180c3cd9585c2a4bfd20cc80f4fa0c77243e2dd29"
+    },
+    {
+      "id": "1.3.5",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure End-to-End TLS Is Enabled for App Service Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d57f13fcf0f1b61781dfb87401b1d6d89e2682bbe371bd2a5fe3506296fe9058"
+    },
+    {
+      "id": "1.3.6",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure End-to-End TLS Is Enabled for App Service Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c1cd25463bb4632cf89b9c3cb2823c2bc33cd1f66d737716a0c48f2e487d8c0e"
+    },
+    {
+      "id": "1.3.7",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure End-to-End TLS Is Enabled for Function Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1b80c9d8870e8190c41429ff2b9c9205ed0f57f58d9472968ad02e5c4708e8fc"
+    },
+    {
+      "id": "1.3.8",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure End-to-End TLS Is Enabled for Function App Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5ac181ace3bab67e5c870854f64acd3571bebf5979109babd1dc387a60aead9a"
+    },
+    {
+      "id": "1.3.9",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure Remote Debugging Is Disabled for App Service Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "98fd12d1530b86644adf9642a57752ba0f717e460e267ba53ebfc303600460cc"
+    },
+    {
+      "id": "1.3.10",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure Remote Debugging Is Disabled for App Service Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d74dac766fce1ca62b133d3e14bf0cbb00e791e8f2d70b02facab491a28c20cf"
+    },
+    {
+      "id": "1.3.11",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure Remote Debugging Is Disabled for Function Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "bdc767d778fb4f1fcab20ee05fa155d8240d29ad2f2d5fdfe25a06f93e118494"
+    },
+    {
+      "id": "1.3.12",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure Remote Debugging Is Disabled for Function App Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "3a52295d2ca14e34f2310671a0d490d13e24373805b97888d385a93fb392d2ee"
+    },
+    {
+      "id": "1.3.13",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure App Service Environment Is Provisioned with v3 or Higher",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "89feb99b860e7529c0e62898f51d9a14524197be6eca5d9dc3418d639caa9a86"
+    },
+    {
+      "id": "1.3.14",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure App Service Environment Has TLS 1.0 and 1.1 Disabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f438c6650964f651f3b3fcbd0f865dc251759984f494c01627e605b7e5554677"
+    },
+    {
+      "id": "1.3.15",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure App Service Environment Has Cipher Suite Ordering Configured",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "60cd4225ed87f50c97c1cbb613a808ac9164fc64b72171e6ea544bb4a13f8553"
+    },
+    {
+      "id": "1.3.16",
+      "provider": "azure",
+      "section_id": "1.3",
+      "title": "Ensure SSL Is Configured for CycleCloud",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d85fc001adb26476c7362854ebfae7b290939f0924c1702a90c73bab4b22a5d5"
+    },
+    {
+      "id": "1.3.17",
+      "provider": "gcp",
+      "section_id": "1.3",
+      "title": "Ensure App Engine Applications Enforce HTTPS Connections",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0898d910f751d8caeb582e986543106a5e043fa9260a6587f05cfeba276d1acb"
+    },
+    {
+      "id": "1.4.1",
+      "provider": "azure",
+      "section_id": "1.4",
+      "title": "REMOVED — Not in CIS Azure Foundations v5.0.0 L1",
+      "status": "retired",
+      "retired_reason": "Not in CIS Azure Foundations v5.0.0 L1",
+      "guide_sha256": "46002ba3e753f0a34e24ec8b0f33325949cf2a29f47f6c9f88d1c2ac2abe06cf"
+    },
+    {
+      "id": "1.4.2",
+      "provider": "azure",
+      "section_id": "1.4",
+      "title": "Ensure Batch Pool Disk Encryption Is Enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "aeb60df476d09d52a0c5fa8fd49641a55c7875c4bba2a274fe10d65cc2061798"
+    },
+    {
+      "id": "1.4.3",
+      "provider": "azure",
+      "section_id": "1.4",
+      "title": "Ensure Local Authentication Methods for Batch Accounts Are Disabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "183dcd82d4a299838a4450b0f1800f92c8c74c2e193b7b6c483366d179665261"
+    },
+    {
+      "id": "1.4.4",
+      "provider": "azure",
+      "section_id": "1.4",
+      "title": "Ensure Trusted Launch Is Enabled on Virtual Machines",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "93d285f37657baa2810b4a12e63912384f6e1747415bd44e44c5019072795c16"
+    },
+    {
+      "id": "1.4.5",
+      "provider": "azure",
+      "section_id": "1.4",
+      "title": "Ensure Encryption at Host Is Enabled for Virtual Machines",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "08ed89a3429aed17eb12ae3dadfd7153eac72ef29eade634db2ab7acdc41b2d0"
+    },
+    {
+      "id": "1.5.1",
+      "provider": "gcp",
+      "section_id": "1.5",
+      "title": "Ensure That IP Forwarding Is Not Enabled on Instances",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "375f20f717c3758b365b3961dfc03d68443df9241e9b58ade8f9e9c541833f1b"
+    },
+    {
+      "id": "1.5.2",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Public Network Access Is Disabled for App Service Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5e71a4bb68450c174870bb634cfde28800f63ba94e01d2ebaa4e909691376a4d"
+    },
+    {
+      "id": "1.5.3",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Public Network Access Is Disabled for App Service Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "12e8aa5943aa6b65c1d9ec86b484c25d9b62754aec43cbbcf0db37f5fcdb947b"
+    },
+    {
+      "id": "1.5.4",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Public Network Access Is Disabled for Function Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4ce94a3c19f6d7ad3ce7a6761f26093c64f07beee2541d506596c4626fb1d8ef"
+    },
+    {
+      "id": "1.5.5",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Public Network Access Is Disabled for Function App Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "76a99918adf8468cb122c3086d46c8d0be13587a4585f3ef5d8983dea34e933a"
+    },
+    {
+      "id": "1.5.6",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure App Service Apps Are Integrated with a Virtual Network",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "9a270f55c4a7671c9ffeaebe149ef8b1733a6365ce57536e710d694d6f2e4fa2"
+    },
+    {
+      "id": "1.5.7",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure App Service Slots Are Integrated with a Virtual Network",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b3ccb1315231695e0766e9aabf68716b80fd5a0ead22676d07aa755bd31fadb8"
+    },
+    {
+      "id": "1.5.8",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Function Apps Are Integrated with a Virtual Network",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "90143cc8b8aa073f9fa27e3831e657edd72fb26c4771744465e3a51ae27b53a4"
+    },
+    {
+      "id": "1.5.9",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Function App Slots Are Integrated with a Virtual Network",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8ce8be9117d38dc66ba6711e11a0846641c11ba760f71505a720741803e398c5"
+    },
+    {
+      "id": "1.5.10",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure All Traffic Is Routed Through VNet for App Service Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "14f8efde5f98a2dcf10ca049c48af76c09386942ca997c09d114d5d56f4a0d68"
+    },
+    {
+      "id": "1.5.11",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure All Traffic Is Routed Through VNet for App Service Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c68156c110604a85132de310e04272a1527f64a66414f0b09fa951ffca98d9f4"
+    },
+    {
+      "id": "1.5.12",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure All Traffic Is Routed Through VNet for Function Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c0933398c413376e412fd00da4f5d3aecff094e2ed28ddb19144813d8ddd2bb0"
+    },
+    {
+      "id": "1.5.13",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure All Traffic Is Routed Through VNet for Function App Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a0b743904cab437cbc2164d803e3a7690a0b355e94964e7c389598c553b74d93"
+    },
+    {
+      "id": "1.5.14",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Private VNets Are Used for Container Instances",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "11cfee25147bb98f9aebf11a45e4a40151574b962158380bdfb5eb16f90862e9"
+    },
+    {
+      "id": "1.5.15",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure a Managed Identity Is Used for Container Instances",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "31484fb8b36ffedca46b0e658077aececce0460ae7aaf05cfb34a243056eec6f"
+    },
+    {
+      "id": "1.5.16",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Least Privilege for Container Instance Managed Identity",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f90e53859da052cb1c64f2a1523a4fce135dcd9e47a1d218388ca8c8da9d290e"
+    },
+    {
+      "id": "1.5.17",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure Public Network Access Is Disabled for Batch Accounts",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "13eb9f5f1d3898313c3e69f57a2a5c308b08a4dbe3357568d7973f569c2962e0"
+    },
+    {
+      "id": "1.5.18",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure VM Disk Network Access Is Not Set to Enable Public Access",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4c8b619ef9917fe6a9c44b2744e40d052e86c0d352f39ac26ba77c62e0f300d7"
+    },
+    {
+      "id": "1.5.19",
+      "provider": "azure",
+      "section_id": "1.5",
+      "title": "Ensure VM Data Access Authentication Mode Is Enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "ec282637c7d2b14e14416d676c4dd65876020db9d3759cd51a82f5ad20c78bd9"
+    },
+    {
+      "id": "1.5.20",
+      "provider": "gcp",
+      "section_id": "1.5",
+      "title": "Ensure That Compute Instances Do Not Have Public IP Addresses",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "758351511d7799092ef65b22a8c336499fbc9a4e75abc4dd796bae3dd1ab7ba8"
+    },
+    {
+      "id": "1.6.1",
+      "provider": "gcp",
+      "section_id": "1.6",
+      "title": "Ensure That Instances Are Not Configured To Use the Default Service Account",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2859118141925f5ad7634eef5d64bd7f7f7b76beb4066746bc0a1ef7575db4e7"
+    },
+    {
+      "id": "1.6.2",
+      "provider": "gcp",
+      "section_id": "1.6",
+      "title": "Ensure That Instances Are Not Configured To Use the Default Service Account With Full Access to All Cloud APIs",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "020692b3f2c8bcc6302ca330a8396a4f60ccc2fa234a145e889b5e0c1e9351a1"
+    },
+    {
+      "id": "1.6.3",
+      "provider": "azure",
+      "section_id": "1.6",
+      "title": "Ensure Managed Identities Are Configured for App Service Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "3d6e0fa7856b894da7cba55e63780004b948dfbf4008ba451ccbe02f5cfab940"
+    },
+    {
+      "id": "1.6.4",
+      "provider": "azure",
+      "section_id": "1.6",
+      "title": "Ensure Managed Identities Are Configured for App Service Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "044b761444871290803d9c7e50badd41579e033935d83cbfa243baaa2fbf921b"
+    },
+    {
+      "id": "1.6.5",
+      "provider": "azure",
+      "section_id": "1.6",
+      "title": "Ensure Managed Identities Are Configured for Function Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f5900cefcfe1569ceb336a88483916cfa719d5b7c3420009d944c679729b4f64"
+    },
+    {
+      "id": "1.6.6",
+      "provider": "azure",
+      "section_id": "1.6",
+      "title": "Ensure Managed Identities Are Configured for Function App Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "cd44a700c2032de81f479d2d4fa6a8576cbfe49b8f8868243306b4f9a65a7cfa"
+    },
+    {
+      "id": "1.7.1",
+      "provider": "gcp",
+      "section_id": "1.7",
+      "title": "Ensure ‘Enable Connecting to Serial Ports’ Is Not Enabled for VM Instance",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "81eaa98b394940ea14043f7aaca1e27b41fb539c13afaf0b1fc2c118b4a82789"
+    },
+    {
+      "id": "1.8.1",
+      "provider": "azure",
+      "section_id": "1.8",
+      "title": "Ensure that Register with Azure Active Directory is enabled on App Service",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "faa03d9992254f02f34a91d36f6223a1007ca665f380dd7af9a12c920264ad97"
+    },
+    {
+      "id": "1.8.2",
+      "provider": "gcp",
+      "section_id": "1.8",
+      "title": "Ensure Oslogin Is Enabled for a Project",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "579c257ec6429d04afd5bd3731696ede91316cf3c6856626c0c819d4fcd157e0"
+    },
+    {
+      "id": "1.8.3",
+      "provider": "gcp",
+      "section_id": "1.8",
+      "title": "Ensure Compute Instances Are Launched With Shielded VM Enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "deafa216e2b6218204edeb7e05a81cd31285ed84639abaeb6f292310ada5a9ec"
+    },
+    {
+      "id": "2.1.1",
+      "provider": "azure",
+      "section_id": "2.1",
+      "title": "Ensure the Key Vault is Recoverable",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dff1306cfad6a040521d5fb2804a2bad4cad6a41de69cd6843fda00cbc3ec79e"
+    },
+    {
+      "id": "2.1.2",
+      "provider": "azure",
+      "section_id": "2.1",
+      "title": "Ensure Key Vault Public Network Access is Disabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e7b4d1897292dbd90bb065f38aac5e7e9c2e301c74345c1348c3df137ca1c407"
+    },
+    {
+      "id": "2.2.1",
+      "provider": "aws",
+      "section_id": "2.2",
+      "title": "Ensure a support role has been created to manage incidents with AWS Support",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "383c2f311a338179e048bfac018f1e6525309e11aea1aaae4a1d0df2120e1743"
+    },
+    {
+      "id": "2.3.1",
+      "provider": "aws",
+      "section_id": "2.3",
+      "title": "Maintain current contact details",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "3cb2db06dfae8ef345561687ce2a653b40e589b71a8a4424bac9aef91bc7493d"
+    },
+    {
+      "id": "2.3.2",
+      "provider": "aws",
+      "section_id": "2.3",
+      "title": "Ensure security contact information is registered",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e3cf6a251ff4beb637e3ba47febe50e5eb8639352d869f003e9fd70a6ec4726b"
+    },
+    {
+      "id": "2.3.5",
+      "provider": "gcp",
+      "section_id": "2.3",
+      "title": "Ensure Essential Contacts is Configured for Organization",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "12170a72b6a1bc8d1d3a71d19d75578d97aab5d9ad1256d0dfee5c425b0d3c62"
+    },
+    {
+      "id": "2.4.1",
+      "provider": "azure",
+      "section_id": "2.4",
+      "title": "Ensure <code>User consent for applications</code> is set to <code>Do not allow user consent",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "256f5b5b2b8f28e6675e22b38e1ccdf157a12e64cfceee658bf7a495c8be1744"
+    },
+    {
+      "id": "2.4.2",
+      "provider": "azure",
+      "section_id": "2.4",
+      "title": "REMOVED — Not in CIS Azure Foundations v5.0.0",
+      "status": "retired",
+      "retired_reason": "Not in CIS Azure Foundations v5.0.0",
+      "guide_sha256": "dcb555e5c3d052f199ca9119a861c992dcab0710caf5a5c84669dc041101bdb4"
+    },
+    {
+      "id": "2.4.3",
+      "provider": "azure",
+      "section_id": "2.4",
+      "title": "Ensure That ‘Users Can Register Applications’ Is Set to ‘No’",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "525028c92c8a56ee387dede5c867a9fd020c5db5232d6d374b672047eed62ed8"
+    },
+    {
+      "id": "2.4.4",
+      "provider": "azure",
+      "section_id": "2.4",
+      "title": "Ensure that ‘Restrict non-admin users from creating tenants’ is set to ‘Yes’",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2ca183cb03e1de1a483d17c16ef421467b39a58fab67dc8eff77c1381ca56cd5"
+    },
+    {
+      "id": "2.5.1",
+      "provider": "azure",
+      "section_id": "2.5",
+      "title": "Ensure that the Expiration Date that is no more than 90 days in the future is set for all Keys in RBAC Key Vaults",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "fb38403257373b3f5e971c0db0ed742f8e93c691f5ea4095b80f49c1ee9fedba"
+    },
+    {
+      "id": "2.5.2",
+      "provider": "azure",
+      "section_id": "2.5",
+      "title": "Ensure that the Expiration Date that is no more than 90 days in the future is set for all Keys in Non-RBAC Key Vaults.",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "95400e1b411ab1feaf4e20abba4f4cae461d90b162a27fc4ff7f79513d17e712"
+    },
+    {
+      "id": "2.5.3",
+      "provider": "azure",
+      "section_id": "2.5",
+      "title": "Ensure that the Expiration Date that is no more than 90 days in the future is set for all Secrets in RBAC Key Vaults",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1378935fddd5e8831a6250450ef96f2ef0a72274effd23ac9449f1346dd13641"
+    },
+    {
+      "id": "2.5.4",
+      "provider": "azure",
+      "section_id": "2.5",
+      "title": "Ensure that the Expiration Date that is no more than 90 days in the future is set for all Secrets in Non-RBAC Key Vaults",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d75757d4fbb0ddf637735d665d7648552d5a926edef553cd2eac81eb0b23a2f0"
+    },
+    {
+      "id": "2.5.5",
+      "provider": "azure",
+      "section_id": "2.5",
+      "title": "Ensure certificate Validity Period is less than or equal to 12 months",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f5cdcc2cbc5a18dce990e63d5791b0d10c7594d1be6028d709e5b5081baae74b"
+    },
+    {
+      "id": "2.6.1",
+      "provider": "gcp",
+      "section_id": "2.6",
+      "title": "Ensure Secrets are Not Stored in Cloud Functions Environment Variables by Using Secret Manager",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f69a1dbb6468f0ff4c2dfe89ebf7448ccb41c6eb3c52c93b2f94a28395a56c8e"
+    },
+    {
+      "id": "2.7.1",
+      "provider": "aws",
+      "section_id": "2.7",
+      "title": "Ensure no 'root' user account access key exists",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c68e198cbccdf4150226b1d846e54a943281d86c26b578bd262e6ba0df7920fa"
+    },
+    {
+      "id": "2.7.2",
+      "provider": "aws",
+      "section_id": "2.7",
+      "title": "REMOVED — Retired in CIS v7.0.0",
+      "status": "retired",
+      "retired_reason": "Retired in CIS v7.0.0",
+      "guide_sha256": "2d5b03682b233c982a106ba240c2ff51b3e87771b2dbe0f53a7d9026103b7c58"
+    },
+    {
+      "id": "2.7.3",
+      "provider": "aws",
+      "section_id": "2.7",
+      "title": "Ensure IAM policies that allow full \"_:_\" administrative privileges are not attached",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1493d5c9cd028b0af3291f6f05a7b3c26e65dea0d73dd24618a02c25471754b0"
+    },
+    {
+      "id": "2.7.4",
+      "provider": "azure",
+      "section_id": "2.7",
+      "title": "Ensure That 'Guest users access restrictions' is set to 'Guest user access is restricted to properties and memberships of their own directory objects'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1615c641b09bd6f12e6e5fe5df1677dfe44f8584b5162c427ba8c88dae6ef0e8"
+    },
+    {
+      "id": "2.7.5",
+      "provider": "gcp",
+      "section_id": "2.7",
+      "title": "Ensure That IAM Users Are Not Assigned the Service Account User or Service Account Token Creator Roles at Project Level",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "23b714a45478889748231ce8f802bba1173bb2245f4fbcdb27bd11ce837ee1bd"
+    },
+    {
+      "id": "2.7.6",
+      "provider": "gcp",
+      "section_id": "2.7",
+      "title": "Ensure That Cloud KMS Cryptokeys Are Not Anonymously or Publicly Accessible",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "989d41e3da7c034bfce26ccb8a9c3566659539aa9e5716ccf056a1efac9d1dae"
+    },
+    {
+      "id": "2.7.7",
+      "provider": "aws",
+      "section_id": "2.7",
+      "title": "Ensure access to AWSCloudShellFullAccess is restricted",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2792a7aeaeca42225223322a04e034d73927a033407721903f5c7e5464367cb7"
+    },
+    {
+      "id": "2.7.8",
+      "provider": "aws",
+      "section_id": "2.7",
+      "title": "Ensure AWS resource policies do not allow unrestricted access using \"Principal\": \"*\"",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "60a9f2f43297bdd460bec298ea14c2fd704f8dc40153672bb767234ad687953b"
+    },
+    {
+      "id": "2.7.9",
+      "provider": "gcp",
+      "section_id": "2.7",
+      "title": "Ensure KMS Encryption Keys Are Rotated Within a Period of 90 Days",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d4568804d6fc9facd5219bac678589c1ecf345e5877329a0d0068e192fa487f4"
+    },
+    {
+      "id": "2.8.1",
+      "provider": "azure",
+      "section_id": "2.8",
+      "title": "Ensure Security Defaults is enabled on Azure Active Directory",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f67dc439c91ea044b75a484e1c34ba3fe998151e18abaa4f3ef35c6705f98a0e"
+    },
+    {
+      "id": "2.8.2",
+      "provider": "aws",
+      "section_id": "2.8",
+      "title": "Ensure IAM password policy requires minimum length of 14 or greater",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "917683b44ae4112777a5f83d773d1a1295464d60f9ef6660d2aa0e36956e6bbc"
+    },
+    {
+      "id": "2.8.3",
+      "provider": "aws",
+      "section_id": "2.8",
+      "title": "REMOVED — Retired in CIS v7.0.0",
+      "status": "retired",
+      "retired_reason": "Retired in CIS v7.0.0",
+      "guide_sha256": "f3a96a49351b75d95a1da40ec3b91ca090e3f371f81ecd9cf732e4ef16329af2"
+    },
+    {
+      "id": "2.8.4",
+      "provider": "aws",
+      "section_id": "2.8",
+      "title": "Ensure access keys are rotated every 90 days or less",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "75b65722be2ba7c8e82d95e77e54ba80f2295f61c883a168804c20e0aa587afc"
+    },
+    {
+      "id": "2.8.5",
+      "provider": "aws",
+      "section_id": "2.8",
+      "title": "Ensure that all expired SSL/TLS certificates stored in AWS IAM are removed",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d353b7c79455ba2a0367848886e6f409b8a0675047599a4eba118191c5329617"
+    },
+    {
+      "id": "2.8.6",
+      "provider": "gcp",
+      "section_id": "2.8",
+      "title": "Ensure That There Are Only GCP-Managed Service Account Keys for Each Service Account",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0b59a068b6d58239187fff264f8b2207c03fb4e7ac174490d3ab10a66f82c460"
+    },
+    {
+      "id": "2.8.7",
+      "provider": "azure",
+      "section_id": "2.8",
+      "title": "Ensure that account 'Lockout threshold' is less than or equal to '10'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8ac21475750b9de290026c401d91b0b70d2f9b31cb86335a0e6a18fe9b4766c5"
+    },
+    {
+      "id": "2.8.8",
+      "provider": "azure",
+      "section_id": "2.8",
+      "title": "Ensure that account 'Lockout duration in seconds' is greater than or equal to '60'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "bd8463b8a3bfec2a766180e9c9de6c09b41f36ce01d245ef42cc2e693e13d7df"
+    },
+    {
+      "id": "2.8.9",
+      "provider": "azure",
+      "section_id": "2.8",
+      "title": "Ensure Basic Auth Publishing Credentials Are Disabled for App Service Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "883f60cc51352506bd40cec08ba8151c9ab412a8f4ad636874cf53fd1137e39a"
+    },
+    {
+      "id": "2.8.10",
+      "provider": "azure",
+      "section_id": "2.8",
+      "title": "Ensure Basic Auth Publishing Credentials Are Disabled for App Service Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b71ed879c42a66bd3fc77bc8a43fe7d5b0a0a2f0b143f27e43faa9bca5048f61"
+    },
+    {
+      "id": "2.8.11",
+      "provider": "azure",
+      "section_id": "2.8",
+      "title": "Ensure Basic Auth Publishing Credentials Are Disabled for Function Apps",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "94764e94cad10651b2a950c2f15f5ac70fc73711e4805805de2c2acb92306628"
+    },
+    {
+      "id": "2.8.12",
+      "provider": "azure",
+      "section_id": "2.8",
+      "title": "Ensure Basic Auth Publishing Credentials Are Disabled for Function App Slots",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d34772bae0ebace9d5c8834e3318eeffbca7d91b787bd680da3864e6da305fc4"
+    },
+    {
+      "id": "2.9.1",
+      "provider": "aws",
+      "section_id": "2.9",
+      "title": "Ensure IAM password policy prevents password reuse",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "55e7039c7ee075122e962a8d612b701dbdd48aee6a2874f16cddfc6134d7912d"
+    },
+    {
+      "id": "2.9.2",
+      "provider": "azure",
+      "section_id": "2.9",
+      "title": "Ensure that a Custom Bad Password List is set to 'Enforce' for your Organization",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b1c0137b5bd9a72974b28de520386246d201d79896775b45dcfefaec27a2b61a"
+    },
+    {
+      "id": "2.10.1",
+      "provider": "aws",
+      "section_id": "2.10",
+      "title": "Ensure credentials unused for 45 days or greater are disabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f66fda2b25e9bb06adf295b59667b8ad061ab8d57640a094e6306bbfff60fd48"
+    },
+    {
+      "id": "2.10.2",
+      "provider": "azure",
+      "section_id": "2.10",
+      "title": "Ensure Guest Users Are Reviewed on a Regular Basis",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e6e21b164c07553f2de97977285bb2458c12e3a21a143d1f076be82f2a25e075"
+    },
+    {
+      "id": "2.10.3",
+      "provider": "gcp",
+      "section_id": "2.10",
+      "title": "Ensure User-Managed/External Keys for Service Accounts Are Rotated Every 90 Days or Fewer",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "9241dbc02de8b0a6da199952565bd614a5de9d54768e188fe1ccd7c5f15de656"
+    },
+    {
+      "id": "2.10.4",
+      "provider": "azure",
+      "section_id": "2.10",
+      "title": "Ensure Disabled Accounts Do Not Have Permissions",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4072856f453098e74a7ac2113f2363583176a14a3e2f989ea23fbd0113d6757d"
+    },
+    {
+      "id": "2.10.5",
+      "provider": "azure",
+      "section_id": "2.10",
+      "title": "Ensure 'Tenant Creator' Role Assignments Are Reviewed Periodically",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "eb4b4b808d3fcedc77ef603e385b532fda31171cf43c093cc4bd4d3ff6add5a4"
+    },
+    {
+      "id": "2.11.1",
+      "provider": "aws",
+      "section_id": "2.11",
+      "title": "Eliminate use of the 'root' user for administrative and daily tasks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "52b15913f7e8f8202d9330e604e86f5426c557896a77d45977368d760f80a008"
+    },
+    {
+      "id": "2.11.2",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure That 'Notify all admins when other admins reset their password?' is set to 'Yes'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b4dfb8e8499c817a7bd100c5d8d8d9de8bcc1c4c40337095a6af9fde0b6d42d9"
+    },
+    {
+      "id": "2.11.3",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure That 'Restrict access to Azure AD administration portal' is Set to 'Yes'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "ac11334c1bb8b96ad715efc3ca3bcb645a982c40832b8f07ec79e4ac3a69f8e6"
+    },
+    {
+      "id": "2.11.4",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure That No Custom Subscription Administrator Roles Exist",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0bc539c8709987aec311cc3b0ef35550f36ff4248ca7739aa7bedf4522e07cc2"
+    },
+    {
+      "id": "2.11.5",
+      "provider": "gcp",
+      "section_id": "2.11",
+      "title": "Ensure That Service Account Has No Admin Privileges",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f72c0c6234ff72d7f77bdcb0c2e4e6e5b40c360fdde6f6cdfb61ad5c898d3722"
+    },
+    {
+      "id": "2.11.6",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure that Azure admin accounts are not used for daily operations",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b44b09cd0a0d25bd2a5c8449bb0de0cddd85f1aaecc55f0be944274e60118ba8"
+    },
+    {
+      "id": "2.11.7",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure that use of the 'User Access Administrator' role is restricted",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0ca0e99089c2bb52986c6af9b0898dfc3dacfd4b71f22265d4dcb3bdf37d46b2"
+    },
+    {
+      "id": "2.11.8",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure that all 'privileged' role assignments are periodically reviewed",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1d3e53312af0d79adbaa1d59461f2faaa8b4218800eb82b838ee1ebf55cf61ff"
+    },
+    {
+      "id": "2.11.9",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure fewer than 5 users have global administrator assignment",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b6c29f04bdc614f89a09d07f46fc63cb915c22a9112d4f89a277bfb16c3b1951"
+    },
+    {
+      "id": "2.11.10",
+      "provider": "azure",
+      "section_id": "2.11",
+      "title": "Ensure there are between 2 and 3 subscription owners",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "07dd4e63be9ebfa9502e834a5a07cebc6257330feb0033f3dc316f2e1813c2cf"
+    },
+    {
+      "id": "2.12.1",
+      "provider": "gcp",
+      "section_id": "2.12",
+      "title": "Ensure that Corporate Login Credentials are Used",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "968ccf272214594d920546e497861ddaac96d0f4d5138523fc7e54955ddf85e1"
+    },
+    {
+      "id": "2.13.1",
+      "provider": "azure",
+      "section_id": "2.13",
+      "title": "Ensure that 'Number of days before users are asked to re-confirm their authentication information' is set to '90'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "476cd6d555e5f236634a54b068c08f4a3fd653c76428385404d8e93ffad988da"
+    },
+    {
+      "id": "2.14.1",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "Ensure That 'Number of methods required to reset' is set to '2'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "ab06301a6144ae673d0520a0a5329d33e3d86cac80d70007407d5f35c30918c4"
+    },
+    {
+      "id": "2.14.2",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "Ensure that 'Require Multi-Factor Authentication to register or join devices with Azure AD' is set to 'Yes'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e70e1e64e49dab953e714e5d5b976245efa4163b72e36b37d6cfa37075438e2f"
+    },
+    {
+      "id": "2.14.3",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Privileged Users",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "cb75bd2a90dab7096e82beada68cfe32684c35823803c58c094a8c01d2381930"
+    },
+    {
+      "id": "2.14.4",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "Ensure that 'Allow users to remember multi-factor authentication on devices they trust' is Disabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "09d8292061ae5082ebedadd392a349b31e2ca3920729378773f2b6658a71f434"
+    },
+    {
+      "id": "2.14.5",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.4)",
+      "status": "retired",
+      "retired_reason": "Reclassified to Level 2 in CIS v5.0.0 (5.2.4)",
+      "guide_sha256": "dc54e385ae00eb181b8bafa4fcafa2080bc3c0a918f0400aaebae765142ec26a"
+    },
+    {
+      "id": "2.14.6",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.5)",
+      "status": "retired",
+      "retired_reason": "Reclassified to Level 2 in CIS v5.0.0 (5.2.5)",
+      "guide_sha256": "dea579a135190eba105f1e1ea0f3107bbed25d7ccaeb8963f8cc582e9b66e415"
+    },
+    {
+      "id": "2.14.7",
+      "provider": "gcp",
+      "section_id": "2.14",
+      "title": "Ensure that Multi-Factor Authentication is 'Enabled' for All Non-Service Accounts",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "ab08a9f88b59846121a159785d018879f186251242a39dca02e4c21af93f0f07"
+    },
+    {
+      "id": "2.14.8",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "Ensure that 'Multi-Factor Auth Status' is 'Enabled' for all Non-Privileged Users",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0e755800d6ea4a63ffb85f586a11f7c66d72b993df01e2c4cf0e6c29e28cd9ff"
+    },
+    {
+      "id": "2.14.9",
+      "provider": "aws",
+      "section_id": "2.14",
+      "title": "Ensure MFA is enabled for all IAM users that have a console password",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "54d928e5cddfbff701808a053d1065dd3fbd97750fb474df3f87b5b8d8586825"
+    },
+    {
+      "id": "2.14.10",
+      "provider": "azure",
+      "section_id": "2.14",
+      "title": "Ensure that 'multifactor authentication' is 'enabled' for all users",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f6c6d8b3669f079d9d48770cb314b14af5d1aa1eef2811e9589e687245c85dd8"
+    },
+    {
+      "id": "2.15.1",
+      "provider": "azure",
+      "section_id": "2.15",
+      "title": "REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.7)",
+      "status": "retired",
+      "retired_reason": "Reclassified to Level 2 in CIS v5.0.0 (5.2.7)",
+      "guide_sha256": "1a413e630a7e68ceea2a476bfe062ae712fc752a7124b37ea882c183a7a230ef"
+    },
+    {
+      "id": "2.15.2",
+      "provider": "azure",
+      "section_id": "2.15",
+      "title": "REMOVED — Reclassified to Level 2 in CIS v5.0.0 (5.2.6)",
+      "status": "retired",
+      "retired_reason": "Reclassified to Level 2 in CIS v5.0.0 (5.2.6)",
+      "guide_sha256": "4920a97bbe62f985e5ab161522c652c72f0cb50e3b9890844caeb41fb88bb2dd"
+    },
+    {
+      "id": "2.16.1",
+      "provider": "aws",
+      "section_id": "2.16",
+      "title": "Ensure MFA is enabled for the 'root' user account",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b5736ed4bb67004dd7d426856f3fc770b2b782e005598fdaa9e2b07745e4b37e"
+    },
+    {
+      "id": "2.17.1",
+      "provider": "azure",
+      "section_id": "2.17",
+      "title": "Ensure that 'Notify users on password resets?' is set to 'Yes'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0ec5d0d88c398f67d317781c1e97c477ee22a35dfdacafae4e0bd5eea0cfd704"
+    },
+    {
+      "id": "2.18.1",
+      "provider": "aws",
+      "section_id": "2.18",
+      "title": "Ensure IAM Users Receive Permissions Only Through Groups",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5882632139511b09079e97c2b9f5617c3076690b0e136f855a0f1e798b9871cd"
+    },
+    {
+      "id": "2.18.2",
+      "provider": "azure",
+      "section_id": "2.18",
+      "title": "Ensure All Non-Privileged Role Assignments Are Reviewed Periodically",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e455b787e608adc58cad91975334863b9b14868a91fca757f72afde63915d1ed"
+    },
+    {
+      "id": "3.1.1",
+      "provider": "gcp",
+      "section_id": "3.1",
+      "title": "Ensure Cloud Asset Inventory Is Enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "7c6a706fb7441c72d2d6cbb13a8568cb799900ab9320507975274964c1ec0af7"
+    },
+    {
+      "id": "3.2.1",
+      "provider": "azure",
+      "section_id": "3.2",
+      "title": "Ensure That 'Notify about alerts with the following severity' is Set to 'High'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "31e0d75db43f0f1ec394bb641e835e060a6ee522a23fa55887c36d60f6cb2e70"
+    },
+    {
+      "id": "3.2.2",
+      "provider": "azure",
+      "section_id": "3.2",
+      "title": "Ensure that 'Notify about attack paths with the following risk level or higher' is enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dc5e5862474563064f23c29892b47048e3e9c60465bdc677dc9e3d6f471027ed"
+    },
+    {
+      "id": "3.3.1",
+      "provider": "azure",
+      "section_id": "3.3",
+      "title": "Ensure That 'All users with the following roles' is set to 'Owner'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a14377030575ef419b9b7fd4ea265b7145a9cf945783296fb9af04f27265a523"
+    },
+    {
+      "id": "3.3.2",
+      "provider": "azure",
+      "section_id": "3.3",
+      "title": "Ensure 'Additional email addresses' is Configured with a Security Contact Email",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "843dabaa110b2636775ae28910754c61ea1ccf6b8bb1ff0ac8580c19134671fa"
+    },
+    {
+      "id": "3.4.1",
+      "provider": "aws",
+      "section_id": "3.4",
+      "title": "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a4df9323f3fe374038fc0ea2ce32d680f9ae862b319d2f7c8a6054fb96a320bf"
+    },
+    {
+      "id": "3.5.1",
+      "provider": "aws",
+      "section_id": "3.5",
+      "title": "REMOVED — Retired in CIS v7.0.0; covered by 5.5.1 (S3 Block Public Access)",
+      "status": "retired",
+      "retired_reason": "Retired in CIS v7.0.0; covered by 5.5.1 (S3 Block Public Access)",
+      "guide_sha256": "b26513d26dda9e40d3172224a17aa4e5d51feb4edfc5e6c16e8779874b58e176"
+    },
+    {
+      "id": "3.5.2",
+      "provider": "azure",
+      "section_id": "3.5",
+      "title": "REMOVED — Not in CIS Azure Foundations v5.0.0 L1",
+      "status": "retired",
+      "retired_reason": "Not in CIS Azure Foundations v5.0.0 L1",
+      "guide_sha256": "82ff2dd0cabc14f74da397c6b7533b2985d480b25000d3f5d5164a80b8263ab4"
+    },
+    {
+      "id": "3.6.1",
+      "provider": "azure",
+      "section_id": "3.6",
+      "title": "Ensure Any of the ASC Default Policy Settings are Not Set to 'Disabled'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1ba3efee11669b0913a9e53e1d7ccb565b03e7671ba28c1e1b2558ae6a4409d3"
+    },
+    {
+      "id": "3.7.1",
+      "provider": "azure",
+      "section_id": "3.7",
+      "title": "Ensure that Microsoft Defender Recommendation for 'Apply system updates' status is 'Completed'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "6cf2358c4fac6f267e12ad676dc3cfcaf8ff696294baf5b207e6a4d310d58ce6"
+    },
+    {
+      "id": "3.7.2",
+      "provider": "gcp",
+      "section_id": "3.7",
+      "title": "Ensure the Latest Operating System Updates Are Installed On Your Virtual Machines in All Projects",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "81003a941270685e87383721d46bf9f284fd64d4b8cb7ea9b5a27bf97fef0797"
+    },
+    {
+      "id": "3.8.1",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "REMOVED — Removed from CIS Azure Foundations v5.0.0",
+      "status": "retired",
+      "retired_reason": "Removed from CIS Azure Foundations v5.0.0",
+      "guide_sha256": "328b51ec107049ed58b13850e3734c3959b4e59ad76a6b8e6767b731029e0c7d"
+    },
+    {
+      "id": "3.8.2",
+      "provider": "aws",
+      "section_id": "3.8",
+      "title": "Ensure that IAM External Access Analyzer is enabled for all regions",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c5c6716abf34fc70a040bb7093daa29836d460243bac6ee347f74b48971b9f44"
+    },
+    {
+      "id": "3.8.3",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure Azure Databricks is Deployed in a Customer-Managed VNet",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a00b45e16300d70e85835c2d8af23458c13564a0776d71dc8daf3838557f5615"
+    },
+    {
+      "id": "3.8.4",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure NSGs are Configured for Databricks Subnets",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "90fbcac02ee770f14aa2f2a007bc34c8f86770f2f4cf2455e6e193f167e5c38a"
+    },
+    {
+      "id": "3.8.5",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure Users and Groups are Synced from Entra ID to Databricks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a53a480aef8f328a6d33aca408cd5ab214e83531f30e2d26e765dc8cc3693a15"
+    },
+    {
+      "id": "3.8.6",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure Unity Catalog is Configured for Azure Databricks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5c96f3928a17c714b5b9e4d920886bdf23e11065fe0c0e9a3cc2c671761bbd68"
+    },
+    {
+      "id": "3.8.7",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure PAT Usage is Restricted and Expiry is Enforced for Databricks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1ba11270ddc6738feab90e99a179d41ab0756abefad3072f714d52a5298a38d3"
+    },
+    {
+      "id": "3.8.8",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure Diagnostic Log Delivery is Configured for Azure Databricks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "16b25042cf7d8c7e62322b6826e245338de0b40c0067aa5be459e2b0cb8e8eeb"
+    },
+    {
+      "id": "3.8.9",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure 'No Public IP' is Enabled for Azure Databricks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "9517e907df459f680fcd37f9f8903b688fe9e3af2d4622cd1143d3ce1d8a78f6"
+    },
+    {
+      "id": "3.8.10",
+      "provider": "azure",
+      "section_id": "3.8",
+      "title": "Ensure Public Network Access is Disabled for Azure Databricks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b8749f34cf8b68575a9666a592921c4ba6958f1adae566bb6373699052146424"
+    },
+    {
+      "id": "3.9.1",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure management console sign-in without MFA is monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5d20d72e6f4ecbd404c7f2bb3266489a5cf63620915d0144dbc1b2063ee1e74f"
+    },
+    {
+      "id": "3.9.2",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure usage of 'root' account is monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a4b5031f050ac7353efc26da09dd5ed77c27accb4d75143d823ff0b916922af9"
+    },
+    {
+      "id": "3.9.3",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure IAM policy changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "fa7c1f35ea61a2c7e3fd951836add44344aae4f6663f1cc58c74ee287786a82f"
+    },
+    {
+      "id": "3.9.4",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure CloudTrail configuration changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "23747b94052344a74fce1c05bf50cf0b3da869ace089fb3fd67a13203b78bb33"
+    },
+    {
+      "id": "3.9.5",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure S3 bucket policy changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "abc71e8eeb18cce49156f8e7c249edf49139926d59053596e64016fc4ed8f9a8"
+    },
+    {
+      "id": "3.9.6",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure changes to network gateways are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dea3d61e603fab49fd0629d3801379a63f1fe29141e353378d28be340fb9635b"
+    },
+    {
+      "id": "3.9.7",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure route table changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0d560b31119fa4eda1b77b4327de131d9b1f6cc4a24c290ca8704bbb5131ab40"
+    },
+    {
+      "id": "3.9.8",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure VPC changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "13119bc35c25108aac63cf35e984d93a7edb9ada1a0641d3a121a9e3a3462450"
+    },
+    {
+      "id": "3.9.9",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure AWS Organizations changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c521ab4b1abdc76018907451be880691760a841409edb1122fe16576d1ebdbdc"
+    },
+    {
+      "id": "3.9.10",
+      "provider": "gcp",
+      "section_id": "3.9",
+      "title": "Ensure That Cloud Audit Logging Is Configured Properly",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "95bcb2e36aca4345f426f6fca6b50be68b7d491765aa4df9cf946cfc10d0fb26"
+    },
+    {
+      "id": "3.9.11",
+      "provider": "gcp",
+      "section_id": "3.9",
+      "title": "Ensure That Cloud DNS Logging Is Enabled for All VPC Networks",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e4b7dc0f461e223ced1529fcc67059ca1a07a19f56d9ed1e23e15b0a367ad2ae"
+    },
+    {
+      "id": "3.9.12",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure security group changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4a819a36d444cc378062523f14126052586eeed9180b397693e37555f5e09b6c"
+    },
+    {
+      "id": "3.9.13",
+      "provider": "aws",
+      "section_id": "3.9",
+      "title": "Ensure Network Access Control Lists (NACL) changes are monitored",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "441718264b56123fabacb7a9ee5a2b3185e0ed5e93b2c08c34fad8ee31465160"
+    },
+    {
+      "id": "3.10.1",
+      "provider": "gcp",
+      "section_id": "3.10",
+      "title": "REMOVED — Withdrawn in favor of 3.10.5",
+      "status": "retired",
+      "retired_reason": "Withdrawn in favor of 3.10.5",
+      "guide_sha256": "86b61963ebc666d57b6d6c978577ccdd574760bcd0b780aacd1ce16f73f2c081"
+    },
+    {
+      "id": "3.10.2",
+      "provider": "gcp",
+      "section_id": "3.10",
+      "title": "Ensure Log Metric Filter and Alerts Exist for Project Ownership Assignments/Changes",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e0be3dc076d3ac8deef1ae65ad44e7d548d38d60df324e1f2213b35ea9e647ea"
+    },
+    {
+      "id": "3.10.3",
+      "provider": "gcp",
+      "section_id": "3.10",
+      "title": "Ensure That the Log Metric Filter and Alerts Exist for Audit Configuration Changes",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8e1cae78e9e145096929b3910b6caf4044a1ad4b93a5702a8233b40b8ed844be"
+    },
+    {
+      "id": "3.10.4",
+      "provider": "gcp",
+      "section_id": "3.10",
+      "title": "Ensure That the Log Metric Filter and Alerts Exist for Custom Role Changes",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "7b3cd9f5591c755a5a367c28fe9e3ed70ebca8d7c044fb218628b67127670c69"
+    },
+    {
+      "id": "3.10.5",
+      "provider": "gcp",
+      "section_id": "3.10",
+      "title": "Ensure That Audit Logs are retained for a Minimum of 90 Days",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c14401b9ccf55706e2d4fcf879cf2c7e856ff2df548a3be36f7e9724f9e28ade"
+    },
+    {
+      "id": "3.10.6",
+      "provider": "aws",
+      "section_id": "3.10",
+      "title": "Ensure That Audit Logs are retained for a Minimum of 90 Days",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a91465da46b7254f951fa32e1da88baf8528859d9b5b087cf24cb2ad38bc0624"
+    },
+    {
+      "id": "3.10.7",
+      "provider": "azure",
+      "section_id": "3.10",
+      "title": "Ensure That Audit Logs are retained for a Minimum of 90 Days",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5313554c1b88c67daf3eaad4cdee00e074efa01cc51561fd640e8e753fe848d0"
+    },
+    {
+      "id": "3.10.8",
+      "provider": "gcp",
+      "section_id": "3.10",
+      "title": "Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "96ad3473e3171cedf734e221c2641e796594b9b2793402938c106ee146cbd579"
+    },
+    {
+      "id": "3.11.1",
+      "provider": "aws",
+      "section_id": "3.11",
+      "title": "Ensure CloudTrail is enabled in all regions",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0c95185bfd0dc3a75b295f923397e02a168a221073d6350c67d5f57499128153"
+    },
+    {
+      "id": "3.11.2",
+      "provider": "aws",
+      "section_id": "3.11",
+      "title": "REMOVED — Retired in CIS v7.0.0",
+      "status": "retired",
+      "retired_reason": "Retired in CIS v7.0.0",
+      "guide_sha256": "da4544513cae3ef06bcd3bf01d475954fc9c7a0a7389dd0fc09af3f96601332b"
+    },
+    {
+      "id": "3.11.3",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Azure Monitor Resource Logging is Enabled for All Services that Manage, Store, or Secure Confidential Data",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2f729a705077309e0310813c68310793e688286ae59037679a5ab55ae6e8fcdd"
+    },
+    {
+      "id": "3.11.4",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that logging for Azure Key Vault is 'Enabled'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "7a1842b0ace180d566d03cdf464a31c40575622fc7cf3e3be66f591bb62b08d2"
+    },
+    {
+      "id": "3.11.5",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Create Policy Assignment",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4acf73b360465ffc28cbfdab83ab9c559270bfe9d39dfac549c60ace3bfaae95"
+    },
+    {
+      "id": "3.11.6",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Delete Policy Assignment",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "54e77984d51c011c1acb15dcdeda16355ef0ff8aaf47ba98650c6ed710a4c79d"
+    },
+    {
+      "id": "3.11.7",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Create or Update Network Security Group",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "17dd6838a8b8db59f24b07e9c4887761781caf6d40da64b0e4c8deead531dd3f"
+    },
+    {
+      "id": "3.11.8",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Delete Network Security Group",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "95733fd8d4ffc14d1fc0184540859073a5d6c5a895db3d5aa26e355126cdcb44"
+    },
+    {
+      "id": "3.11.9",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Create or Update Security Solution",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e4d149df34d695b043a3a076317601521f740d68f764cca9140474e09d506963"
+    },
+    {
+      "id": "3.11.10",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Delete Security Solution",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4d5eb41801d2f225f18cfbfb3a98bf4945135175b2f13321f819170a009830fb"
+    },
+    {
+      "id": "3.11.11",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Create or Update SQL Server Firewall Rule",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "3846c5eee9324a121ad2435b2cba6e802ab8d50c4521a05424f57f9134f2a591"
+    },
+    {
+      "id": "3.11.12",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Delete SQL Server Firewall Rule",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "abe2192f994164d67c6a5b803f797c0d463db41f6275f336af52e205d08fe425"
+    },
+    {
+      "id": "3.11.13",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Create or Update Public IP Address rule",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dcde9de19cd81be88eee1b16d1ba8a5fd94712b9dceee235fb5ef9722e5e0487"
+    },
+    {
+      "id": "3.11.14",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that Activity Log Alert exists for Delete Public IP Address rule",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8b65c6c16cf9098e51498ee154327ac2ef3123854970eb15434588f37b7dffff"
+    },
+    {
+      "id": "3.11.15",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that a 'Diagnostic Setting' exists for Subscription Activity Logs",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "63d85d667d8482b2dda8544a52eaed3848817fd5cd293f5d3822ce12d57feabe"
+    },
+    {
+      "id": "3.11.16",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure Diagnostic Setting captures appropriate categories",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "775f05f7f99377b36d1e0d30e1669cbe3cb90eba8a7cac07778026c2ac63d65b"
+    },
+    {
+      "id": "3.11.17",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure that an Activity Log Alert exists for Service Health",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2b795e4fefb98f7979aacb7308203d2f250c508c99c44ec9dc3d3cfa5f0c226b"
+    },
+    {
+      "id": "3.11.18",
+      "provider": "aws",
+      "section_id": "3.11",
+      "title": "Ensure all AWS-managed web front-end services have access logging enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8fec865b11843e194e19b8f91db71a36d13f0618cae63b9f0a12c012f1901f1c"
+    },
+    {
+      "id": "3.11.19",
+      "provider": "azure",
+      "section_id": "3.11",
+      "title": "Ensure Diagnostics Logs Are Enabled for Batch Accounts",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "7d089206193297af0eecaf997113281201e0711427155813722f8b7dc0bb78f3"
+    },
+    {
+      "id": "4.1.1",
+      "provider": "gcp",
+      "section_id": "4.1",
+      "title": "Ensure No HTTPS or SSL Proxy Load Balancers Permit SSL Policies With Weak Cipher Suites",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "af705d6166cd412b4d1a4fa447c2d96610fddb3fefa3eef75f150551a60cd1f2"
+    },
+    {
+      "id": "4.2.1",
+      "provider": "gcp",
+      "section_id": "4.2",
+      "title": "Ensure Legacy Networks Do Not Exist for Older Projects",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1d15437d3c5ca46fa8a5713a70c96c885c761ab27630692bb1fb205e16052012"
+    },
+    {
+      "id": "4.2.2",
+      "provider": "gcp",
+      "section_id": "4.2",
+      "title": "Ensure That DNSSEC Is Enabled for Cloud DNS",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "060194e314c89b9813cbfccc8266e4eb2a8ce29d28e5b5b077c261fa79926815"
+    },
+    {
+      "id": "4.2.3",
+      "provider": "gcp",
+      "section_id": "4.2",
+      "title": "Ensure That RSASHA1 Is Not Used for the Key-Signing Key in Cloud DNS DNSSEC",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e3f9e1a16a33e09f3fc4774dc258567ebb129fbb0840b933a9ff8c79ddc43f65"
+    },
+    {
+      "id": "4.2.4",
+      "provider": "gcp",
+      "section_id": "4.2",
+      "title": "Ensure That RSASHA1 Is Not Used for the Zone-Signing Key in Cloud DNS DNSSEC",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "bd0506d4e1980bee37f16deb2089f2fc1dcb291448b2d9707a4c1924be50b72e"
+    },
+    {
+      "id": "4.2.5",
+      "provider": "aws",
+      "section_id": "4.2",
+      "title": "Ensure that EC2 Metadata Service only allows IMDSv2",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d140aed882c77e6aff1a98e2862c95c54e6ca4cca6115f04090c1b7b4aebcad5"
+    },
+    {
+      "id": "4.2.6",
+      "provider": "azure",
+      "section_id": "4.2",
+      "title": "Ensure Public IP Addresses Are Evaluated Periodically",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a6e9642bc9c9a91f6ce2c6bd1c86f9ca616f664f4f8f88cd8888be83ac8093df"
+    },
+    {
+      "id": "4.3.1",
+      "provider": "azure",
+      "section_id": "4.3",
+      "title": "Ensure that RDP access from the Internet is evaluated and restricted",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a762704f54b3f1d68444bf176d0a2efd1db5a689c324c320bf2cade6c024cfce"
+    },
+    {
+      "id": "4.3.2",
+      "provider": "azure",
+      "section_id": "4.3",
+      "title": "Ensure that SSH access from the Internet is evaluated and restricted",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "9b1c716fd477dde722e888c260792c3c051a8aa8a4bbe5601d81ae58318f281c"
+    },
+    {
+      "id": "4.3.3",
+      "provider": "gcp",
+      "section_id": "4.3",
+      "title": "REMOVED — Reclassified to Level 2 in CIS v4.0.0",
+      "status": "retired",
+      "retired_reason": "Reclassified to Level 2 in CIS v4.0.0",
+      "guide_sha256": "83cd4beff0a356ffe89fc176813ba31a6936889ba69bb23f50c4b091e827f278"
+    },
+    {
+      "id": "4.3.4",
+      "provider": "gcp",
+      "section_id": "4.3",
+      "title": "REMOVED — Reclassified to Level 2 in CIS v4.0.0",
+      "status": "retired",
+      "retired_reason": "Reclassified to Level 2 in CIS v4.0.0",
+      "guide_sha256": "f969d4263f8324288615bca21fbf55ea711c7cac7ce4af4fc30e238edbbb03f9"
+    },
+    {
+      "id": "4.3.5",
+      "provider": "aws",
+      "section_id": "4.3",
+      "title": "REMOVED — Withdrawn in favor of 4.3.6 and 4.3.7",
+      "status": "retired",
+      "retired_reason": "Withdrawn in favor of 4.3.6 and 4.3.7",
+      "guide_sha256": "0d75bef1b8ba1b91a8183e609ca22e365707e76ebcce377637d152f21016b5f3"
+    },
+    {
+      "id": "4.3.6",
+      "provider": "aws",
+      "section_id": "4.3",
+      "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to remote server administration ports",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e23731a9612a274b74bdecf7294b02168c22491b04bf39d6d54b86e87d2bec66"
+    },
+    {
+      "id": "4.3.7",
+      "provider": "aws",
+      "section_id": "4.3",
+      "title": "Ensure no security groups allow ingress from ::/0 to remote server administration ports",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4bca39f3671e69e81791ea9a989fc6c9c3853d1dda25d857ed108c5dd5422a96"
+    },
+    {
+      "id": "4.3.8",
+      "provider": "aws",
+      "section_id": "4.3",
+      "title": "Ensure CIFS access is restricted to trusted networks to prevent unauthorized access",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "48275e27eb0147e136eddc431106457cfd8099e1ddb676e8a0f24148a3c386af"
+    },
+    {
+      "id": "4.3.9",
+      "provider": "azure",
+      "section_id": "4.3",
+      "title": "Ensure that UDP access from the Internet is evaluated and restricted",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "cec6eddceb574e15247d889c75739b2f19f2ef524bbdbd30dd6adc1df8132084"
+    },
+    {
+      "id": "4.3.10",
+      "provider": "azure",
+      "section_id": "4.3",
+      "title": "Ensure that HTTP(S) access from the Internet is evaluated and restricted",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "074077d52f67795130dad1da5d0970e6b78c83094dd7c2558221ba093c7bb4e2"
+    },
+    {
+      "id": "4.3.11",
+      "provider": "azure",
+      "section_id": "4.3",
+      "title": "Ensure subnets are associated with network security groups",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "951b8c3ad35e260709b54fa3b0f63aeeb2fec87d73e7f8d9da44b601bd3d79ef"
+    },
+    {
+      "id": "4.3.12",
+      "provider": "azure",
+      "section_id": "4.3",
+      "title": "Ensure the SSL policy min protocol version is set to TLSv1_2 or higher on Azure Application Gateway",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "72ca85d7b0e5de8e903cec73636915b9129c378e6fa5a24821ca49493ed20328"
+    },
+    {
+      "id": "4.3.13",
+      "provider": "azure",
+      "section_id": "4.3",
+      "title": "Ensure HTTP2 is set to Enabled on Azure Application Gateway",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "7add825d18a911372d0ef71ef53c4b628c8006efb2e5f20dfffc52174a8e52a4"
+    },
+    {
+      "id": "5.1.1",
+      "provider": "azure",
+      "section_id": "5.1",
+      "title": "Ensure Soft Delete is Enabled for Azure Containers and Blob Storage",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "21dec5104969bc012285f753530af048ef1353b6071c1a64a602846c539af92c"
+    },
+    {
+      "id": "5.1.2",
+      "provider": "azure",
+      "section_id": "5.1",
+      "title": "Ensure soft delete for Azure File Shares is Enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "49c5f36f364907cd78ec2488b95b8825b3d19e4cfe54a2d409824ccaf276e107"
+    },
+    {
+      "id": "5.1.3",
+      "provider": "azure",
+      "section_id": "5.1",
+      "title": "Ensure SMB protocol version is set to SMB 3.1.1 or higher for SMB file shares",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8520b7f32dff8c7d594b485cc343036126c8d4af23c4a012bb0354db51773871"
+    },
+    {
+      "id": "5.1.4",
+      "provider": "azure",
+      "section_id": "5.1",
+      "title": "Ensure SMB channel encryption is set to AES-256-GCM or higher",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "596cc174322045592b8835f0e474214a1252f7541e9514aad6bee45f54d38107"
+    },
+    {
+      "id": "5.1.5",
+      "provider": "azure",
+      "section_id": "5.1",
+      "title": "Ensure that soft delete for containers on Azure Blob Storage is Enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2a534c29f32bd8c6dc327a61bb8db87531f3415ac4a0e29ede52c75c0cfff883"
+    },
+    {
+      "id": "5.2.1",
+      "provider": "azure",
+      "section_id": "5.2",
+      "title": "Ensure Default Network Access Rule for Storage Accounts is Set to Deny",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dc6535d8c0596508c8fd2b0c057e531a0074da86fbe951b89c02d65029a6f92e"
+    },
+    {
+      "id": "5.2.2",
+      "provider": "azure",
+      "section_id": "5.2",
+      "title": "Ensure that Public Network Access is Disabled for storage accounts",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1625f61346398aac6063f78104b3fda53db506dd5a419e2443aeb501fb1b1929"
+    },
+    {
+      "id": "5.2.3",
+      "provider": "azure",
+      "section_id": "5.2",
+      "title": "Ensure Cross-Tenant Replication is Disabled for Storage Accounts",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "ab74aaaccc1afbcbbe92b0cd1e065caf6e67a9e488f2ae36a926cac7c413781a"
+    },
+    {
+      "id": "5.3.1",
+      "provider": "azure",
+      "section_id": "5.3",
+      "title": "Ensure that 'Secure transfer required' is set to 'Enabled'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5eb73be5aaf606817d3c8ab03d29fd1fe2b02d881694a8aee2f7d7853e0464d4"
+    },
+    {
+      "id": "5.3.2",
+      "provider": "azure",
+      "section_id": "5.3",
+      "title": "Ensure the \"Minimum TLS version\" for storage accounts is set to \"Version 1.2\"",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c127a5328697486420ef02431ded9d22ea3b39a11155a36de2ae4070aba64d62"
+    },
+    {
+      "id": "5.4.1",
+      "provider": "aws",
+      "section_id": "5.4",
+      "title": "Ensure EBS Volume Encryption is Enabled in all Regions",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8c278abaf01e1f6876a9050c9b28a0d445d72ce0c3ba243b755e36189e9a2052"
+    },
+    {
+      "id": "5.4.2",
+      "provider": "aws",
+      "section_id": "5.4",
+      "title": "Ensure that encryption is enabled for EFS file systems",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "3d819bbb0cbaec16a7e43337377251c00c696968a423ef5350b93f572d7ed45b"
+    },
+    {
+      "id": "5.5.1",
+      "provider": "aws",
+      "section_id": "5.5",
+      "title": "Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "4ddcd7cc43492cf991e6af610604ff1fa3d060256ee48b64fbcc6fdc4fc5f433"
+    },
+    {
+      "id": "5.5.2",
+      "provider": "azure",
+      "section_id": "5.5",
+      "title": "Ensure that 'Public access level' is disabled for storage accounts with blob containers",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b8c3c9bd6b5f3ce100e1cbac5b10c9ff863e578e85d6cf9b12c7eb9faeb91824"
+    },
+    {
+      "id": "5.5.3",
+      "provider": "gcp",
+      "section_id": "5.5",
+      "title": "Ensure That Cloud Storage Bucket Is Not Anonymously or Publicly Accessible",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "07f80816ad1e75d6285f2819ec56442ef884fd52f5c55b97b5cb2c8fa15ca03e"
+    },
+    {
+      "id": "5.5.4",
+      "provider": "gcp",
+      "section_id": "5.5",
+      "title": "Ensure That BigQuery Datasets Are Not Anonymously or Publicly Accessible",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0862f5e84e48733aa78a0ee0638a7f2df9801464737f673a7430d49f33ab6e51"
+    },
+    {
+      "id": "5.5.5",
+      "provider": "azure",
+      "section_id": "5.5",
+      "title": "Ensure Default to Entra Authorization in the Azure Portal is Enabled for Storage",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c0acbbd6735be2e228998fccb8794defa897676cf0b78b7d6c53310e29d50534"
+    },
+    {
+      "id": "5.5.6",
+      "provider": "gcp",
+      "section_id": "5.5",
+      "title": "Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2ed4e7554ef20407be91318fa7fdd3df2e301a943ec9d173191ad77ce2b107a3"
+    },
+    {
+      "id": "5.6.1",
+      "provider": "azure",
+      "section_id": "5.6",
+      "title": "Ensure that 'Enable key rotation reminders' is enabled for each Storage Account",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "16f1a70ba9189c7a9a81247061ff16fdce8948fde6543f6d227253eb25d612bf"
+    },
+    {
+      "id": "5.7.1",
+      "provider": "azure",
+      "section_id": "5.7",
+      "title": "Ensure that Storage Account Access Keys are Periodically Regenerated",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "80a6e18e9c582220a98646bdd28827c89184b797bd65b527b0151fe43f59b8a4"
+    },
+    {
+      "id": "5.7.2",
+      "provider": "azure",
+      "section_id": "5.7",
+      "title": "Ensure Allow storage account key access for Azure Storage Accounts is Disabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "fb010f26c45552df73002d25f4503baafc1045f1a99eaede702f9f2744e769ce"
+    },
+    {
+      "id": "5.7.3",
+      "provider": "azure",
+      "section_id": "5.7",
+      "title": "Ensure ARM Delete Locks Are Applied to Storage Accounts",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0c735af1c5e3e73ad2186dbb9b4f82369e62bd9ffde936bd86be4d7b84c2bbb8"
+    },
+    {
+      "id": "5.8.1",
+      "provider": "azure",
+      "section_id": "5.8",
+      "title": "Ensure that Shared Access Signature Tokens Expire Within an Hour",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "091aace689a893ddf634f9448bcdbcb52d47bfc9c11a7a435852631ced656999"
+    },
+    {
+      "id": "6.1.1",
+      "provider": "gcp",
+      "section_id": "6.1",
+      "title": "Ensure That the ‘Local_infile’ Database Flag for a Cloud SQL MySQL Instance Is Set to ‘Off’",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b72abe250edc4d5c6af6cff439f28d92b7dd573ad32e9571408096d41c451cde"
+    },
+    {
+      "id": "6.1.2",
+      "provider": "aws",
+      "section_id": "6.1",
+      "title": "Ensure Multi-AZ deployments are used for enhanced availability in Amazon RDS",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "fc7a57561862055c9f8d426ba99cd90e70623db3f978651fb1275111032f3296"
+    },
+    {
+      "id": "6.2.1",
+      "provider": "gcp",
+      "section_id": "6.2",
+      "title": "Ensure 'external scripts enabled' database flag for Cloud SQL SQL Server instance is set to 'off'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "774233bfec37f922e83673905c9c7a2ab0f58747122553f125007b64ca073ece"
+    },
+    {
+      "id": "6.3.1",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure 'Enforce SSL connection' is set to 'ENABLED' for PostgreSQL Database Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b9de03e4fed5a376f53bc62bb2ca167b7c2e353ab516e5bd015989dc21c478bc"
+    },
+    {
+      "id": "6.3.2",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure 'Enforce SSL connection' is set to 'Enabled' for Standard MySQL Database Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e0aba767f4af391ea475fa7ab1c2668e68aa15acf8d87007eaf1830182636cb2"
+    },
+    {
+      "id": "6.3.3",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure 'TLS Version' is set to 'TLSV1.2' for MySQL flexible Database Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "036a518be5a46ab0a32ad5f7326d9c2f7bededbdab12e69fdf0bec7479e7e250"
+    },
+    {
+      "id": "6.3.4",
+      "provider": "gcp",
+      "section_id": "6.3",
+      "title": "Ensure That the Cloud SQL Database Instance Requires All Incoming Connections To Use SSL",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "5d4b209e39446427df9781f2f3996bfe264b881bda844dd01bb9f0f311eea351"
+    },
+    {
+      "id": "6.3.5",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure Entra ID Authentication Is Configured for Azure Cache for Redis",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "71efb373470e33f812bb9ceb84200f0510998ba7bce940c9a8a62cf88694df5d"
+    },
+    {
+      "id": "6.3.6",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure 'SSL Only' Is Enabled for Azure Cache for Redis",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b801d0f085ccdaf47a56b346ac65bd38864087f685f7082b3f2876eeac3c22aa"
+    },
+    {
+      "id": "6.3.7",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure TLS 1.2 or Higher Is Required for Azure Cache for Redis",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b62314085404209a5b31e6e63380eacbc42a771a62b3b0b614cfa7b2621f65b4"
+    },
+    {
+      "id": "6.3.8",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure Entra ID-Only Authentication Is Enabled for MySQL Flexible Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2430d526c97eeb583b17acf7ef4bab1109d7375998a623f7010dae20c358bf16"
+    },
+    {
+      "id": "6.3.9",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure Entra ID-Only Authentication Is Enabled for PostgreSQL Flexible Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d4b5ebc589ad6a1f87c1d13d72c0812982b8e4286824b0192c866fc69e1b1f10"
+    },
+    {
+      "id": "6.3.10",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure 'ssl_min_protocol_version' Is Set to TLSv1.2 for PostgreSQL Flexible Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b65002ccb1b6466f0d5d601392542254ce48949a390767d25bbaae55c52bde7d"
+    },
+    {
+      "id": "6.3.11",
+      "provider": "azure",
+      "section_id": "6.3",
+      "title": "Ensure Minimum TLS Version Is Set to 1.2 for Azure SQL Database",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "0e571dfb011a689ded6a2656d72a821f6b89445b3a753bdccb216cf77c1e04f4"
+    },
+    {
+      "id": "6.4.1",
+      "provider": "aws",
+      "section_id": "6.4",
+      "title": "Ensure that encryption-at-rest is enabled for RDS Instances",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "678a71ac0cdb9b72400f8653120ad83849dce48f75d9465678a4a4f238c4095d"
+    },
+    {
+      "id": "6.4.2",
+      "provider": "azure",
+      "section_id": "6.4",
+      "title": "Ensure that 'Data encryption' is set to 'On' on a SQL Database",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a08031af4e13ea974f66d20a474ed81f5f6fcc4ff62f7d3a4a71931a5c9de2a6"
+    },
+    {
+      "id": "6.5.1",
+      "provider": "aws",
+      "section_id": "6.5",
+      "title": "Ensure that public access is not given to RDS Instance",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c279ef1ad2c51612145d7175aa940d93e60d4d91fb9040043b8721ce8c7520d1"
+    },
+    {
+      "id": "6.5.2",
+      "provider": "azure",
+      "section_id": "6.5",
+      "title": "Ensure no Azure SQL Databases allow ingress from 0.0.0.0/0 (ANY IP)",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "42913d6e6b49303ad06951ab8ee53ec19403d4170f3802971daa9f9153a17658"
+    },
+    {
+      "id": "6.5.3",
+      "provider": "gcp",
+      "section_id": "6.5",
+      "title": "Ensure That Cloud SQL Database Instances Do Not Implicitly Whitelist All Public IP Addresses",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "419833ab76e21b5dce4d690d4dbe308bc281fb00910c5ee668c1378f3e45ce56"
+    },
+    {
+      "id": "6.5.4",
+      "provider": "gcp",
+      "section_id": "6.5",
+      "title": "Ensure ‘Skip_show_database’ Database Flag for Cloud SQL MySQL Instance Is Set to ‘On’",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "b4683fe6addf0bac7bccf4a46e17d76713e1530e661363e208d3a65e7910f992"
+    },
+    {
+      "id": "6.5.5",
+      "provider": "gcp",
+      "section_id": "6.5",
+      "title": "Ensure that the 'cross db ownership chaining' database flag for Cloud SQL SQL Server instance is set to 'off'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "ad71f395bd5aeaef99e4f3e2c69dd227f21a340d36913ca663a964158b2509db"
+    },
+    {
+      "id": "6.5.6",
+      "provider": "gcp",
+      "section_id": "6.5",
+      "title": "Ensure that the 'contained database authentication' database flag for Cloud SQL on the SQL Server instance is set to 'off'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "626c5b02db3173afe3866aa11ebfa9db6e384f135469a67a5ae26c3d883bec63"
+    },
+    {
+      "id": "6.5.7",
+      "provider": "azure",
+      "section_id": "6.5",
+      "title": "Ensure Local Authentication Is Disabled for Cosmos DB",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "7bff352183dfee7bc1406e2cf68e9e983bb872da4f1fa0f2204819d73ad73e4d"
+    },
+    {
+      "id": "6.6.1",
+      "provider": "gcp",
+      "section_id": "6.6",
+      "title": "Ensure 'user options' database flag for Cloud SQL SQL Server instance is not configured",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dde2176c8a2b89ce6465fba46faf71c8947ecbd5e2e701ace82960f00c970638"
+    },
+    {
+      "id": "6.6.2",
+      "provider": "gcp",
+      "section_id": "6.6",
+      "title": "Ensure '3625 (trace flag)' database flag for all Cloud SQL Server instances is set to 'on'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "f841f912155fcac7ad517989e56c9045d190f42b20f2fc0df4a5a4a44dacbd01"
+    },
+    {
+      "id": "6.6.3",
+      "provider": "gcp",
+      "section_id": "6.6",
+      "title": "Ensure 'user Connections' Database Flag for Cloud SQL SQL Server Instance Is Set to a Non-limiting Value",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1e2854c3adcd0a431d0f41cf7e861c3f85b1aadcbe4894854bd4c0df8a0040d1"
+    },
+    {
+      "id": "6.6.4",
+      "provider": "azure",
+      "section_id": "6.6",
+      "title": "Ensure 'connection_throttle.enable' Is Set to 'ON' for PostgreSQL Flexible Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "9ff2a24ced8cc2efdf8c7f0c6fa01c3c20378e168ab2854488c9653523865f7e"
+    },
+    {
+      "id": "6.7.1",
+      "provider": "azure",
+      "section_id": "6.7",
+      "title": "REMOVED — Not in CIS Azure Database Services v2.0.0 L1",
+      "status": "retired",
+      "retired_reason": "Not in CIS Azure Database Services v2.0.0 L1",
+      "guide_sha256": "3643bf8262f9afe975ecd92b25a4e14ee9d1836cd46f3fe4566ea3baa18ada23"
+    },
+    {
+      "id": "6.7.2",
+      "provider": "azure",
+      "section_id": "6.7",
+      "title": "Ensure Cosmos DB Firewall Rules Are Configured",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "dd5dd87786d60c1e430bfd46cfe0a4f1740dd573b758e9ca93ecafcc191fb6fb"
+    },
+    {
+      "id": "6.8.1",
+      "provider": "gcp",
+      "section_id": "6.8",
+      "title": "Ensure Instance IP assignment is set to private",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "ca4073c851c37ac9027b393d7fbab0aa475eb409fe776c4e0733b5951f941c81"
+    },
+    {
+      "id": "6.9.1",
+      "provider": "gcp",
+      "section_id": "6.9",
+      "title": "Ensure That a MySQL Database Instance Does Not Allow Anyone To Connect With Administrative Privileges",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "eb91f07ec32c80f21b2d17fd071e84f09ee632d99fbe7695d41d8e7a4ad4f3c7"
+    },
+    {
+      "id": "6.10.1",
+      "provider": "gcp",
+      "section_id": "6.10",
+      "title": "Ensure 'remote access' database flag for Cloud SQL SQL Server instance is set to 'off'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "091e929316a204754494a0cb4e706a175a2c9c72eeadc5314c70d71a675c7ef8"
+    },
+    {
+      "id": "6.11.1",
+      "provider": "azure",
+      "section_id": "6.11",
+      "title": "Ensure that Azure Active Directory Admin is Configured for SQL Servers",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "fe5fa2291e799a810555bc417ce78a01dc3a88d64cb7308ae1b9aabd5a6a1285"
+    },
+    {
+      "id": "6.12.1",
+      "provider": "aws",
+      "section_id": "6.12",
+      "title": "Ensure Auto Minor Version Upgrade feature is Enabled for RDS Instances",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "cb93e4d080bcca7814ac925fd046e29905b4a5f083368ad19baa7f97a083037c"
+    },
+    {
+      "id": "6.12.2",
+      "provider": "gcp",
+      "section_id": "6.12",
+      "title": "Ensure That Cloud SQL Database Instances Are Configured With Automated Backups",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "37f35ae4e68bbbd87a7d21101d645e2e327c5ca3eff149cb4c46178b9b21e198"
+    },
+    {
+      "id": "6.13.1",
+      "provider": "azure",
+      "section_id": "6.13",
+      "title": "Ensure Server Parameter 'log_checkpoints' is set to 'ON' for PostgreSQL Database Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "8fdcd3d99162c23fcf1647b4c76900966dc3189b24fb43fa3bd023a60f4a8926"
+    },
+    {
+      "id": "6.13.2",
+      "provider": "azure",
+      "section_id": "6.13",
+      "title": "Ensure server parameter 'log_connections' is set to 'ON' for PostgreSQL Database Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d7b6d086f676ec3c9fd58184f6e3b57b0988547b95b09b984c1631129118191e"
+    },
+    {
+      "id": "6.13.3",
+      "provider": "azure",
+      "section_id": "6.13",
+      "title": "Ensure server parameter 'log_disconnections' is set to 'ON' for PostgreSQL Database Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "1a3a4e5423008c87bc6b34ff4cc966f52d3688412b853eb4008d1d417a7bc812"
+    },
+    {
+      "id": "6.14.1",
+      "provider": "azure",
+      "section_id": "6.14",
+      "title": "Ensure Server Parameter 'log_retention_days' is greater than 3 days for PostgreSQL Database Server",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c4a83c3d102b8a2cc57308c868990a9050214c953b174d513331272e5c4a9b3f"
+    },
+    {
+      "id": "6.15.1",
+      "provider": "azure",
+      "section_id": "6.15",
+      "title": "Ensure that 'Auditing' is set to 'On'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "c5c8ee56f096fb59d186fca99bfa7d6b1b7c0a8c66de1d37e5cff86410de7a99"
+    },
+    {
+      "id": "6.15.2",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure That the ‘Log_connections’ Database Flag for Cloud SQL PostgreSQL Instance Is Set to ‘On’",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a1a2082f2766e53c52636e65498db81046d07792b4a85c0c5d589ac17874d8e6"
+    },
+    {
+      "id": "6.15.3",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure That the ‘Log_disconnections’ Database Flag for Cloud SQL PostgreSQL Instance Is Set to ‘On’",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "d099b4fa0c7ba9e958aa72e1dd20922b7be77d005cd947015164ea2f022fc7c1"
+    },
+    {
+      "id": "6.15.4",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure that the ‘Log_min_messages’ Flag for a Cloud SQL PostgreSQL Instance is set at minimum to 'Warning'",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a4003fd6f68e9e41437dfc9feea1384346c25d8a9afb93b24b7eeb836a9915ad"
+    },
+    {
+      "id": "6.15.5",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure ‘Log_min_error_statement’ Database Flag for Cloud SQL PostgreSQL Instance Is Set to ‘Error’ or Stricter",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a4c6caf8af92853887d4e236675e8b8c99c3632ae3eb3aa09a13b0ecca54bd5a"
+    },
+    {
+      "id": "6.15.6",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure That the ‘Log_min_duration_statement’ Database Flag for Cloud SQL PostgreSQL Instance Is Set to ‘-1′ (Disabled)",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "a1bdd613fb1f67a139a44d64bb992c599020524bbfb6439c276f9fb0b8dd31f9"
+    },
+    {
+      "id": "6.15.7",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure That 'cloudsql.enable_pgaudit' Database Flag for each Cloud Sql Postgresql Instance Is Set to 'on' For Centralized Logging",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "46c39b2df4680361286009ddd6e63f680d44f8bce921c88e5b779bc9bda433e3"
+    },
+    {
+      "id": "6.15.8",
+      "provider": "aws",
+      "section_id": "6.15",
+      "title": "Database logging should be enabled",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "59c8fc1aa517991af93e5d8aade238e03667ce5d278bf034c49eebe454e870fd"
+    },
+    {
+      "id": "6.15.9",
+      "provider": "azure",
+      "section_id": "6.15",
+      "title": "Ensure Diagnostic Logging Is Enabled for Cosmos DB",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e1fbf45ae1d562020d8454b649ba00b1640f21e3b23210f90eb2f3e0af03a610"
+    },
+    {
+      "id": "6.15.10",
+      "provider": "azure",
+      "section_id": "6.15",
+      "title": "Ensure SQL Database Audit Retention Is Greater Than 90 Days",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "e36e3e8394dda2f4895e1d4851b805c8489d7949eeeb57404f3b8a9a8beb9d68"
+    },
+    {
+      "id": "6.15.11",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure 'Log_error_verbosity' Database Flag for Cloud SQL PostgreSQL Instance Is Set to 'DEFAULT' or Stricter",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "cde913d550de294da87b6d43453d9df5ab2e3ecbe86fc48f4d299245cabc2ed9"
+    },
+    {
+      "id": "6.15.12",
+      "provider": "gcp",
+      "section_id": "6.15",
+      "title": "Ensure 'Log_statement' Database Flag for Cloud SQL PostgreSQL Instance Is Set Appropriately",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "3c1c7dfb5ed560a29188d781f62646e7c6401d0eb088b2869a3629356b931b89"
+    },
+    {
+      "id": "6.16.1",
+      "provider": "azure",
+      "section_id": "6.16",
+      "title": "Ensure Managed Identity Is Used for Azure Cache for Redis",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "2d658f8e3c1d9f0072074a787f3dd4995c881fa036e7e25210e0197cfd41037c"
+    },
+    {
+      "id": "6.16.2",
+      "provider": "azure",
+      "section_id": "6.16",
+      "title": "Ensure Access Keys Authentication Is Disabled for Azure Cache for Redis",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "711095f71bde3924b2e3b1073e213e4b96a00a0718a5ca0b64c073d5b35508b9"
+    },
+    {
+      "id": "6.16.3",
+      "provider": "azure",
+      "section_id": "6.16",
+      "title": "Ensure Stable Update Channel Is Used for Azure Cache for Redis",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "9a5e97534f10e5a709100ecb17d5115cabb465c55108f628110118d49f9b2bb0"
+    },
+    {
+      "id": "6.16.4",
+      "provider": "azure",
+      "section_id": "6.16",
+      "title": "Ensure Managed Identities Are Configured for Data Factory",
+      "status": "active",
+      "retired_reason": null,
+      "guide_sha256": "de82c4743695995faa2ed8ef0b8f24f9fb3a1b64a83d60419ddd30a66b5ce865"
+    }
+  ]
+}

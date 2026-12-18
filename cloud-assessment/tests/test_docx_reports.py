@@ -522,3 +522,134 @@ class TestDeveloperReportGeneration:
                 assert len(doc.tables) >= 5
             finally:
                 os.unlink(output_path)
+
+
+# ---------------------------------------------------------------------------
+# Statuses and summary text
+# ---------------------------------------------------------------------------
+
+
+def _res(spec_id, verdict, status=None, section="2.8"):
+    from ada_cloud_audit.models import Status
+
+    return RequirementResult(
+        spec_id=spec_id,
+        title=f"Test {spec_id}",
+        platform="AWS",
+        section_id=section,
+        section_name="Config",
+        domain="IAM",
+        verdict=verdict,
+        evidence=f"evidence {spec_id}",
+        status=status or Status.AUTOMATED,
+    )
+
+
+def _rep(*results):
+    return AssessmentReport(
+        provider=Provider.AWS, lab_name="Lab", app_name="App", results=list(results)
+    )
+
+
+def _section_marks(doc, section_id):
+    for row in doc.tables[3].rows:
+        if row.cells[0].text.strip() == section_id:
+            return [row.cells[c].text.strip() for c in range(2, 6)]
+    raise AssertionError(f"section {section_id} not in template")
+
+
+def _compliance(tmp_path, report):
+    out = tmp_path / "c.docx"
+    write_compliance_report(report, COMPLIANCE_TEMPLATE, str(out))
+    return Document(str(out))
+
+
+def _developer(tmp_path, report):
+    out = tmp_path / "d.docx"
+    write_developer_report(report, DEVELOPER_TEMPLATE, str(out))
+    return Document(str(out))
+
+
+@skipif_no_templates
+def test_compliance_manual_counts_as_inc(tmp_path):
+    from ada_cloud_audit.models import Status
+
+    doc = _compliance(
+        tmp_path,
+        _rep(_res("2.8.1", Verdict.PASS), _res("2.8.2", None, Status.MANUAL)),
+    )
+    assert _section_marks(doc, "2.8") == ["", "", "", "X"]
+
+
+@skipif_no_templates
+def test_compliance_retired_excluded(tmp_path):
+    from ada_cloud_audit.models import Status
+
+    doc = _compliance(
+        tmp_path,
+        _rep(_res("2.8.1", Verdict.PASS), _res("2.8.2", None, Status.RETIRED)),
+    )
+    assert _section_marks(doc, "2.8") == ["X", "", "", ""]
+
+
+@skipif_no_templates
+def test_compliance_all_retired_section_ticks_no_box(tmp_path):
+    from ada_cloud_audit.models import Status
+
+    doc = _compliance(
+        tmp_path,
+        _rep(_res("2.8.1", None, Status.RETIRED), _res("2.8.2", None, Status.RETIRED)),
+    )
+    assert _section_marks(doc, "2.8") == ["", "", "", ""]
+
+
+@skipif_no_templates
+def test_developer_manual_and_retired_text(tmp_path):
+    from ada_cloud_audit.models import Status
+
+    doc = _developer(
+        tmp_path,
+        _rep(_res("2.8.1", None, Status.MANUAL), _res("2.8.2", None, Status.RETIRED)),
+    )
+    mapping = _build_spec_id_to_table_map(doc)
+    assert doc.tables[mapping["2.8.1"]].rows[0].cells[1].text == "Manual test required"
+    assert doc.tables[mapping["2.8.2"]].rows[0].cells[1].text == "Retired"
+
+
+_SUMMARY_CASES = {
+    "remediation": ([("2.8.1", Verdict.FAIL), ("2.8.2", Verdict.PASS)], "REMEDIATION REQUIRED"),
+    "incomplete": ([("2.8.1", Verdict.INCONCLUSIVE), ("2.8.2", Verdict.PASS)], "ASSESSMENT INCOMPLETE"),
+    "in_compliance": ([("2.8.1", Verdict.PASS), ("2.8.2", Verdict.NOT_APPLICABLE)], "IN COMPLIANCE"),
+}
+
+
+@skipif_no_templates
+@pytest.mark.parametrize("case", sorted(_SUMMARY_CASES))
+@pytest.mark.parametrize("writer", [_compliance, _developer])
+def test_docx_summary(tmp_path, writer, case):
+    pairs, expected = _SUMMARY_CASES[case]
+    doc = writer(tmp_path, _rep(*[_res(s, v) for s, v in pairs]))
+    assert doc.tables[0].rows[7].cells[1].text.strip() == expected
+
+
+@skipif_no_templates
+def test_docx_summary_manual_is_incomplete(tmp_path):
+    from ada_cloud_audit.models import Status
+
+    doc = _compliance(tmp_path, _rep(_res("2.8.1", Verdict.PASS), _res("2.8.2", None, Status.MANUAL)))
+    assert doc.tables[0].rows[7].cells[1].text.strip() == "ASSESSMENT INCOMPLETE"
+
+
+@skipif_no_templates
+def test_docx_full_run_with_all_statuses_no_crash(tmp_path):
+    from ada_cloud_audit.models import Status
+
+    report = _make_full_report(Provider.AWS)
+    for i, r in enumerate(report.results):
+        if i % 5 == 0:
+            r.status, r.verdict = Status.MANUAL, None
+        elif i % 5 == 1:
+            r.status, r.verdict = Status.RETIRED, None
+    assert any(r.status == Status.MANUAL for r in report.results)
+    _compliance(tmp_path, report)
+    _developer(tmp_path, report)

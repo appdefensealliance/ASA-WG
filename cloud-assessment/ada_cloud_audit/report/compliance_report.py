@@ -19,6 +19,7 @@ import re
 from docx import Document
 
 from ada_cloud_audit.models import AssessmentReport, Verdict
+from ada_cloud_audit.report.common import docx_summary_text, section_verdicts
 
 
 def _verdict_label(verdict: Verdict) -> str:
@@ -28,11 +29,6 @@ def _verdict_label(verdict: Verdict) -> str:
         Verdict.NOT_APPLICABLE: "NA",
         Verdict.INCONCLUSIVE: "INC",
     }[verdict]
-
-
-def _summary_text(report: AssessmentReport) -> str:
-    has_fail = any(r.verdict == Verdict.FAIL for r in report.results)
-    return "REMEDIATION REQUIRED" if has_fail else "IN COMPLIANCE"
 
 
 def write_compliance_report(
@@ -54,7 +50,7 @@ def write_compliance_report(
     # Row 4: Company
     header_table.rows[4].cells[1].text = report.company
     # Row 7: Summary
-    header_table.rows[7].cells[1].text = f"\n{_summary_text(report)}"
+    header_table.rows[7].cells[1].text = f"\n{docx_summary_text(report)}"
 
     # --- Table 1: Application Info ---
     app_table = doc.tables[1]
@@ -65,25 +61,7 @@ def write_compliance_report(
     # --- Table 3: Compliance Summary ---
     summary_table = doc.tables[3]
 
-    # Build section-level verdicts from results
-    section_verdicts = {}
-    for result in report.results:
-        sid = result.section_id
-        if sid not in section_verdicts:
-            section_verdicts[sid] = []
-        section_verdicts[sid].append(result.verdict)
-
-    # Compute each section's aggregate verdict
-    computed_verdicts = {}
-    for sid, verdicts in section_verdicts.items():
-        if any(v == Verdict.FAIL for v in verdicts):
-            computed_verdicts[sid] = Verdict.FAIL
-        elif any(v == Verdict.INCONCLUSIVE for v in verdicts):
-            computed_verdicts[sid] = Verdict.INCONCLUSIVE
-        elif all(v in (Verdict.PASS, Verdict.NOT_APPLICABLE) for v in verdicts):
-            computed_verdicts[sid] = Verdict.PASS
-        else:
-            computed_verdicts[sid] = Verdict.NOT_APPLICABLE
+    computed_verdicts = section_verdicts(report)
 
     # Walk through the summary table and fill in verdicts
     for row in summary_table.rows:
