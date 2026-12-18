@@ -10,8 +10,8 @@ Covers 5 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import finding_result, make_result
-from ada_cloud_audit.checks.gcp.base import GCPSession
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
+from ada_cloud_audit.checks.gcp.base import GCPSession, list_dns_managed_zones
 from ada_cloud_audit.models import RequirementResult, Verdict
 
 
@@ -147,14 +147,12 @@ def check_legacy_networks(session: GCPSession) -> RequirementResult:
                          f"Error checking networks: {e}")
 
 
-def _check_dns_zones(session: GCPSession):
-    """Get all public managed DNS zones."""
-    from google.cloud import dns
-
-    client = dns.Client(project=session.project_id, credentials=session.credentials)
-    zones = list(client.list_zones())
-    # Filter to public zones only
-    return [z for z in zones if z.dns_name and not getattr(z, 'visibility', None) == 'private']
+def _public_dns_zones(session: GCPSession) -> tuple[list[dict], list[str]]:
+    """Public managed zones (private ones are out of scope) and what could not be read."""
+    zones, error = list_dns_managed_zones(session)
+    unread = [unread_label(error, "Cloud DNS managed zones")] if error else []
+    # A zone with no visibility is public (the API's default).
+    return [z for z in zones if z.get("visibility", "public") != "private"], unread
 
 
 def check_dnssec(session: GCPSession) -> RequirementResult:
@@ -163,27 +161,23 @@ def check_dnssec(session: GCPSession) -> RequirementResult:
     title = "Ensure that DNSSEC is enabled for Cloud DNS"
 
     try:
-        zones = _check_dns_zones(session)
-        if not zones:
-            return make_result(spec_id, title, "GCP", Verdict.PASS,
-                             "No public Cloud DNS managed zones found")
-
+        zones, unread = _public_dns_zones(session)
         non_compliant = []
         compliant = []
         for zone in zones:
-            dnssec_config = getattr(zone, 'dnssec_config', None)
-            if dnssec_config and dnssec_config.get('state') == 'on':
-                compliant.append(zone.name)
+            state = (zone.get("dnssecConfig") or {}).get("state") or "off"
+            if state == "on":
+                compliant.append(zone["name"])
             else:
-                non_compliant.append(f"{zone.name} (DNSSEC not enabled)")
+                non_compliant.append(f"{zone['name']} (DNSSEC {state})")
 
-        if non_compliant:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "DNS zones without DNSSEC:\n" + "\n".join(non_compliant),
-                             {"non_compliant": non_compliant, "compliant": compliant})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"DNSSEC enabled for all {len(compliant)} public DNS zones",
-                         {"compliant": compliant})
+        return finding_result(
+            spec_id, title, "GCP", non_compliant, unread,
+            fail_evidence="DNS zones without DNSSEC:\n" + "\n".join(non_compliant),
+            pass_evidence=(f"DNSSEC enabled for all {len(compliant)} public DNS zones" if compliant
+                           else "No public Cloud DNS managed zones found"),
+            unread_what="the Cloud DNS managed zones",
+            details={"compliant": compliant}, failing_key="non_compliant")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking DNSSEC: {e}")
@@ -193,36 +187,28 @@ def _check_dnssec_algorithm(session: GCPSession, spec_id: str, title: str,
                             key_type: str) -> RequirementResult:
     """Common helper for DNSSEC algorithm checks."""
     try:
-        zones = _check_dns_zones(session)
-        if not zones:
-            return make_result(spec_id, title, "GCP", Verdict.PASS,
-                             "No public Cloud DNS managed zones found")
-
+        zones, unread = _public_dns_zones(session)
         non_compliant = []
         compliant = []
         for zone in zones:
-            dnssec_config = getattr(zone, 'dnssec_config', None)
-            if not dnssec_config or dnssec_config.get('state') != 'on':
+            dnssec_config = zone.get("dnssecConfig") or {}
+            if dnssec_config.get("state") != "on":
                 continue  # DNSSEC not enabled, checked by 4.2.2
 
-            key_specs = dnssec_config.get('defaultKeySpecs', [])
-            for spec in key_specs:
-                if spec.get('keyType') == key_type:
-                    algorithm = spec.get('algorithm', '')
-                    if algorithm == 'RSASHA1':
-                        non_compliant.append(
-                            f"{zone.name} ({key_type} uses RSASHA1)"
-                        )
+            for spec in dnssec_config.get("defaultKeySpecs", []):
+                if spec.get("keyType") == key_type:
+                    algorithm = spec.get("algorithm", "")
+                    if algorithm.lower() == "rsasha1":
+                        non_compliant.append(f"{zone['name']} ({key_type} uses RSASHA1)")
                     else:
-                        compliant.append(f"{zone.name} ({key_type}: {algorithm})")
+                        compliant.append(f"{zone['name']} ({key_type}: {algorithm})")
 
-        if non_compliant:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             f"Zones using RSASHA1 for {key_type}:\n" + "\n".join(non_compliant),
-                             {"non_compliant": non_compliant, "compliant": compliant})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"No zones use RSASHA1 for {key_type}",
-                         {"compliant": compliant})
+        return finding_result(
+            spec_id, title, "GCP", non_compliant, unread,
+            fail_evidence=f"Zones using RSASHA1 for {key_type}:\n" + "\n".join(non_compliant),
+            pass_evidence=f"No zones use RSASHA1 for {key_type}",
+            unread_what="the Cloud DNS managed zones",
+            details={"compliant": compliant}, failing_key="non_compliant")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking DNSSEC algorithms: {e}")

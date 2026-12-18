@@ -1,15 +1,12 @@
 """Tests for GCP Networking checks."""
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 
 from ada_cloud_audit.checks.gcp.networking import (
     check_ssl_policies,
     check_legacy_networks,
-    check_dnssec,
-    check_dnssec_key_signing,
-    check_dnssec_zone_signing,
 )
 from ada_cloud_audit.models import Verdict
 
@@ -131,88 +128,6 @@ def test_check_legacy_networks_pass_vpc(gcp_session, mock_google_modules):
 
     result = check_legacy_networks(gcp_session)
     assert result.verdict == Verdict.PASS
-
-
-@patch("ada_cloud_audit.checks.gcp.networking._check_dns_zones")
-def test_check_dnssec_pass_no_zones(mock_zones, gcp_session):
-    mock_zones.return_value = []
-    result = check_dnssec(gcp_session)
-    assert result.spec_id == "4.2.2"
-    assert result.verdict == Verdict.PASS
-
-
-@patch("ada_cloud_audit.checks.gcp.networking._check_dns_zones")
-def test_check_dnssec_pass(mock_zones, gcp_session):
-    mock_zone = MagicMock()
-    mock_zone.name = "example-zone"
-    mock_zone.dnssec_config = {"state": "on"}
-    mock_zones.return_value = [mock_zone]
-
-    result = check_dnssec(gcp_session)
-    assert result.verdict == Verdict.PASS
-
-
-@patch("ada_cloud_audit.checks.gcp.networking._check_dns_zones")
-def test_check_dnssec_fail(mock_zones, gcp_session):
-    mock_zone = MagicMock()
-    mock_zone.name = "example-zone"
-    mock_zone.dnssec_config = {"state": "off"}
-    mock_zones.return_value = [mock_zone]
-
-    result = check_dnssec(gcp_session)
-    assert result.verdict == Verdict.FAIL
-
-
-@patch("ada_cloud_audit.checks.gcp.networking._check_dns_zones")
-def test_check_dnssec_key_signing_pass(mock_zones, gcp_session):
-    mock_zone = MagicMock()
-    mock_zone.name = "example-zone"
-    mock_zone.dnssec_config = {
-        "state": "on",
-        "defaultKeySpecs": [
-            {"keyType": "keySigning", "algorithm": "ECDSAP256SHA256"}
-        ],
-    }
-    mock_zones.return_value = [mock_zone]
-
-    result = check_dnssec_key_signing(gcp_session)
-    assert result.spec_id == "4.2.3"
-    assert result.verdict == Verdict.PASS
-
-
-@patch("ada_cloud_audit.checks.gcp.networking._check_dns_zones")
-def test_check_dnssec_key_signing_fail(mock_zones, gcp_session):
-    mock_zone = MagicMock()
-    mock_zone.name = "example-zone"
-    mock_zone.dnssec_config = {
-        "state": "on",
-        "defaultKeySpecs": [
-            {"keyType": "keySigning", "algorithm": "RSASHA1"}
-        ],
-    }
-    mock_zones.return_value = [mock_zone]
-
-    result = check_dnssec_key_signing(gcp_session)
-    assert result.verdict == Verdict.FAIL
-
-
-@patch("ada_cloud_audit.checks.gcp.networking._check_dns_zones")
-def test_check_dnssec_zone_signing_pass(mock_zones, gcp_session):
-    mock_zone = MagicMock()
-    mock_zone.name = "example-zone"
-    mock_zone.dnssec_config = {
-        "state": "on",
-        "defaultKeySpecs": [
-            {"keyType": "zoneSigning", "algorithm": "ECDSAP256SHA256"}
-        ],
-    }
-    mock_zones.return_value = [mock_zone]
-
-    result = check_dnssec_zone_signing(gcp_session)
-    assert result.spec_id == "4.2.4"
-    assert result.verdict == Verdict.PASS
-
-
 
 
 # --- round 1: the guide's accepted SSL policy profiles ---

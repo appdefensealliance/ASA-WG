@@ -12,8 +12,8 @@ Covers 7 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result, unread_label
-from ada_cloud_audit.checks.gcp.base import GCPSession
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
+from ada_cloud_audit.checks.gcp.base import GCPSession, list_dns_policies
 from ada_cloud_audit.models import RequirementResult, Verdict
 
 
@@ -98,13 +98,17 @@ def check_audit_logging(session: GCPSession) -> RequirementResult:
                          f"Error checking audit logging: {e}")
 
 
+def _network_key(url: str) -> str:
+    """``<project>/global/networks/<name>`` from a network URL (any API host or version)."""
+    return url.split("/projects/", 1)[-1].rstrip("/")
+
+
 def check_dns_logging(session: GCPSession) -> RequirementResult:
     """ADA 3.9.11: Ensure Cloud DNS logging is enabled for all VPC networks."""
     spec_id = "3.9.11"
     title = "Ensure Cloud DNS logging is enabled for all VPC networks"
 
     try:
-        from google.cloud import dns
         from google.cloud import compute_v1
 
         # Get all VPC networks
@@ -115,36 +119,35 @@ def check_dns_logging(session: GCPSession) -> RequirementResult:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No VPC networks found")
 
-        # Get DNS policies
-        dns_client = dns.Client(project=session.project_id, credentials=session.credentials)
-        policies = list(dns_client.list_policies())
+        # Get DNS policies (the Cloud DNS v1 API; google-cloud-dns has none)
+        policies, error = list_dns_policies(session)
+        unread = [unread_label(error, "Cloud DNS policies")] if error else []
 
-        # Build map of networks with DNS logging enabled
         networks_with_logging = set()
         for policy in policies:
-            if policy.enable_logging:
-                for network in policy.networks:
-                    # Extract network name from URL
-                    network_name = network.get("networkUrl", "").split("/")[-1]
-                    networks_with_logging.add(network_name)
+            if policy.get("enableLogging"):
+                for network in policy.get("networks", []):
+                    networks_with_logging.add(_network_key(network.get("networkUrl", "")))
 
         networks_without_logging = []
         networks_with = []
         for network in networks:
-            if network.name in networks_with_logging:
+            key = f"{session.project_id}/global/networks/{network.name}"
+            if key in networks_with_logging:
                 networks_with.append(network.name)
             else:
                 networks_without_logging.append(network.name)
 
-        if networks_without_logging:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             f"VPC networks without DNS logging:\n"
-                             + "\n".join(networks_without_logging),
-                             {"without_logging": networks_without_logging,
-                              "with_logging": networks_with})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"DNS logging enabled for all {len(networks_with)} VPC networks",
-                         {"with_logging": networks_with})
+        # An unread policy page might cover a network, so an unread policy list
+        # cannot make a network a failure.
+        failing = [] if unread else networks_without_logging
+        return finding_result(
+            spec_id, title, "GCP", failing, unread,
+            fail_evidence="VPC networks without DNS logging:\n" + "\n".join(networks_without_logging),
+            pass_evidence=f"DNS logging enabled for all {len(networks_with)} VPC networks",
+            unread_what="the Cloud DNS policies",
+            details={"with_logging": networks_with, "without_logging": networks_without_logging},
+            failing_key="failing")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking DNS logging: {e}")
