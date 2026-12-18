@@ -91,19 +91,49 @@ something, it reports `INC` for that requirement rather than guessing.
 The tool uses [boto3 credential resolution](https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html)
 (environment variables, a named profile with `--profile`, or an IAM role).
 
-Attach the AWS-managed policy **`ReadOnlyAccess`** to the identity. It covers
-every call the checks make. The narrower **`SecurityAudit`** policy is expected to
-cover them too; if you want to use it, confirm with the IAM policy simulator
-before you rely on it. Beyond the usual service reads, the tool calls
-`ec2:DescribeRegions` to find the regions your account has enabled, and
-`sts:GetCallerIdentity` (which needs no permission).
+Attach the AWS-managed policy **`SecurityAudit`** to the identity, and add an
+inline policy that allows `account:GetContactInformation`:
 
-**Regions.** The tool assesses every region the account has enabled. There is no
-region option. A region is skipped only if it is not enabled for the account or
-a service control policy blocks it (the tool recognizes AWS's "explicit deny in a
-service control policy" and "no service control policy allows" messages). Any
-other denial in a region gives `INC` for that region. If `ec2:DescribeRegions`
-is denied, every region-based requirement is `INC`.
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Effect": "Allow", "Action": "account:GetContactInformation", "Resource": "*"}
+  ]
+}
+```
+
+As of policy version v96, `SecurityAudit` covers every call the checks make
+except `account:GetContactInformation`, which requirement 2.3.1 reads. Without
+the inline policy, 2.3.1 is `INC` naming that action. The calls include
+`ec2:DescribeRegions`, which the tool uses to find the regions your account has
+enabled, and `sts:GetCallerIdentity`, which needs no permission.
+
+`ReadOnlyAccess` is broader than needed: it also allows reading data such as S3
+objects.
+
+**Regions.** The tool assesses every region the account has enabled, except
+regions a service control policy blocks. There is no region option.
+
+- A region the account has not enabled is skipped.
+- A region, or a requirement in a region, is skipped as blocked by an
+  organization policy only when AWS's denial message says a service control
+  policy denied the call (the tool recognizes AWS's "explicit deny in a service
+  control policy" and "no service control policy allows" messages). The tool
+  cannot see the policy itself, so a policy that denies only read actions, or
+  that targets the lab's role, produces the same message. For every region shown
+  as `blocked_by_org_policy`, get the policy text from the developer and confirm
+  that the region holds no in-scope workloads. Each skipped region entry in the
+  JSON carries a note saying this.
+- A requirement's skip stands only if the whole region is blocked. If the run
+  read anything in that region, or got any other kind of error there, the
+  requirement is `INC` for that region instead, naming the denied call.
+- Any other denial or error in a region gives `INC` for that region.
+
+If `ec2:DescribeRegions` is denied, the tool cannot list the regions and reads
+no regional data, so every requirement checked region by region is `INC`, except
+that 2.7.8 and 3.11.18 can still be `F` from what they read outside the regions
+(S3 bucket policies for 2.7.8, CloudFront distributions for 3.11.18).
 
 `--region` only sets the region the tool starts from (for example where it
 makes its first calls); it does not limit which regions are assessed. Settings
@@ -115,8 +145,17 @@ In the JSON results:
 - requirements that are checked region by region carry a `by_region` entry for
   each region;
 - account-wide requirements carry a `data_region` entry;
-- the metadata records `start_region` and each region's state: `checked`,
-  `not_enabled` or `blocked_by_org_policy`.
+- the metadata records `start_region` and each region's state:
+  - `checked` -- at least one requirement read data in the region. A region
+    that some requirements could read and others could not is `checked`; each
+    requirement's `by_region` entry for the region shows what it could not read.
+  - `not_enabled` -- the account has not enabled the region (or every call
+    there returned `OptInRequired`).
+  - `blocked_by_org_policy` -- every call the tool made in the region was
+    denied by a service control policy.
+  - `not_read` -- the tool tried the region but read nothing, and not every
+    denial came from a service control policy (for example, the lab's role was
+    denied there).
 
 ### Azure
 

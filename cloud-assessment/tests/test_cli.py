@@ -81,4 +81,6 @@ def test_help_describes_region_scope(capsys):
         cli.main(["--help"])
     out = " ".join(capsys.readouterr().out.split())
     assert "starting region" in out
-    assert "All regions the account has enabled are assessed" in out
+    # REQ-025: every enabled region not blocked by an organization policy is assessed
+    assert ("All regions the account has enabled are assessed, except regions an organization "
+            "policy (a service control policy) blocks") in out
