@@ -1,0 +1,46 @@
+name: Cloud assessment tool
+
+# Keeps the packaged requirement list in step with the Cloud Specification and
+# Test Guide, runs the ada-cloud-audit tests, and publishes the coverage table.
+
+on:
+  pull_request:
+    paths:
+      - 'cloud-assessment/**'
+      - 'Cloud App and Config Profile/**'
+      - 'scripts/cloud_requirements.py'
+      - 'scripts/spec_guide_lint.py'
+      - 'scripts/tests/test_cloud_requirements.py'
+      - '.github/workflows/cloud-assessment.yml'
+  push:
+    branches: [develop]
+    paths:
+      - 'cloud-assessment/**'
+      - 'Cloud App and Config Profile/**'
+      - 'scripts/cloud_requirements.py'
+      - 'scripts/spec_guide_lint.py'
+      - 'scripts/tests/test_cloud_requirements.py'
+      - '.github/workflows/cloud-assessment.yml'
+
+jobs:
+  cloud-assessment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise the requirement list generator
+        run: python3 -m unittest discover -s scripts/tests -p test_cloud_requirements.py
+      - name: Check the packaged requirement list matches the profile
+        run: python3 scripts/cloud_requirements.py --check
+      - name: Install the tool
+        id: install
+        run: pip install -e "cloud-assessment[azure,gcp,dev]"
+      - name: Run the tool tests
+        run: |
+          cd cloud-assessment
+          python -m pytest -q
+      - name: Publish the coverage table
+        if: always() && steps.install.outcome == 'success'
+        run: ada-cloud-audit --coverage >> "$GITHUB_STEP_SUMMARY"
