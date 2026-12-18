@@ -2,7 +2,7 @@
 
 Covers 27 requirements (maps to CIS Azure Compute Services Benchmark v2.0.0):
 
-App Service (original):
+App Service:
 - 1.2.3: PHP version latest
 - 1.2.4: Python version latest
 - 1.2.5: Java version latest
@@ -10,40 +10,40 @@ App Service (original):
 - 1.3.1: Web App HTTPS redirect
 - 1.3.2: Web App latest TLS
 - 1.3.3: FTP deployments disabled
+- 1.3.5: End-to-end TLS (minimum inbound TLS 1.2 and end-to-end encryption)
+- 1.3.9: Remote debugging disabled
+- 1.5.2: Public network access disabled
+- 1.5.6: VNet integration enabled
+- 1.5.10: Route all traffic through VNet
+- 1.6.3: Managed identities configured
 - 1.8.1: Register with Azure AD on App Service
-
-App Service (new):
-- 1.3.4: End-to-end TLS (client cert mode)
-- 1.3.5: Remote debugging disabled
-- 1.3.6: Managed identities configured
-- 1.3.7: Public network access disabled
-- 1.3.8: VNet integration enabled
-- 1.3.9: Route all traffic through VNet
-- 1.3.10: Basic auth disabled
+- 2.8.9: Basic auth disabled
 
 App Service Environment:
-- 1.4.2: ASE v3+ deployed
+- 1.3.13: ASE v3+ deployed
 
 Container Instances:
-- 1.5.2: Container groups in private VNets
-- 1.5.3: Container group managed identity
+- 1.5.14: Container groups in private VNets
+- 1.5.15: Container group managed identity
 
 Batch:
-- 1.6.3: Batch disk encryption
-- 1.6.4: Batch local auth disabled
-- 1.6.5: Batch public access disabled
-- 1.6.6: Batch diagnostics enabled
+- 1.4.2: Batch disk encryption
+- 1.4.3: Batch local auth disabled
+- 1.5.17: Batch public access disabled
+(check_batch_diagnostics here is not registered; 3.11.19 uses the one in logging.py)
 
 Virtual Machines:
-- 1.10.1: VM managed disks check
-- 1.10.2: VM disk network access restricted
-- 1.10.3: VM disk data access auth mode
-- 1.10.4: Only approved VM extensions
-- 1.10.5: Trusted launch enabled
-- 1.10.6: Encryption at host enabled
+- 1.1.2: VM managed disks check
+- 1.1.3: Only approved VM extensions
+- 1.4.4: Trusted launch enabled
+- 1.4.5: Encryption at host enabled
+- 1.5.18: VM disk network access restricted
+- 1.5.19: VM disk data access auth mode
 """
 
 from __future__ import annotations
+
+import re
 
 from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
@@ -52,6 +52,31 @@ from ada_cloud_audit.models import RequirementResult, Verdict
 
 class _UnreadValue(Exception):
     """A web app setting was read but its value cannot be interpreted (reported as unread)."""
+
+
+# A check function returns this for an app that does not use the check's language.
+_NOT_USED = object()
+
+# Linux stacks that run Java; the Java version is the javaNN (or jreNN) suffix.
+_JAVA_HOSTS = ("JAVA", "TOMCAT", "JBOSSEAP")
+_JAVA_SUFFIX = re.compile(r"(?:^|-)(?:java|jre)(\d+)$", re.IGNORECASE)
+
+
+def _linux_stack(config) -> tuple[str, str] | None:
+    """(LANGUAGE, version) from ``linux_fx_version`` (``PYTHON|3.12``), or None if it is not set.
+
+    A Linux app keeps its stack here, not in ``php_version``, ``python_version``
+    or ``java_version``. A value that is not ``LANGUAGE|VERSION`` is unread.
+    """
+    value = getattr(config, "linux_fx_version", None)
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise _UnreadValue(f"linuxFxVersion {value!r} could not be interpreted")
+    language, sep, version = value.partition("|")
+    if not sep or not language.strip() or not version.strip():
+        raise _UnreadValue(f"linuxFxVersion '{value}' could not be interpreted")
+    return language.strip().upper(), version.strip()
 
 
 def _list_web_apps(session: AzureSession) -> list:
@@ -71,8 +96,14 @@ def _get_web_app_config(session: AzureSession, rg: str, name: str):
 
 
 def _check_web_app_property(session: AzureSession, spec_id: str, title: str,
-                             check_fn) -> RequirementResult:
-    """Common helper for web app configuration checks."""
+                             check_fn, used_for: str | None = None) -> RequirementResult:
+    """Common helper for web app configuration checks.
+
+    ``check_fn(app, config)`` returns a finding (str), None when the app
+    complies, or ``_NOT_USED`` when the app does not use the language the
+    check is about (``used_for`` names it); it raises ``_UnreadValue`` for a
+    value it cannot interpret.
+    """
     try:
         apps = _list_web_apps(session)
     except Exception as e:
@@ -85,78 +116,131 @@ def _check_web_app_property(session: AzureSession, spec_id: str, title: str,
 
     non_compliant = []
     unread = []
+    not_used = 0
     for app in apps:
         rg = app.id.split("/")[4]
         try:
             config = _get_web_app_config(session, rg, app.name)
             result = check_fn(app, config)
-            if result:
+            if result is _NOT_USED:
+                not_used += 1
+            elif result:
                 non_compliant.append(f"{app.name}: {result}")
         except _UnreadValue as e:
             unread.append(f"{app.name}: {e}")
         except Exception as e:
             unread.append(unread_label(e, app.name))
 
+    pass_evidence = f"All {len(apps)} web apps are compliant"
+    if used_for:
+        pass_evidence = (f"{len(apps)} web apps checked: {len(apps) - not_used} use {used_for} and "
+                         f"comply; {not_used} do not use {used_for}")
     return finding_result(
         spec_id, title, "Azure", non_compliant, unread,
         fail_evidence="Non-compliant apps:" + "\n" + "\n".join(non_compliant),
-        pass_evidence=f"All {len(apps)} web apps are compliant",
+        pass_evidence=pass_evidence,
         unread_what="the configuration of every web app")
 
 
 def check_php_version(session: AzureSession) -> RequirementResult:
-    """ADA 1.2.3: Ensure 'PHP version' is the latest."""
+    """ADA 1.2.3: Ensure 'PHP version' is the latest.
+
+    A Linux app's stack is ``linux_fx_version`` (``PHP|8.2``); a Windows app's
+    is ``php_version``. An app on another stack is not counted.
+    """
     def _check(app, config):
-        php = getattr(config, "php_version", "")
-        if php and php not in ("", "Off"):
-            # PHP 8.2+ is current as of 2025
-            try:
-                major = int(php.split(".")[0])
-            except (ValueError, IndexError):
-                raise _UnreadValue(f"PHP version '{php}' could not be interpreted")
-            if major < 8:
-                return f"PHP version {php} (should be 8.x+)"
+        stack = _linux_stack(config)
+        if stack is not None:
+            language, php = stack
+            if language != "PHP":
+                return _NOT_USED
+            shown = f"{language}|{php}"
+        else:
+            php = shown = getattr(config, "php_version", "")
+            if not php or php == "Off":
+                return _NOT_USED
+        try:
+            major = int(php.split(".")[0])
+        except (ValueError, IndexError):
+            raise _UnreadValue(f"PHP version '{shown}' could not be interpreted")
+        # PHP 8.2+ is current as of 2025
+        if major < 8:
+            return f"PHP version {shown} (should be 8.x+)"
         return None
 
     return _check_web_app_property(session, "1.2.3",
-        "Ensure That 'PHP version' is the Latest, If Used to Run the Web App", _check)
+        "Ensure That 'PHP version' is the Latest, If Used to Run the Web App", _check, "PHP")
 
 
 def check_python_version(session: AzureSession) -> RequirementResult:
-    """ADA 1.2.4: Ensure 'Python version' is the latest."""
+    """ADA 1.2.4: Ensure 'Python version' is the latest.
+
+    A Linux app's stack is ``linux_fx_version`` (``PYTHON|3.12``); a Windows
+    app's is ``python_version``. An app on another stack is not counted.
+    """
     def _check(app, config):
-        python = getattr(config, "python_version", "")
-        if python and python not in ("", "Off"):
-            try:
-                parts = python.split(".")
-                major = int(parts[0])
-                minor = int(parts[1]) if len(parts) > 1 else 0
-            except (ValueError, IndexError):
-                raise _UnreadValue(f"Python version '{python}' could not be interpreted")
-            if major < 3 or (major == 3 and minor < 10):
-                return f"Python version {python} (should be 3.10+)"
+        stack = _linux_stack(config)
+        if stack is not None:
+            language, python = stack
+            if language != "PYTHON":
+                return _NOT_USED
+            shown = f"{language}|{python}"
+        else:
+            python = shown = getattr(config, "python_version", "")
+            if not python or python == "Off":
+                return _NOT_USED
+        try:
+            parts = python.split(".")
+            major = int(parts[0])
+            minor = int(parts[1]) if len(parts) > 1 else 0
+        except (ValueError, IndexError):
+            raise _UnreadValue(f"Python version '{shown}' could not be interpreted")
+        if major < 3 or (major == 3 and minor < 10):
+            return f"Python version {shown} (should be 3.10+)"
         return None
 
     return _check_web_app_property(session, "1.2.4",
         "Ensure that 'Python version' is the Latest Stable Version, if Used to Run the Web App",
-        _check)
+        _check, "Python")
 
 
 def check_java_version(session: AzureSession) -> RequirementResult:
-    """ADA 1.2.5: Ensure 'Java version' is the latest."""
+    """ADA 1.2.5: Ensure 'Java version' is the latest.
+
+    A Linux app's stack is ``linux_fx_version``: ``JAVA|17-java17``, or a
+    Java-hosting stack (``TOMCAT|10.1-java21``, ``JBOSSEAP|8-java17``) whose
+    Java version is the ``javaNN`` (or ``jreNN``) suffix. A Windows app's is
+    ``java_version``. An app on another stack is not counted.
+    """
     def _check(app, config):
-        java = getattr(config, "java_version", "")
-        if java and java not in ("", "Off"):
+        stack = _linux_stack(config)
+        if stack is not None:
+            language, version = stack
+            if language not in _JAVA_HOSTS:
+                return _NOT_USED
+            suffix = _JAVA_SUFFIX.search(version)
+            if suffix:
+                major = int(suffix.group(1))
+            elif language == "JAVA" and re.fullmatch(r"\d+(\.\d+)*", version):
+                major = int(version.split(".")[0])
+            else:
+                raise _UnreadValue(f"Java version in linuxFxVersion '{language}|{version}' "
+                                   "could not be interpreted")
+            java = f"{language}|{version}"
+        else:
+            java = getattr(config, "java_version", "")
+            if not java or java == "Off":
+                return _NOT_USED
             try:
                 major = int(java.split(".")[0])
             except (ValueError, IndexError):
                 raise _UnreadValue(f"Java version '{java}' could not be interpreted")
-            if major < 17:
-                return f"Java version {java} (should be 17+)"
+        if major < 17:
+            return f"Java version {java} (should be 17+)"
         return None
 
     return _check_web_app_property(session, "1.2.5",
-        "Ensure that 'Java version' is the latest, if used to run the Web App", _check)
+        "Ensure that 'Java version' is the latest, if used to run the Web App", _check, "Java")
 
 
 def check_http_version(session: AzureSession) -> RequirementResult:
@@ -247,14 +331,44 @@ def check_app_service_auth(session: AzureSession) -> RequirementResult:
 
 # --- App Service additional checks ---
 
+def _tls_version(value) -> tuple[int, ...] | None:
+    """``(1, 2)`` from a minimum TLS version ("1.2" or the SDK's SupportedTlsVersions), else None."""
+    text = str(getattr(value, "value", value))
+    if not re.fullmatch(r"\d+(\.\d+)*", text):
+        return None
+    return tuple(int(part) for part in text.split("."))
+
+
 def check_e2e_tls(session: AzureSession) -> RequirementResult:
-    """ADA 1.3.4: Ensure end-to-end TLS is enabled (HTTPS Only + client cert)."""
+    """ADA 1.3.5: Ensure end-to-end TLS is enabled for App Service apps.
+
+    As the guide asks: the app's Minimum Inbound TLS Version
+    (``config.min_tls_version``) is 1.2 or later, and end-to-end TLS
+    encryption (``app.end_to_end_encryption_enabled``) is on. An app missing
+    either value is unread, unless the other one fails.
+    """
     def _check(app, config):
-        if not getattr(app, "https_only", False):
-            return "httpsOnly not enabled"
-        client_cert = getattr(app, "client_cert_mode", "")
-        if client_cert not in ("Required", "Optional"):
-            return f"clientCertMode is {client_cert or 'not set'} (expected Required or Optional)"
+        problems = []
+        missing = []
+        min_tls = getattr(config, "min_tls_version", None)
+        if min_tls is None:
+            missing.append("minTlsVersion")
+        else:
+            parsed = _tls_version(min_tls)
+            if parsed is None:
+                raise _UnreadValue(f"minTlsVersion '{min_tls}' could not be interpreted")
+            if parsed < (1, 2):
+                problems.append(f"minimum inbound TLS version {'.'.join(map(str, parsed))} (should be 1.2 or later)")
+        e2e = getattr(app, "end_to_end_encryption_enabled", None)
+        if e2e is None:
+            missing.append("endToEndEncryptionEnabled")
+        elif e2e is not True:
+            problems.append("end-to-end TLS encryption is disabled")
+        if problems:
+            note = f" ({', '.join(missing)} not returned)" if missing else ""
+            return "; ".join(problems) + note
+        if missing:
+            raise _UnreadValue(f"{' and '.join(missing)} not returned")
         return None
 
     return _check_web_app_property(session, "1.3.5",
@@ -262,7 +376,7 @@ def check_e2e_tls(session: AzureSession) -> RequirementResult:
 
 
 def check_remote_debugging(session: AzureSession) -> RequirementResult:
-    """ADA 1.3.5: Ensure Remote Debugging is turned off."""
+    """ADA 1.3.9: Ensure Remote Debugging is turned off."""
     def _check(app, config):
         if getattr(config, "remote_debugging_enabled", False):
             return "remote debugging is enabled"
@@ -273,7 +387,7 @@ def check_remote_debugging(session: AzureSession) -> RequirementResult:
 
 
 def check_app_managed_identity(session: AzureSession) -> RequirementResult:
-    """ADA 1.3.6: Ensure managed identities are configured for App Service."""
+    """ADA 1.6.3: Ensure managed identities are configured for App Service."""
     def _check(app, config):
         identity = getattr(app, "identity", None)
         identity_type = getattr(identity, "type", None) if identity else None
@@ -286,7 +400,7 @@ def check_app_managed_identity(session: AzureSession) -> RequirementResult:
 
 
 def check_app_public_network(session: AzureSession) -> RequirementResult:
-    """ADA 1.3.7: Ensure Public Network Access is disabled for App Service."""
+    """ADA 1.5.2: Ensure Public Network Access is disabled for App Service."""
     def _check(app, config):
         public_access = getattr(app, "public_network_access", "Enabled")
         if public_access != "Disabled":
@@ -298,7 +412,7 @@ def check_app_public_network(session: AzureSession) -> RequirementResult:
 
 
 def check_vnet_integration(session: AzureSession) -> RequirementResult:
-    """ADA 1.3.8: Ensure VNet integration is enabled for App Service."""
+    """ADA 1.5.6: Ensure VNet integration is enabled for App Service."""
     def _check(app, config):
         vnet_subnet = getattr(app, "virtual_network_subnet_id", None)
         if not vnet_subnet:
@@ -310,7 +424,7 @@ def check_vnet_integration(session: AzureSession) -> RequirementResult:
 
 
 def check_vnet_route_all(session: AzureSession) -> RequirementResult:
-    """ADA 1.3.9: Ensure all traffic is routed through VNet."""
+    """ADA 1.5.10: Ensure all traffic is routed through VNet."""
     def _check(app, config):
         route_all = getattr(config, "vnet_route_all_enabled", False)
         if not route_all:
@@ -322,7 +436,7 @@ def check_vnet_route_all(session: AzureSession) -> RequirementResult:
 
 
 def check_basic_auth_disabled(session: AzureSession) -> RequirementResult:
-    """ADA 1.3.10: Ensure basic authentication is disabled for App Service."""
+    """ADA 2.8.9: Ensure basic authentication is disabled for App Service."""
     spec_id = "2.8.9"
     title = "Ensure Basic Auth Publishing Credentials Are Disabled for App Service Apps"
     try:
@@ -363,7 +477,7 @@ def check_basic_auth_disabled(session: AzureSession) -> RequirementResult:
 # --- App Service Environment checks ---
 
 def check_ase_version(session: AzureSession) -> RequirementResult:
-    """ADA 1.4.2: Ensure App Service Environment is v3+."""
+    """ADA 1.3.13: Ensure App Service Environment is v3+."""
     spec_id = "1.3.13"
     title = "Ensure App Service Environment Is Provisioned with v3 or Higher"
     try:
@@ -395,7 +509,7 @@ def check_ase_version(session: AzureSession) -> RequirementResult:
 # --- Container Instances checks ---
 
 def check_container_private_vnet(session: AzureSession) -> RequirementResult:
-    """ADA 1.5.2: Ensure container groups are deployed in private VNets."""
+    """ADA 1.5.14: Ensure container groups are deployed in private VNets."""
     spec_id = "1.5.14"
     title = "Ensure Private VNets Are Used for Container Instances"
     try:
@@ -426,7 +540,7 @@ def check_container_private_vnet(session: AzureSession) -> RequirementResult:
 
 
 def check_container_managed_identity(session: AzureSession) -> RequirementResult:
-    """ADA 1.5.3: Ensure container groups have managed identities."""
+    """ADA 1.5.15: Ensure container groups have managed identities."""
     spec_id = "1.5.15"
     title = "Ensure a Managed Identity Is Used for Container Instances"
     try:
@@ -460,7 +574,7 @@ def check_container_managed_identity(session: AzureSession) -> RequirementResult
 # --- Batch checks ---
 
 def check_batch_disk_encryption(session: AzureSession) -> RequirementResult:
-    """ADA 1.6.3: Ensure Batch account disk encryption is configured."""
+    """ADA 1.4.2: Ensure Batch account disk encryption is configured."""
     spec_id = "1.4.2"
     title = "Ensure Batch Pool Disk Encryption Is Enabled"
     try:
@@ -491,7 +605,7 @@ def check_batch_disk_encryption(session: AzureSession) -> RequirementResult:
 
 
 def check_batch_local_auth_disabled(session: AzureSession) -> RequirementResult:
-    """ADA 1.6.4: Ensure Batch account local authentication is disabled."""
+    """ADA 1.4.3: Ensure Batch account local authentication is disabled."""
     spec_id = "1.4.3"
     title = "Ensure Local Authentication Methods for Batch Accounts Are Disabled"
     try:
@@ -523,7 +637,7 @@ def check_batch_local_auth_disabled(session: AzureSession) -> RequirementResult:
 
 
 def check_batch_public_access(session: AzureSession) -> RequirementResult:
-    """ADA 1.6.5: Ensure Batch account public network access is disabled."""
+    """ADA 1.5.17: Ensure Batch account public network access is disabled."""
     spec_id = "1.5.17"
     title = "Ensure Public Network Access Is Disabled for Batch Accounts"
     try:
@@ -592,7 +706,7 @@ def check_batch_diagnostics(session: AzureSession) -> RequirementResult:
 # --- Virtual Machine checks ---
 
 def check_vm_managed_disks(session: AzureSession) -> RequirementResult:
-    """ADA 1.10.1: Ensure VMs use managed disks."""
+    """ADA 1.1.2: Ensure VMs use managed disks."""
     spec_id = "1.1.2"
     title = "Ensure Virtual Machines Are Utilizing Managed Disks"
     try:
@@ -635,7 +749,7 @@ def check_vm_managed_disks(session: AzureSession) -> RequirementResult:
 
 
 def check_disk_network_access(session: AzureSession) -> RequirementResult:
-    """ADA 1.10.2: Ensure disk network access is restricted."""
+    """ADA 1.5.18: Ensure disk network access is restricted."""
     spec_id = "1.5.18"
     title = "Ensure VM Disk Network Access Is Not Set to Enable Public Access"
     try:
@@ -666,7 +780,7 @@ def check_disk_network_access(session: AzureSession) -> RequirementResult:
 
 
 def check_disk_data_access_auth(session: AzureSession) -> RequirementResult:
-    """ADA 1.10.3: Ensure disk data access auth mode is configured."""
+    """ADA 1.5.19: Ensure disk data access auth mode is configured."""
     spec_id = "1.5.19"
     title = "Ensure VM Data Access Authentication Mode Is Enabled"
     try:
@@ -702,7 +816,7 @@ def check_disk_data_access_auth(session: AzureSession) -> RequirementResult:
 
 
 def check_vm_approved_extensions(session: AzureSession) -> RequirementResult:
-    """ADA 1.10.4: Ensure only approved VM extensions are installed."""
+    """ADA 1.1.3: Ensure only approved VM extensions are installed."""
     spec_id = "1.1.3"
     title = "Ensure Only Approved Extensions Are Installed on Virtual Machines"
     try:
@@ -738,7 +852,7 @@ def check_vm_approved_extensions(session: AzureSession) -> RequirementResult:
 
 
 def check_trusted_launch(session: AzureSession) -> RequirementResult:
-    """ADA 1.10.5: Ensure Trusted Launch is enabled for VMs."""
+    """ADA 1.4.4: Ensure Trusted Launch is enabled for VMs."""
     spec_id = "1.4.4"
     title = "Ensure Trusted Launch Is Enabled on Virtual Machines"
     try:
@@ -770,7 +884,7 @@ def check_trusted_launch(session: AzureSession) -> RequirementResult:
 
 
 def check_encryption_at_host(session: AzureSession) -> RequirementResult:
-    """ADA 1.10.6: Ensure Encryption at Host is enabled for VMs."""
+    """ADA 1.4.5: Ensure Encryption at Host is enabled for VMs."""
     spec_id = "1.4.5"
     title = "Ensure Encryption at Host Is Enabled for Virtual Machines"
     try:

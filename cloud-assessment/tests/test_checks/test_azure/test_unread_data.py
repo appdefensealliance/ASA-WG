@@ -108,6 +108,7 @@ def _config(**kw):
     config.php_version = kw.get("php_version", "")
     config.python_version = kw.get("python_version", "")
     config.java_version = kw.get("java_version", "")
+    config.linux_fx_version = kw.get("linux_fx_version")  # None: a Windows app (stack in *_version)
     return config
 
 
