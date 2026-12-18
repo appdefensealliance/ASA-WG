@@ -116,6 +116,9 @@ Each run produces:
 DOCX generation requires the report templates in
 `Submission Forms and Templates/Lab Templates/`.
 
+DOCX reports are deprecated and will be removed in a later release.
+`assessment_results.json` is the tool's complete record of a run.
+
 ## Running tests
 
 ```bash

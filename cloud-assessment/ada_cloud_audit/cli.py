@@ -228,6 +228,11 @@ def main(argv: list[str] | None = None) -> None:
 
     # Write DOCX reports if not json-only
     if not args.json_only:
+        print(
+            "WARNING: DOCX reports are deprecated and will be removed in a later "
+            "release. assessment_results.json is the tool's complete record of this run.",
+            file=sys.stderr,
+        )
         try:
             from ada_cloud_audit.report.compliance_report import write_compliance_report
             from ada_cloud_audit.report.developer_report import write_developer_report
