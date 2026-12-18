@@ -10,52 +10,133 @@ Covers 5 requirements:
 
 from __future__ import annotations
 
+from datetime import date, datetime, timezone
+
 import boto3
 
 from ada_cloud_audit.checks.base import RegionResult, region_result, run_multi_region
 
-# Deprecated Lambda runtimes as of late 2024
-# See: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html
-DEPRECATED_RUNTIMES = {
-    "dotnetcore1.0", "dotnetcore2.0", "dotnetcore2.1", "dotnetcore3.1",
-    "dotnet5.0", "dotnet6",
-    "go1.x",
-    "java8", "java8.al2",
-    "nodejs", "nodejs4.3", "nodejs4.3-edge", "nodejs6.10", "nodejs8.10",
-    "nodejs10.x", "nodejs12.x", "nodejs14.x", "nodejs16.x",
-    "python2.7", "python3.6", "python3.7", "python3.8",
-    "ruby2.5", "ruby2.7",
-    "provided",
+# Every Lambda runtime identifier the tool knows, with the date AWS deprecates it
+# (None would mean no date announced; every entry below has one).
+#
+# Supported runtimes: the AWS Lambda runtimes page, as of 2026-12-18. These are
+# the only supported runtimes on that date; their dates are copied from the page.
+# Deprecated runtimes: every earlier runtime is deprecated. Their dates are the
+# ones AWS published where known; DEPRECATED_BY_2026_12_18 stands for "deprecated
+# on or before 2026-12-18" where the exact date was not confirmed.
+# A runtime not in this table is not judged: the function is unread (INC).
+DEPRECATED_BY_2026_12_18 = date(2026, 12, 18)
+
+LAMBDA_RUNTIME_DEPRECATION: dict[str, date | None] = {
+    # Supported on 2026-12-18 (AWS Lambda runtimes page, as of 2026-12-18)
+    "nodejs26.x": date(2029, 4, 30),
+    "nodejs24.x": date(2028, 4, 30),
+    "nodejs22.x": date(2027, 5, 30),
+    "python3.15": date(2029, 6, 30),
+    "python3.14": date(2029, 6, 30),
+    "python3.13": date(2029, 6, 30),
+    "python3.12": date(2028, 10, 31),
+    "python3.11": date(2027, 6, 30),
+    "java25": date(2029, 6, 30),
+    "java21": date(2029, 6, 30),
+    "java17.al2023": date(2029, 6, 30),
+    "java11.al2023": date(2029, 6, 30),
+    "java8.al2023": date(2029, 6, 30),
+    "java17": date(2027, 6, 30),
+    "java11": date(2027, 6, 30),
+    "java8.al2": date(2027, 6, 30),
+    "dotnet10": date(2028, 11, 14),
+    "ruby4.0": date(2029, 3, 31),
+    "ruby3.4": date(2028, 3, 31),
+    "ruby3.3": date(2027, 3, 31),
+    "provided.al2023": date(2029, 6, 30),
+    # Deprecated
+    "nodejs": DEPRECATED_BY_2026_12_18,
+    "nodejs4.3": DEPRECATED_BY_2026_12_18,
+    "nodejs4.3-edge": DEPRECATED_BY_2026_12_18,
+    "nodejs6.10": DEPRECATED_BY_2026_12_18,
+    "nodejs8.10": DEPRECATED_BY_2026_12_18,
+    "nodejs10.x": date(2021, 7, 30),
+    "nodejs12.x": date(2023, 3, 31),
+    "nodejs14.x": date(2023, 12, 4),
+    "nodejs16.x": date(2024, 6, 12),
+    "nodejs18.x": date(2025, 9, 1),
+    "nodejs20.x": date(2026, 4, 30),
+    "python2.7": date(2021, 7, 15),
+    "python3.6": date(2022, 7, 18),
+    "python3.7": date(2023, 12, 4),
+    "python3.8": date(2024, 10, 14),
+    "python3.9": date(2025, 12, 15),
+    "python3.10": DEPRECATED_BY_2026_12_18,
+    "java8": date(2024, 1, 8),
+    "dotnetcore1.0": DEPRECATED_BY_2026_12_18,
+    "dotnetcore2.0": DEPRECATED_BY_2026_12_18,
+    "dotnetcore2.1": date(2022, 1, 5),
+    "dotnetcore3.1": date(2023, 4, 3),
+    "dotnet5.0": date(2022, 5, 10),
+    "dotnet6": date(2024, 12, 20),
+    "dotnet7": date(2024, 5, 14),
+    "dotnet8": DEPRECATED_BY_2026_12_18,
+    "ruby2.5": date(2021, 7, 30),
+    "ruby2.7": date(2023, 12, 7),
+    "ruby3.2": date(2026, 3, 31),
+    "go1.x": date(2024, 1, 8),
+    "provided": date(2024, 1, 8),
+    "provided.al2": DEPRECATED_BY_2026_12_18,
 }
 
 # Admin ports to check for unrestricted access
 ADMIN_PORTS = {22, 3389}
 
 
-def check_lambda_runtimes(session: boto3.Session) -> "RequirementResult":
-    """ADA 1.2.1: Ensure that all AWS Lambda functions are configured to use a current runtime."""
+def _deprecation_text(deprecated: date) -> str:
+    if deprecated == DEPRECATED_BY_2026_12_18:
+        return "deprecated on or before 2026-12-18"
+    return f"deprecated {deprecated.isoformat()}"
+
+
+def check_lambda_runtimes(session: boto3.Session, run_date: date | None = None) -> "RequirementResult":
+    """ADA 1.2.1: Ensure that all AWS Lambda functions are configured to use a current runtime.
+
+    A function fails if its runtime's deprecation date (``LAMBDA_RUNTIME_DEPRECATION``)
+    is on or before the run date (UTC today unless ``run_date`` is given). A
+    runtime not in the table is unread, so the region is INC naming it. A
+    container-image function has no ``Runtime``: it is counted but not judged.
+    """
+    today = run_date or datetime.now(timezone.utc).date()
 
     def _check_region(session: boto3.Session, region: str) -> RegionResult:
         lam = session.client("lambda", region_name=region)
         failing = []
         deprecated: dict[str, str] = {}
+        unread = []
         total = 0
         for page in lam.get_paginator("list_functions").paginate(FunctionVersion="ALL"):
             for fn in page["Functions"]:
                 total += 1
                 runtime = fn.get("Runtime", "")
-                if runtime in DEPRECATED_RUNTIMES:
-                    arn = fn.get("FunctionArn") or fn["FunctionName"]
+                if not runtime:
+                    continue  # a container image: no runtime to judge
+                arn = fn.get("FunctionArn") or fn["FunctionName"]
+                if runtime not in LAMBDA_RUNTIME_DEPRECATION:
+                    unread.append(f"{arn}: runtime {runtime!r} is not in the tool's Lambda runtime "
+                                  "table (AWS Lambda runtimes page, as of 2026-12-18)")
+                    continue
+                ends = LAMBDA_RUNTIME_DEPRECATION[runtime]
+                if ends is not None and ends <= today:
                     failing.append(arn)
-                    deprecated[arn] = runtime
+                    deprecated[arn] = f"{runtime}, {_deprecation_text(ends)}"
 
+        lines = []
         if failing:
-            evidence = "Functions with deprecated runtimes: " + ", ".join(
-                f"{arn} (runtime: {deprecated[arn]})" for arn in failing
-            )
-        else:
-            evidence = "No functions with deprecated runtimes"
-        return region_result(evidence, total, failing, [])
+            lines.append("Functions with deprecated runtimes: " + ", ".join(
+                f"{arn} (runtime: {deprecated[arn]})" for arn in failing))
+        if unread:
+            lines.append("Could not judge: " + "; ".join(unread))
+        if not lines:
+            lines.append(f"No functions with deprecated runtimes (run date {today.isoformat()})")
+        return region_result("\n".join(lines), total, failing, unread,
+                             {"deprecated_runtimes": deprecated} if deprecated else None)
 
     return run_multi_region(
         session,

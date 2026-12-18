@@ -60,6 +60,121 @@ def test_check_lambda_runtimes_fail_deprecated():
     assert entry["resources_checked"] == 1
 
 
+# --- 1.2.1 runtime table (R36) --------------------------------------------------------
+
+from datetime import date  # noqa: E402
+
+from ada_cloud_audit.checks.aws import compute as compute_mod  # noqa: E402
+from ada_cloud_audit.checks.aws.regions import start_ledger  # noqa: E402
+
+RUN_DATE = date(2026, 12, 18)
+
+# AWS Lambda runtimes page, as of 2026-12-18: the supported runtimes and their deprecation dates.
+SUPPORTED_2026_12_18 = {
+    "nodejs26.x": "2029-04-30", "nodejs24.x": "2028-04-30", "nodejs22.x": "2027-05-30",
+    "python3.15": "2029-06-30", "python3.14": "2029-06-30", "python3.13": "2029-06-30",
+    "python3.12": "2028-10-31", "python3.11": "2027-06-30",
+    "java25": "2029-06-30", "java21": "2029-06-30", "java17.al2023": "2029-06-30",
+    "java11.al2023": "2029-06-30", "java8.al2023": "2029-06-30", "java17": "2027-06-30",
+    "java11": "2027-06-30", "java8.al2": "2027-06-30",
+    "dotnet10": "2028-11-14",
+    "ruby4.0": "2029-03-31", "ruby3.4": "2028-03-31", "ruby3.3": "2027-03-31",
+    "provided.al2023": "2029-06-30",
+}
+# Runtimes AWS offered before that are not on the page: every one is deprecated.
+DEPRECATED_BY_2026_12_18 = [
+    "nodejs", "nodejs4.3", "nodejs4.3-edge", "nodejs6.10", "nodejs8.10", "nodejs10.x", "nodejs12.x",
+    "nodejs14.x", "nodejs16.x", "nodejs18.x", "nodejs20.x",
+    "python2.7", "python3.6", "python3.7", "python3.8", "python3.9", "python3.10",
+    "java8", "dotnetcore1.0", "dotnetcore2.0", "dotnetcore2.1", "dotnetcore3.1", "dotnet5.0",
+    "dotnet6", "dotnet7", "dotnet8", "ruby2.5", "ruby2.7", "ruby3.2", "go1.x", "provided", "provided.al2",
+]
+
+
+def _functions(session, runtimes):
+    """One function per (name, runtime) in us-east-1; the run assesses only that region."""
+    start_ledger(session, {"us-east-1": True})
+    iam = session.client("iam")
+    role = iam.create_role(RoleName="lambda-role", AssumeRolePolicyDocument=json.dumps({
+        "Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {
+            "Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]}))["Role"]["Arn"]
+    lam = session.client("lambda", region_name="us-east-1")
+    for name, runtime in runtimes.items():
+        if runtime is None:  # a container-image function has no Runtime
+            lam.create_function(FunctionName=name, Role=role, PackageType="Image",
+                                Code={"ImageUri": "123456789012.dkr.ecr.us-east-1.amazonaws.com/app:1"})
+        else:
+            lam.create_function(FunctionName=name, Runtime=runtime, Role=role, Handler="h.h",
+                                Code={"ZipFile": b"code"})
+
+
+def test_runtime_table_matches_the_lambda_runtimes_page():
+    table = compute_mod.LAMBDA_RUNTIME_DEPRECATION
+    assert {rt: table[rt].isoformat() for rt in SUPPORTED_2026_12_18 if rt in table} == SUPPORTED_2026_12_18
+
+
+@pytest.mark.parametrize("runtime", DEPRECATED_BY_2026_12_18)
+def test_every_runtime_missing_from_the_page_is_deprecated_by_2026_12_18(runtime):
+    assert compute_mod.LAMBDA_RUNTIME_DEPRECATION[runtime] <= RUN_DATE
+
+
+@mock_aws
+def test_lambda_runtime_deprecated_before_today_fails():
+    session = boto3.Session(region_name="us-east-1")
+    _functions(session, {"old": "python3.9", "fine": "python3.13"})
+    result = check_lambda_runtimes(session)  # real clock: python3.9 was deprecated in 2025
+    assert result.verdict == Verdict.FAIL, result.evidence
+    entry = result.by_region["us-east-1"]
+    assert len(entry["failing"]) == 1 and ":function:old" in entry["failing"][0]
+
+
+@mock_aws
+def test_lambda_deprecated_runtime_fails_naming_the_date():
+    session = boto3.Session(region_name="us-east-1")
+    _functions(session, {"old": "nodejs18.x"})
+    result = check_lambda_runtimes(session, run_date=RUN_DATE)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert "nodejs18.x, deprecated 2025-09-01" in result.evidence
+
+
+@mock_aws
+def test_lambda_supported_runtime_passes():
+    session = boto3.Session(region_name="us-east-1")
+    _functions(session, {"a": "python3.13", "b": "java21", "c": "provided.al2023"})
+    result = check_lambda_runtimes(session, run_date=RUN_DATE)
+    assert result.verdict == Verdict.PASS, result.evidence
+    assert result.by_region["us-east-1"]["resources_checked"] == 3
+
+
+@mock_aws
+def test_lambda_unknown_runtime_is_inconclusive_naming_it():
+    session = boto3.Session(region_name="us-east-1")
+    _functions(session, {"new": "python9.9", "fine": "python3.13"})
+    result = check_lambda_runtimes(session, run_date=RUN_DATE)
+    assert result.verdict == Verdict.INCONCLUSIVE, result.evidence
+    entry = result.by_region["us-east-1"]
+    assert entry["verdict"] == "INC"
+    assert any("python9.9" in item and ":new" in item for item in entry["unread"])
+
+
+@mock_aws
+def test_lambda_runtime_deprecated_after_the_run_date_passes_until_that_date():
+    session = boto3.Session(region_name="us-east-1")
+    _functions(session, {"fn": "nodejs22.x"})  # deprecated 2027-05-30
+    assert check_lambda_runtimes(session, run_date=date(2027, 5, 29)).verdict == Verdict.PASS
+    assert check_lambda_runtimes(session, run_date=date(2027, 5, 30)).verdict == Verdict.FAIL
+
+
+@mock_aws
+def test_lambda_container_image_function_is_counted_but_not_judged():
+    """Container images have no Runtime; 1.2.1 doesn't judge them (unchanged behaviour)."""
+    session = boto3.Session(region_name="us-east-1")
+    _functions(session, {"image": None})
+    result = check_lambda_runtimes(session, run_date=RUN_DATE)
+    assert result.verdict == Verdict.PASS, result.evidence
+    assert result.by_region["us-east-1"]["resources_checked"] == 1
+
+
 @mock_aws
 def test_check_sg_ipv4_admin_ports_pass():
     session = boto3.Session(region_name="us-east-1")
