@@ -1,23 +1,37 @@
 """Tests for report generation."""
 
+import hashlib
 import json
 import os
 import tempfile
 
 import pytest
 
+import ada_cloud_audit
 from ada_cloud_audit.models import (
     AssessmentReport,
     Provider,
     RequirementResult,
+    Status,
     Verdict,
 )
-from ada_cloud_audit.report.json_report import write_json_report, report_to_dict
+from ada_cloud_audit.report.json_report import (
+    FORMAT_VERSION,
+    report_to_dict,
+    write_json_report,
+)
+from ada_cloud_audit.requirements_list import DEFAULT_LIST_PATH, load_requirement_list
 
 
 def _make_sample_report():
+    req_list = load_requirement_list()
     return AssessmentReport(
         provider=Provider.AWS,
+        provider_key="aws",
+        tool_version=ada_cloud_audit.__version__,
+        list_schema_version=req_list.schema_version,
+        profile_version=req_list.profile_version,
+        list_sha256=req_list.sha256,
         lab_name="Test Lab",
         app_name="TestApp",
         app_version="1.0",
@@ -47,13 +61,14 @@ def _make_sample_report():
             ),
             RequirementResult(
                 spec_id="4.3.5",
-                title="WITHDRAWN",
+                title="Retired requirement",
                 platform="AWS",
                 section_id="4.3",
                 section_name="Implement and Manage a Firewall on Servers",
                 domain="Networking",
-                verdict=Verdict.NOT_APPLICABLE,
-                evidence="Requirement withdrawn",
+                verdict=None,
+                evidence="Retired",
+                status=Status.RETIRED,
             ),
         ],
     )
@@ -68,7 +83,7 @@ def test_report_to_dict():
     assert data["metadata"]["total_requirements"] == 3
     assert data["summary"]["pass"] == 1
     assert data["summary"]["fail"] == 1
-    assert data["summary"]["not_applicable"] == 1
+    assert data["summary"]["retired"] == 1
     assert len(data["results"]) == 3
 
 
@@ -94,8 +109,8 @@ def test_section_verdict():
     assert report.section_verdict("2.8") == Verdict.PASS
     # Section 2.7 has only a FAIL -> should be FAIL
     assert report.section_verdict("2.7") == Verdict.FAIL
-    # Section 4.3 has only an NA -> should be PASS (all NA counts as pass)
-    assert report.section_verdict("4.3") == Verdict.PASS
+    # Section 4.3 has only a retired result, which is ignored -> NA
+    assert report.section_verdict("4.3") == Verdict.NOT_APPLICABLE
     # Non-existent section -> NA
     assert report.section_verdict("99.99") == Verdict.NOT_APPLICABLE
 
@@ -104,5 +119,87 @@ def test_domain_verdict():
     report = _make_sample_report()
     # IAM has a FAIL -> should be FAIL
     assert report.domain_verdict("Identity and Access Management") == Verdict.FAIL
-    # Networking has only NA -> should be PASS
-    assert report.domain_verdict("Networking") == Verdict.PASS
+    # Networking has only a retired result -> NA
+    assert report.domain_verdict("Networking") == Verdict.NOT_APPLICABLE
+
+
+def _result(spec_id, verdict, status=Status.AUTOMATED):
+    return RequirementResult(
+        spec_id=spec_id, title="t", platform="AWS", section_id="2.8",
+        section_name="s", domain="d", verdict=verdict, evidence="e", status=status,
+    )
+
+
+def _report_with(results):
+    report = _make_sample_report()
+    report.results = results
+    return report
+
+
+def test_format_version_and_metadata():
+    data = report_to_dict(_make_sample_report())
+    assert FORMAT_VERSION == 2
+    assert data["format_version"] == 2
+    meta = data["metadata"]
+    assert meta["provider"] == "AWS"
+    assert meta["provider_key"] == "aws"
+    assert meta["tool_version"] == ada_cloud_audit.__version__
+    assert meta["list_schema_version"] == 1
+    assert meta["profile_version"] == "2.1.1"
+    assert meta["list_sha256"] == hashlib.sha256(DEFAULT_LIST_PATH.read_bytes()).hexdigest()
+    assert meta["generated_at"].endswith("+00:00")
+    assert list(data) == ["format_version", "metadata", "summary", "results"]
+
+
+def test_null_verdict_serialized():
+    data = report_to_dict(_report_with([
+        _result("2.1.1", None, Status.MANUAL),
+        _result("2.1.2", None, Status.RETIRED),
+        _result("2.1.3", Verdict.PASS),
+    ]))
+    verdicts = [r["verdict"] for r in data["results"]]
+    assert verdicts == [None, None, "P"]
+    assert [r["status"] for r in data["results"]] == ["manual", "retired", "automated"]
+    assert all("check_title" in r for r in data["results"])
+    json.dumps(data)
+
+
+def test_summary_counts_manual_and_retired():
+    data = report_to_dict(_report_with([
+        _result("2.1.1", Verdict.PASS),
+        _result("2.1.2", Verdict.FAIL),
+        _result("2.1.3", Verdict.NOT_APPLICABLE),
+        _result("2.1.4", Verdict.INCONCLUSIVE),
+        _result("2.1.5", None, Status.MANUAL),
+        _result("2.1.6", None, Status.MANUAL),
+        _result("2.1.7", None, Status.RETIRED),
+    ]))
+    assert data["summary"] == {
+        "pass": 1, "fail": 1, "not_applicable": 1, "inconclusive": 1,
+        "manual": 2, "retired": 1, "overall": "remediation_required",
+    }
+    assert data["metadata"]["total_requirements"] == 7
+
+
+def test_overall_remediation_required():
+    data = report_to_dict(_report_with([
+        _result("2.1.1", Verdict.FAIL), _result("2.1.2", Verdict.INCONCLUSIVE),
+    ]))
+    assert data["summary"]["overall"] == "remediation_required"
+
+
+def test_overall_incomplete():
+    # A manual requirement alone keeps the run incomplete.
+    data = report_to_dict(_report_with([
+        _result("2.1.1", Verdict.PASS), _result("2.1.2", None, Status.MANUAL),
+    ]))
+    assert data["summary"]["overall"] == "incomplete"
+
+
+def test_overall_no_failures_found():
+    data = report_to_dict(_report_with([
+        _result("2.1.1", Verdict.PASS),
+        _result("2.1.2", Verdict.NOT_APPLICABLE),
+        _result("2.1.3", None, Status.RETIRED),
+    ]))
+    assert data["summary"]["overall"] == "no_failures_found"
