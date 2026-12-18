@@ -7,6 +7,7 @@ The message builders follow the formats in the IAM User Guide page
 
 from __future__ import annotations
 
+import contextlib
 import copy
 from typing import Any
 
@@ -129,3 +130,29 @@ class AnalyzerSession:
 
 def active_analyzer(name: str = "acct") -> dict:
     return {"name": name, "type": "ACCOUNT", "status": "ACTIVE"}
+
+
+@contextlib.contextmanager
+def failing_calls(rules: dict[str, Any]):
+    """Make chosen botocore operations fail; every other call is real (moto).
+
+    ``rules`` maps an operation name (``GetPolicyVersion``) to a ClientError
+    (every call fails) or to a function of the call's parameters that returns a
+    ClientError to raise or None to let the call through.
+    """
+    from unittest import mock
+
+    from botocore.client import BaseClient
+
+    real = BaseClient._make_api_call
+
+    def fake(self, operation_name, api_params):
+        rule = rules.get(operation_name)
+        if rule is not None:
+            error = rule(api_params) if callable(rule) else rule
+            if error is not None:
+                raise error
+        return real(self, operation_name, api_params)
+
+    with mock.patch.object(BaseClient, "_make_api_call", fake):
+        yield

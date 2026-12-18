@@ -25,8 +25,22 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import make_result, get_credential_report
+from ada_cloud_audit.checks.base import get_credential_report, make_result, unread_label, verdict_for
 from ada_cloud_audit.models import Verdict
+
+
+def _unread_note(unread: list[str]) -> str:
+    """Evidence suffix naming what could not be read ("" when everything was read)."""
+    return ("\nCould not read:\n" + "\n".join(unread)) if unread else ""
+
+
+def _parse_time(value: str, what: str, unread: list[str]):
+    """Parse a credential-report timestamp; an unparsable one is recorded as unread."""
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (ValueError, TypeError, AttributeError):
+        unread.append(f"{what}: unparsable timestamp {value!r}")
+        return None
 
 
 def check_support_role(session: boto3.Session) -> "RequirementResult":
@@ -106,6 +120,7 @@ def check_no_full_admin_policies(session: boto3.Session) -> "RequirementResult":
     try:
         paginator = iam.get_paginator("list_policies")
         violating_policies = []
+        unread = []
 
         for page in paginator.paginate(OnlyAttached=True, Scope="Local"):
             for policy in page["Policies"]:
@@ -138,27 +153,31 @@ def check_no_full_admin_policies(session: boto3.Session) -> "RequirementResult":
                         ):
                             violating_policies.append(policy["PolicyName"])
                             break
-                except ClientError:
-                    pass
+                except ClientError as err:
+                    unread.append(unread_label(err, policy["PolicyName"], "iam"))
 
-        if not violating_policies:
+        verdict = verdict_for(violating_policies, unread)
+        title = 'Ensure IAM policies that allow full "*:*" administrative privileges are not attached'
+        notes = _unread_note(unread)
+        if verdict == Verdict.PASS:
             return make_result(
-                "2.7.3",
-                'Ensure IAM policies that allow full "*:*" administrative privileges are not attached',
-                "AWS",
-                Verdict.PASS,
+                "2.7.3", title, "AWS", verdict,
                 "No attached customer-managed IAM policies allow full administrative privileges",
                 {"violating_policies": []},
             )
-        else:
+        if verdict == Verdict.FAIL:
             return make_result(
-                "2.7.3",
-                'Ensure IAM policies that allow full "*:*" administrative privileges are not attached',
-                "AWS",
-                Verdict.FAIL,
-                f"Attached customer-managed IAM policies with full admin privileges: {', '.join(violating_policies)}",
-                {"violating_policies": violating_policies},
+                "2.7.3", title, "AWS", verdict,
+                f"Attached customer-managed IAM policies with full admin privileges: {', '.join(violating_policies)}"
+                + notes,
+                {"violating_policies": violating_policies, "unread": unread},
             )
+        return make_result(
+            "2.7.3", title, "AWS", verdict,
+            "Could not read every attached customer-managed IAM policy; none of the policies read "
+            "allows full administrative privileges" + notes,
+            {"violating_policies": [], "unread": unread},
+        )
     except ClientError as e:
         return make_result(
             "2.7.3",
@@ -218,6 +237,7 @@ def check_access_keys_rotated(session: boto3.Session) -> "RequirementResult":
         now = datetime.now(timezone.utc)
         threshold = timedelta(days=90)
         violating_users = []
+        unread = []
 
         for row in report:
             user = row.get("user", "")
@@ -225,35 +245,35 @@ def check_access_keys_rotated(session: boto3.Session) -> "RequirementResult":
                 active = row.get(f"access_key_{key_num}_active", "false").lower()
                 last_rotated = row.get(f"access_key_{key_num}_last_rotated", "N/A")
                 if active == "true" and last_rotated not in ("N/A", "not_supported"):
-                    try:
-                        rotated_dt = datetime.fromisoformat(
-                            last_rotated.replace("Z", "+00:00")
+                    rotated_dt = _parse_time(
+                        last_rotated, f"{user} (key {key_num} last rotated)", unread
+                    )
+                    if rotated_dt is not None and (now - rotated_dt) > threshold:
+                        violating_users.append(
+                            f"{user} (key {key_num}: last rotated {last_rotated})"
                         )
-                        if (now - rotated_dt) > threshold:
-                            violating_users.append(
-                                f"{user} (key {key_num}: last rotated {last_rotated})"
-                            )
-                    except (ValueError, TypeError):
-                        pass
 
-        if not violating_users:
+        title = "Ensure access keys are rotated every 90 days or less"
+        verdict = verdict_for(violating_users, unread)
+        if verdict == Verdict.PASS:
             return make_result(
-                "2.8.4",
-                "Ensure access keys are rotated every 90 days or less",
-                "AWS",
-                Verdict.PASS,
+                "2.8.4", title, "AWS", verdict,
                 "All active access keys have been rotated within the last 90 days",
                 {"violating_users": []},
             )
-        else:
+        if verdict == Verdict.FAIL:
             return make_result(
-                "2.8.4",
-                "Ensure access keys are rotated every 90 days or less",
-                "AWS",
-                Verdict.FAIL,
-                f"Access keys not rotated within 90 days:\n" + "\n".join(violating_users),
-                {"violating_users": violating_users},
+                "2.8.4", title, "AWS", verdict,
+                "Access keys not rotated within 90 days:\n" + "\n".join(violating_users)
+                + _unread_note(unread),
+                {"violating_users": violating_users, "unread": unread},
             )
+        return make_result(
+            "2.8.4", title, "AWS", verdict,
+            "Could not read every access key's rotation date; none of the keys read is older than 90 days"
+            + _unread_note(unread),
+            {"violating_users": [], "unread": unread},
+        )
     except ClientError as e:
         return make_result(
             "2.8.4",
@@ -313,6 +333,7 @@ def check_credentials_unused(session: boto3.Session) -> "RequirementResult":
         now = datetime.now(timezone.utc)
         threshold = timedelta(days=45)
         violating_users = []
+        unread = []
 
         for row in report:
             user = row.get("user", "")
@@ -326,23 +347,15 @@ def check_credentials_unused(session: boto3.Session) -> "RequirementResult":
                 if pwd_last_used in ("no_information", "N/A", "not_supported"):
                     pwd_last_changed = row.get("password_last_changed", "N/A")
                     if pwd_last_changed not in ("N/A", "not_supported"):
-                        try:
-                            changed_dt = datetime.fromisoformat(
-                                pwd_last_changed.replace("Z", "+00:00")
-                            )
-                            if (now - changed_dt) > threshold:
-                                violating_users.append(f"{user} (password never used, changed {pwd_last_changed})")
-                        except (ValueError, TypeError):
-                            pass
-                elif pwd_last_used not in ("N/A", "not_supported"):
-                    try:
-                        used_dt = datetime.fromisoformat(
-                            pwd_last_used.replace("Z", "+00:00")
+                        changed_dt = _parse_time(
+                            pwd_last_changed, f"{user} (password last changed)", unread
                         )
-                        if (now - used_dt) > threshold:
-                            violating_users.append(f"{user} (password last used {pwd_last_used})")
-                    except (ValueError, TypeError):
-                        pass
+                        if changed_dt is not None and (now - changed_dt) > threshold:
+                            violating_users.append(f"{user} (password never used, changed {pwd_last_changed})")
+                else:
+                    used_dt = _parse_time(pwd_last_used, f"{user} (password last used)", unread)
+                    if used_dt is not None and (now - used_dt) > threshold:
+                        violating_users.append(f"{user} (password last used {pwd_last_used})")
 
             # Check access keys
             for key_num in ("1", "2"):
@@ -352,46 +365,43 @@ def check_credentials_unused(session: boto3.Session) -> "RequirementResult":
                     if last_used in ("N/A", "not_supported"):
                         last_rotated = row.get(f"access_key_{key_num}_last_rotated", "N/A")
                         if last_rotated not in ("N/A", "not_supported"):
-                            try:
-                                rotated_dt = datetime.fromisoformat(
-                                    last_rotated.replace("Z", "+00:00")
-                                )
-                                if (now - rotated_dt) > threshold:
-                                    violating_users.append(
-                                        f"{user} (access key {key_num} never used, created {last_rotated})"
-                                    )
-                            except (ValueError, TypeError):
-                                pass
-                    else:
-                        try:
-                            used_dt = datetime.fromisoformat(
-                                last_used.replace("Z", "+00:00")
+                            rotated_dt = _parse_time(
+                                last_rotated, f"{user} (access key {key_num} last rotated)", unread
                             )
-                            if (now - used_dt) > threshold:
+                            if rotated_dt is not None and (now - rotated_dt) > threshold:
                                 violating_users.append(
-                                    f"{user} (access key {key_num} last used {last_used})"
+                                    f"{user} (access key {key_num} never used, created {last_rotated})"
                                 )
-                        except (ValueError, TypeError):
-                            pass
+                    else:
+                        used_dt = _parse_time(
+                            last_used, f"{user} (access key {key_num} last used)", unread
+                        )
+                        if used_dt is not None and (now - used_dt) > threshold:
+                            violating_users.append(
+                                f"{user} (access key {key_num} last used {last_used})"
+                            )
 
-        if not violating_users:
+        title = "Ensure credentials unused for 45 days or greater are disabled"
+        verdict = verdict_for(violating_users, unread)
+        if verdict == Verdict.PASS:
             return make_result(
-                "2.10.1",
-                "Ensure credentials unused for 45 days or greater are disabled",
-                "AWS",
-                Verdict.PASS,
+                "2.10.1", title, "AWS", verdict,
                 "No credentials unused for 45+ days found",
                 {"violating_users": []},
             )
-        else:
+        if verdict == Verdict.FAIL:
             return make_result(
-                "2.10.1",
-                "Ensure credentials unused for 45 days or greater are disabled",
-                "AWS",
-                Verdict.FAIL,
-                "Credentials unused for 45+ days:\n" + "\n".join(violating_users),
-                {"violating_users": violating_users},
+                "2.10.1", title, "AWS", verdict,
+                "Credentials unused for 45+ days:\n" + "\n".join(violating_users)
+                + _unread_note(unread),
+                {"violating_users": violating_users, "unread": unread},
             )
+        return make_result(
+            "2.10.1", title, "AWS", verdict,
+            "Could not read every credential's last-use date; none of the credentials read "
+            "is unused for 45+ days" + _unread_note(unread),
+            {"violating_users": [], "unread": unread},
+        )
     except ClientError as e:
         return make_result(
             "2.10.1",

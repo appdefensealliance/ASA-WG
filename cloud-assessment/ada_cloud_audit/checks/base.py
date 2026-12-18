@@ -43,6 +43,31 @@ def make_result(
     )
 
 
+def verdict_for(failing: list, unread: list) -> Verdict:
+    """F if anything failed in the data that was read, else INC if any data was unread, else P."""
+    if failing:
+        return Verdict.FAIL
+    if unread:
+        return Verdict.INCONCLUSIVE
+    return Verdict.PASS
+
+
+def unread_label(err: BaseException, resource: str | None = None, service: str | None = None) -> str:
+    """Name what could not be read: ``service:Operation: Code (resource)``.
+
+    A botocore ClientError gives ``Operation: Code`` (with ``service:`` in front
+    when given); any other exception gives ``ExceptionType: message``.
+    """
+    response = getattr(err, "response", None)
+    if isinstance(response, dict) and hasattr(err, "operation_name"):
+        code = response.get("Error", {}).get("Code") or "Unknown"
+        prefix = f"{service}:" if service else ""
+        label = f"{prefix}{err.operation_name}: {code}"
+    else:
+        label = f"{type(err).__name__}: {' '.join(str(err).split())}".rstrip(": ")
+    return f"{label} ({resource})" if resource else label
+
+
 GLOBAL = "global"  # by_region key for a requirement's global-service part
 
 _REGION_VERDICTS = (Verdict.PASS, Verdict.FAIL, Verdict.INCONCLUSIVE)
