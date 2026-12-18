@@ -422,3 +422,12 @@ def get_checks_for_provider(
 ) -> dict[str, Callable[[Any], RequirementResult]]:
     """Return the check registry for a given provider."""
     return PROVIDER_REGISTRIES.get(provider, {})
+
+
+def registry_available(provider: Provider) -> bool:
+    """True if the provider's checks were registered (its SDK imported)."""
+    return provider in PROVIDER_REGISTRIES
+
+
+# Checks kept out of runs while their requirements are not yet re-enabled.
+PARKED_CHECKS: dict[Provider, dict[str, Callable[[Any], RequirementResult]]] = {}
