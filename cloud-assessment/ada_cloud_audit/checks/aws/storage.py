@@ -87,7 +87,12 @@ def check_s3_block_public_access(session: boto3.Session) -> "RequirementResult":
     """ADA 5.5.1: Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'."""
     s3 = session.client("s3")
     try:
-        buckets = s3.list_buckets().get("Buckets", [])
+        # A page size keeps ListBuckets paginated, which AWS requires above the default bucket quota.
+        buckets = [
+            bucket
+            for page in s3.get_paginator("list_buckets").paginate(PaginationConfig={"PageSize": 1000})
+            for bucket in page.get("Buckets", [])
+        ]
         if not buckets:
             return make_result(
                 "5.5.1",

@@ -11,6 +11,7 @@ from ada_cloud_audit.checks.gcp.iam import check_kms_public_access, check_sa_key
 from ada_cloud_audit.checks.gcp.logging import check_cloud_asset_inventory
 from ada_cloud_audit.checks.gcp.storage import check_bucket_public_access
 from ada_cloud_audit.models import Verdict
+from tests.test_checks.test_gcp.conftest import iam_key
 
 
 def _assert_named(result, *names):
@@ -106,17 +107,12 @@ def test_kms_calls_get_iam_policy_with_request_dict(gcp_session, kms):
 # --- 2.10.3 service account key rotation ---
 
 @pytest.fixture
-def iam_service(mock_google_modules):
-    service = MagicMock()
-    discovery = mock_google_modules["googleapiclient.discovery"]
-    mock_google_modules["googleapiclient"].discovery = discovery
-    discovery.build.return_value = service
-    service.projects().serviceAccounts().list.return_value.execute.return_value = {
-        "accounts": [{"email": "sa@p.iam.gserviceaccount.com"}]}
+def iam_service(iam_api):
+    """One service account whose user-managed keys have the given validAfterTime values."""
+    email = "sa@p.iam.gserviceaccount.com"
 
     def keys(*times):
-        service.projects().serviceAccounts().keys().list.return_value.execute.return_value = {
-            "keys": [{"validAfterTime": t} for t in times]}
+        iam_api([[email]], {email: [iam_key(email, t) for t in times]})
     return keys
 
 

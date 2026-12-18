@@ -29,6 +29,13 @@ against the installed SDK:
 A call on a value the scanner can't type, but which came from an SDK, is
 recorded as unresolved.  Calls on returned data (a dict, list, string or
 datetime from an SDK response) are not SDK calls and are only counted.
+
+Reads of paginated listings are recorded in ``paged_reads`` for
+``test_paged_reads``: a discovery method whose response in the static
+discovery document has a ``nextPageToken`` field reads every page only if the
+same function also calls ``<method>_next`` on that resource; a client-library
+pager (GAPIC ``*Pager``, Azure ``ItemPaged``, or their ``pages``/``by_page()``)
+reads every page when iterated, and only the first when passed to ``next()``.
 """
 
 from __future__ import annotations
@@ -106,6 +113,7 @@ class _Coro(_Value):
 @dataclass(eq=False)
 class _Seq(_Value):
     elem: _Value | None
+    pager: str | None = None  # an SDK pager (or an iterator over one): which class
 
 
 @dataclass(eq=False)
@@ -134,9 +142,20 @@ class CallRecord:
         return self.path.split("/", 1)[0]
 
 
+@dataclass(frozen=True)
+class PagedRead:
+    """A read of a paginated listing, and whether it reads every page."""
+
+    path: str
+    line: int
+    key: str  # path::function::what
+    every_page: bool
+
+
 @dataclass
 class ScanResult:
     records: list[CallRecord] = field(default_factory=list)
+    paged_reads: list[PagedRead] = field(default_factory=list)
     data_calls: Counter = field(default_factory=Counter)  # provider -> calls on response data
     import_problems: list[str] = field(default_factory=list)
     azure_groups: dict[type, set[str]] = field(default_factory=dict)
@@ -172,8 +191,38 @@ def _from_hint(hint) -> _Value | None:
         return _from_hint(args[0])
     if (origin is not None and len(args) == 1 and inspect.isclass(origin)
             and issubclass(origin, collections.abc.Iterable) and inspect.isclass(args[0])):
-        return _Seq(_Inst(args[0]))
+        pager = origin.__name__ if origin.__name__ == "ItemPaged" else None  # azure.core.paging
+        return _Seq(_Inst(args[0]), pager=pager)
     return None
+
+
+def _pager(value) -> str | None:
+    """The pager class name if ``value`` is an SDK pager (or an iterator over one), else None."""
+    if isinstance(value, _Seq):
+        return value.pager
+    if (isinstance(value, _Inst) and value.cls.__name__.endswith("Pager")
+            and ".pagers" in value.cls.__module__):  # GAPIC client-library pager
+        return value.cls.__name__
+    return None
+
+
+def _discovery_pages(label: str, method: str) -> bool:
+    """True if the method's response in the static discovery document has a nextPageToken field.
+
+    ``label`` is ``"<api> <version>.<resource>.<resource>..."`` as the scanner builds it.
+    """
+    import json
+
+    from googleapiclient.discovery_cache import get_static_doc
+
+    api, rest = label.split(" ", 1)
+    version, *path = rest.split(".")
+    doc = json.loads(get_static_doc(api, version))
+    node = doc
+    for name in path:
+        node = node["resources"][name]
+    ref = node["methods"][method].get("response", {}).get("$ref")
+    return bool(ref) and "nextPageToken" in doc["schemas"][ref].get("properties", {})
 
 
 def _message_fields(cls) -> set[str] | None:
@@ -276,6 +325,8 @@ class _ModuleScan:
         self.summaries: dict[ast.FunctionDef, _Value | None] = {}
         self.returns: list[_Value | None] = []
         self.module_env: dict = {}
+        self.discovery_reads: list[tuple[str, ast.Call, str]] = []  # (function, node, resource.method)
+        self.discovery_next: set[tuple[str, str]] = set()  # (function, resource.method)
 
     # --- driver ---------------------------------------------------------------------
 
@@ -294,6 +345,8 @@ class _ModuleScan:
         calls = {id(n): n.lineno for n in ast.walk(self.tree) if isinstance(n, ast.Call)}
         missed = sorted(line for node_id, line in calls.items() if node_id not in self.visited)
         assert not missed, f"scanner did not visit calls in {self.path} at lines {missed}"
+        for func, node, method in self.discovery_reads:
+            self.paged_read(node, func, _call_text(node), (func, method) in self.discovery_next)
 
     def function(self, fn, outer_env):
         env = dict(outer_env)
@@ -338,6 +391,13 @@ class _ModuleScan:
         key = base if self.occurrences[base] == 1 else f"{base}#{self.occurrences[base]}"
         self.s.result.records.append(
             CallRecord(self.path, node.lineno, key, status, target, problem))
+
+    def paged_read(self, node, func: str, what: str, every_page: bool):
+        self.s.result.paged_reads.append(
+            PagedRead(self.path, node.lineno, f"{self.path}::{func}::{what}", every_page))
+
+    def function_name(self) -> str:
+        return ".".join(self.qualname) or "<module>"
 
     # --- statements -------------------------------------------------------------------
 
@@ -527,6 +587,8 @@ class _ModuleScan:
         return None
 
     def attribute(self, value, attr):
+        if attr == "pages" and _pager(value):
+            return _Seq(_Unknown("a page of results"), pager=_pager(value))
         if value is None or isinstance(value, (_Seq, _Helper)):
             return None
         if isinstance(value, _Mod):
@@ -585,6 +647,12 @@ class _ModuleScan:
         if isinstance(func, ast.Attribute):
             return self.method_call(node, receiver, func.attr)
         if isinstance(func, ast.Name) and callee is None:
+            if func.id == "next" and args and _pager(args[0]):
+                if self.recording:
+                    self.paged_read(node, self.function_name(), f"next({_pager(args[0])})", False)
+                return self.elem(args[0])
+            if func.id == "iter" and args and _pager(args[0]):
+                return _Seq(self.elem(args[0]), pager=_pager(args[0]))
             if func.id in ("list", "sorted", "tuple", "iter", "reversed") and args and args[0] is not None:
                 return _Seq(self.elem(args[0]))
             if func.id == "getattr" and len(args) >= 2 and isinstance(_literal(node.args[1]), str):
@@ -605,6 +673,8 @@ class _ModuleScan:
         return None
 
     def method_call(self, node, receiver, attr):
+        if attr == "by_page" and isinstance(receiver, _Seq) and receiver.pager:
+            return _Seq(_Unknown("a page of results"), pager=receiver.pager)
         if receiver is None or isinstance(receiver, (_Seq, _Helper)):
             return None
         if isinstance(receiver, _Unknown):
@@ -789,8 +859,12 @@ class _ModuleScan:
             self.record(node, "mismatch", label,
                         f"the {value.label} discovery document has no resource or method {attr!r} here")
             return _Unknown(label)
+        if attr.endswith("_next") and self.recording:
+            self.discovery_next.add((self.function_name(), f"{value.label}.{attr[:-5]}"))
         params = list(inspect.signature(method).parameters.values())
         if params and all(p.kind is p.VAR_KEYWORD for p in params):  # an API method
+            if self.recording and _discovery_pages(value.label, attr):
+                self.discovery_reads.append((self.function_name(), node, f"{value.label}.{attr}"))
             return self.discovery_method(node, method, label)
         problem, _ = self.bind_call(node, method, label, add_self=False)
         self.record(node, "mismatch" if problem else "ok", label, problem or "")

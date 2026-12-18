@@ -156,3 +156,49 @@ def failing_calls(rules: dict[str, Any]):
 
     with mock.patch.object(BaseClient, "_make_api_call", fake):
         yield
+
+
+@contextlib.contextmanager
+def paged_calls(pages: dict[str, list[dict]]):
+    """Answer chosen paginated operations page by page, as AWS does; every other call is real (moto).
+
+    ``pages`` maps an operation name (``ListServerCertificates``) to its pages: a
+    list of response bodies without the paging fields. The operation's
+    paginator model (botocore's own) names the token fields: page N+1 is
+    returned only to a request carrying the token page N returned, and every
+    page but the last says more results follow. A caller that ignores the
+    token reads page one only. ``requests`` (yielded) lists each answered
+    call as ``(operation, page index)``.
+    """
+    from unittest import mock
+
+    import botocore.session
+    from botocore.client import BaseClient
+
+    real = BaseClient._make_api_call
+    model = botocore.session.get_session()
+    requests: list[tuple[str, int]] = []
+
+    def first(value):
+        return value[0] if isinstance(value, list) else value
+
+    def fake(self, operation_name, api_params):
+        bodies = pages.get(operation_name)
+        if bodies is None:
+            return real(self, operation_name, api_params)
+        config = model.get_paginator_model(self.meta.service_model.service_name).get_paginator(operation_name)
+        token = api_params.get(first(config["input_token"]))
+        index = int(token[1:]) if token else 0
+        requests.append((operation_name, index))
+        response = copy.deepcopy(bodies[index])
+        if index + 1 < len(bodies):
+            response[first(config["output_token"])] = f"p{index + 1}"
+            if "more_results" in config:
+                response[config["more_results"]] = True
+        elif "more_results" in config:
+            response[config["more_results"]] = False
+        response["ResponseMetadata"] = {"HTTPStatusCode": 200}
+        return response
+
+    with mock.patch.object(BaseClient, "_make_api_call", fake):
+        yield requests

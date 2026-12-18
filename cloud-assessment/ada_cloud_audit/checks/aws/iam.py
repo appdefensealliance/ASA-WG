@@ -53,14 +53,20 @@ def _parse_time(value: str, what: str, unread: list[str]):
     return parsed
 
 
+def _policy_entities(iam, policy_arn: str) -> dict[str, list[dict]]:
+    """The users, groups and roles a managed policy is attached to, from every page."""
+    entities: dict[str, list[dict]] = {"PolicyUsers": [], "PolicyGroups": [], "PolicyRoles": []}
+    for page in iam.get_paginator("list_entities_for_policy").paginate(PolicyArn=policy_arn):
+        for key, found in entities.items():
+            found.extend(page.get(key, []))
+    return entities
+
+
 def check_support_role(session: boto3.Session) -> "RequirementResult":
     """ADA 2.2.1: Ensure a support role has been created to manage incidents with AWS Support."""
     iam = session.client("iam")
     try:
-        resp = iam.list_entities_for_policy(
-            PolicyArn="arn:aws:iam::aws:policy/AWSSupportAccess"
-        )
-        roles = resp.get("PolicyRoles", [])
+        roles = _policy_entities(iam, "arn:aws:iam::aws:policy/AWSSupportAccess")["PolicyRoles"]
         if roles:
             role_names = [r["RoleName"] for r in roles]
             return make_result(
@@ -482,14 +488,15 @@ def check_users_permissions_through_groups(session: boto3.Session) -> "Requireme
         violating_users = []
         for user in users:
             username = user["UserName"]
-            # Check attached policies
-            attached = iam.list_attached_user_policies(UserName=username)
-            if attached["AttachedPolicies"]:
+            # Check attached policies (IAM can return an empty page with more to follow,
+            # so read pages until one has a policy)
+            attached = iam.get_paginator("list_attached_user_policies").paginate(UserName=username)
+            if any(page["AttachedPolicies"] for page in attached):
                 violating_users.append(f"{username} (has attached policies)")
                 continue
             # Check inline policies
-            inline = iam.list_user_policies(UserName=username)
-            if inline["PolicyNames"]:
+            inline = iam.get_paginator("list_user_policies").paginate(UserName=username)
+            if any(page["PolicyNames"] for page in inline):
                 violating_users.append(f"{username} (has inline policies)")
 
         if not violating_users:
@@ -525,10 +532,10 @@ def check_cloudshell_access(session: boto3.Session) -> "RequirementResult":
     iam = session.client("iam")
     try:
         policy_arn = "arn:aws:iam::aws:policy/AWSCloudShellFullAccess"
-        resp = iam.list_entities_for_policy(PolicyArn=policy_arn)
-        users = resp.get("PolicyUsers", [])
-        groups = resp.get("PolicyGroups", [])
-        roles = resp.get("PolicyRoles", [])
+        resp = _policy_entities(iam, policy_arn)
+        users = resp["PolicyUsers"]
+        groups = resp["PolicyGroups"]
+        roles = resp["PolicyRoles"]
 
         entities = (
             [f"User: {u['UserName']}" for u in users]
@@ -577,7 +584,11 @@ def check_expired_ssl_certs(session: boto3.Session) -> "RequirementResult":
     """ADA 2.8.5: Ensure that all expired SSL/TLS certificates stored in AWS IAM are removed."""
     iam = session.client("iam")
     try:
-        certs = iam.list_server_certificates()["ServerCertificateMetadataList"]
+        certs = [
+            cert
+            for page in iam.get_paginator("list_server_certificates").paginate()
+            for cert in page["ServerCertificateMetadataList"]
+        ]
         now = datetime.now(timezone.utc)
         expired = []
 

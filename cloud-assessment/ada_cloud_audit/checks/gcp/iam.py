@@ -285,6 +285,22 @@ def check_corporate_credentials(session: GCPSession) -> RequirementResult:
                          f"Error checking IAM policy: {e}")
 
 
+def _service_accounts(session: GCPSession) -> list[dict]:
+    """Every service account in the project, from every page (IAM v1 returns 20 per page by default)."""
+    from googleapiclient import discovery
+
+    service = discovery.build("iam", "v1", credentials=session.credentials)
+    accounts: list[dict] = []
+    request = service.projects().serviceAccounts().list(name=f"projects/{session.project_id}")
+    while request is not None:
+        response = request.execute()
+        accounts.extend(response.get("accounts", []))
+        request = service.projects().serviceAccounts().list_next(
+            previous_request=request, previous_response=response
+        )
+    return accounts
+
+
 def check_gcp_managed_sa_keys(session: GCPSession) -> RequirementResult:
     """ADA 2.8.6: Ensure only GCP-managed service account keys exist."""
     spec_id = "2.8.6"
@@ -293,12 +309,8 @@ def check_gcp_managed_sa_keys(session: GCPSession) -> RequirementResult:
     try:
         from googleapiclient import discovery
 
+        accounts = _service_accounts(session)
         service = discovery.build("iam", "v1", credentials=session.credentials)
-        sa_list = service.projects().serviceAccounts().list(
-            name=f"projects/{session.project_id}"
-        ).execute()
-
-        accounts = sa_list.get("accounts", [])
         if not accounts:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No service accounts found in the project")
@@ -335,12 +347,8 @@ def check_sa_key_rotation(session: GCPSession) -> RequirementResult:
         from datetime import datetime, timezone, timedelta
         from googleapiclient import discovery
 
+        accounts = _service_accounts(session)
         service = discovery.build("iam", "v1", credentials=session.credentials)
-        sa_list = service.projects().serviceAccounts().list(
-            name=f"projects/{session.project_id}"
-        ).execute()
-
-        accounts = sa_list.get("accounts", [])
         if not accounts:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No service accounts found")

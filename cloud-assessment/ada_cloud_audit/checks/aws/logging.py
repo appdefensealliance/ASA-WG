@@ -278,7 +278,11 @@ def _assess_metric_filter(
             checked.add(topic_arn)
             try:
                 sns = session.client("sns", region_name=topic_arn.split(":")[3] or region)
-                subs = sns.list_subscriptions_by_topic(TopicArn=topic_arn)["Subscriptions"]
+                subs = [
+                    sub
+                    for page in sns.get_paginator("list_subscriptions_by_topic").paginate(TopicArn=topic_arn)
+                    for sub in page["Subscriptions"]
+                ]
             except ClientError as err:
                 unread.append(unread_label(err, topic_arn, "sns"))
                 continue
@@ -515,14 +519,15 @@ def check_audit_log_retention(session: boto3.Session) -> "RequirementResult":
 
         try:
             logs = session.client("logs", region_name=region)
-            groups = logs.describe_log_groups(logGroupNamePrefix=log_group_name)["logGroups"]
+            # the prefix match can return other groups, on any page: take the exact one
+            pages = logs.get_paginator("describe_log_groups").paginate(logGroupNamePrefix=log_group_name)
+            group = next((g for page in pages for g in page["logGroups"]
+                          if g.get("logGroupName") == log_group_name), None)
         except ClientError as err:
             unread = [unread_label(err, log_group_name, "logs")]
             return result(Verdict.INCONCLUSIVE,
                           f"Could not read the retention of log group '{log_group_name}'" + unread_note(unread),
                           {"unread": unread})
-        # the prefix match can return other groups: take the exact one
-        group = next((g for g in groups if g.get("logGroupName") == log_group_name), None)
         if group is None:
             return result(Verdict.FAIL, f"Log group '{log_group_name}' not found in {region}.")
         retention = group.get("retentionInDays")
