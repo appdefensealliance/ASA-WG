@@ -43,15 +43,6 @@ def make_result(
     )
 
 
-def get_enabled_regions(session: Any) -> list[str]:
-    """Return list of enabled regions for the AWS account."""
-    ec2 = session.client("ec2")
-    response = ec2.describe_regions(
-        Filters=[{"Name": "opt-in-status", "Values": ["opt-in-not-required", "opted-in"]}]
-    )
-    return [r["RegionName"] for r in response["Regions"]]
-
-
 GLOBAL = "global"  # by_region key for a requirement's global-service part
 
 _REGION_VERDICTS = (Verdict.PASS, Verdict.FAIL, Verdict.INCONCLUSIVE)

@@ -11,10 +11,8 @@ Covers 5 requirements:
 from __future__ import annotations
 
 import boto3
-from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import make_result, run_multi_region
-from ada_cloud_audit.models import Verdict
+from ada_cloud_audit.checks.base import RegionResult, region_result, run_multi_region
 
 # Deprecated Lambda runtimes as of late 2024
 # See: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html
@@ -37,30 +35,27 @@ ADMIN_PORTS = {22, 3389}
 def check_lambda_runtimes(session: boto3.Session) -> "RequirementResult":
     """ADA 1.2.1: Ensure that all AWS Lambda functions are configured to use a current runtime."""
 
-    def _check_region(session: boto3.Session, region: str) -> tuple[bool, str, dict]:
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
         lam = session.client("lambda", region_name=region)
-        deprecated_functions = []
-        try:
-            paginator = lam.get_paginator("list_functions")
-            for page in paginator.paginate(FunctionVersion="ALL"):
-                for fn in page["Functions"]:
-                    runtime = fn.get("Runtime", "")
-                    if runtime in DEPRECATED_RUNTIMES:
-                        deprecated_functions.append(
-                            f"{fn['FunctionName']} (runtime: {runtime})"
-                        )
-        except ClientError as e:
-            if e.response["Error"]["Code"] in ("AccessDeniedException",):
-                return True, "Lambda service not accessible", {}
-            raise
+        failing = []
+        deprecated: dict[str, str] = {}
+        total = 0
+        for page in lam.get_paginator("list_functions").paginate(FunctionVersion="ALL"):
+            for fn in page["Functions"]:
+                total += 1
+                runtime = fn.get("Runtime", "")
+                if runtime in DEPRECATED_RUNTIMES:
+                    arn = fn.get("FunctionArn") or fn["FunctionName"]
+                    failing.append(arn)
+                    deprecated[arn] = runtime
 
-        if deprecated_functions:
-            return (
-                False,
-                f"Functions with deprecated runtimes: {', '.join(deprecated_functions)}",
-                {"deprecated_functions": deprecated_functions},
+        if failing:
+            evidence = "Functions with deprecated runtimes: " + ", ".join(
+                f"{arn} (runtime: {deprecated[arn]})" for arn in failing
             )
-        return True, "No functions with deprecated runtimes", {}
+        else:
+            evidence = "No functions with deprecated runtimes"
+        return region_result(evidence, total, failing, [])
 
     return run_multi_region(
         session,
@@ -74,35 +69,29 @@ def check_lambda_runtimes(session: boto3.Session) -> "RequirementResult":
 def check_ec2_imdsv2(session: boto3.Session) -> "RequirementResult":
     """ADA 4.2.5: Ensure that EC2 Metadata Service only allows IMDSv2."""
 
-    def _check_region(session: boto3.Session, region: str) -> tuple[bool, str, dict]:
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
         ec2 = session.client("ec2", region_name=region)
-        try:
-            paginator = ec2.get_paginator("describe_instances")
-            non_compliant = []
-            for page in paginator.paginate(
-                Filters=[
-                    {"Name": "metadata-options.http-tokens", "Values": ["optional"]},
-                    {"Name": "metadata-options.state", "Values": ["applied"]},
-                ]
-            ):
-                for reservation in page["Reservations"]:
-                    for instance in reservation["Instances"]:
-                        state = instance.get("State", {}).get("Name", "")
-                        if state == "terminated":
-                            continue
-                        non_compliant.append(instance["InstanceId"])
-        except ClientError as e:
-            if e.response["Error"]["Code"] in ("AuthFailure", "OptInRequired"):
-                return True, "Region not accessible", {}
-            raise
+        failing = []
+        paginator = ec2.get_paginator("describe_instances")
+        for page in paginator.paginate(
+            Filters=[
+                {"Name": "metadata-options.http-tokens", "Values": ["optional"]},
+                {"Name": "metadata-options.state", "Values": ["applied"]},
+            ]
+        ):
+            for reservation in page["Reservations"]:
+                for instance in reservation["Instances"]:
+                    if instance.get("State", {}).get("Name", "") == "terminated":
+                        continue
+                    failing.append(instance["InstanceId"])
 
-        if non_compliant:
-            return (
-                False,
-                f"Instances not requiring IMDSv2: {', '.join(non_compliant)}",
-                {"non_compliant_instances": non_compliant},
-            )
-        return True, "All instances require IMDSv2 (or no instances found)", {}
+        # The filter returns only instances that do not require IMDSv2, so the
+        # number of instances examined is the number that failed.
+        if failing:
+            evidence = f"Instances not requiring IMDSv2: {', '.join(failing)}"
+        else:
+            evidence = "All instances require IMDSv2 (or no instances found)"
+        return region_result(evidence, len(failing), failing, [])
 
     return run_multi_region(
         session,
@@ -118,93 +107,94 @@ def _port_in_range(port_range_from: int, port_range_to: int, target_port: int) -
     return port_range_from <= target_port <= port_range_to
 
 
-def _check_security_groups_admin_ports(
-    session: boto3.Session, cidr_key: str, cidr_value: str, spec_id: str, title: str
+def _exposed_security_groups(
+    ec2, ports: set[int], cidrs: list[tuple[str, str]]
+) -> tuple[int, dict[str, list[str]]]:
+    """(security groups examined, {group id: exposures}) for ports open to any of the CIDRs.
+
+    cidrs holds (key, value) pairs, for example ("CidrIp", "0.0.0.0/0").
+    """
+    total = 0
+    exposed: dict[str, list[str]] = {}
+    for page in ec2.get_paginator("describe_security_groups").paginate():
+        for sg in page["SecurityGroups"]:
+            total += 1
+            sg_id = sg["GroupId"]
+            sg_name = sg.get("GroupName", "")
+            for rule in sg.get("IpPermissions", []):
+                ip_protocol = rule.get("IpProtocol", "")
+                from_port = rule.get("FromPort", 0)
+                to_port = rule.get("ToPort", 65535)
+
+                # -1 means all traffic
+                if ip_protocol == "-1":
+                    from_port = 0
+                    to_port = 65535
+
+                # Only check TCP/UDP/all protocols
+                if ip_protocol not in ("-1", "tcp", "udp", "6", "17"):
+                    continue
+
+                open_ports = sorted(p for p in ports if _port_in_range(from_port, to_port, p))
+                if not open_ports:
+                    continue
+
+                for cidr_key, cidr_value in cidrs:
+                    ranges = rule.get("IpRanges", []) if cidr_key == "CidrIp" else rule.get("Ipv6Ranges", [])
+                    if any(r.get(cidr_key) == cidr_value for r in ranges):
+                        exposed.setdefault(sg_id, []).append(
+                            f"{sg_id} ({sg_name}): ports {open_ports} open to {cidr_value}"
+                        )
+    return total, exposed
+
+
+def _security_group_check(
+    session: boto3.Session,
+    spec_id: str,
+    title: str,
+    ports: set[int],
+    cidrs: list[tuple[str, str]],
+    what: str,
 ) -> "RequirementResult":
-    """Common logic for 4.3.6 and 4.3.7: check security groups for unrestricted admin port access."""
+    """Run the security group exposure check in every enabled region."""
+    cidr_text = " or ".join(value for _, value in cidrs)
 
-    def _check_region(session: boto3.Session, region: str) -> tuple[bool, str, dict]:
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
         ec2 = session.client("ec2", region_name=region)
-        try:
-            paginator = ec2.get_paginator("describe_security_groups")
-            non_compliant = []
-            for page in paginator.paginate():
-                for sg in page["SecurityGroups"]:
-                    sg_id = sg["GroupId"]
-                    sg_name = sg.get("GroupName", "")
-                    for rule in sg.get("IpPermissions", []):
-                        ip_protocol = rule.get("IpProtocol", "")
-                        from_port = rule.get("FromPort", 0)
-                        to_port = rule.get("ToPort", 65535)
-
-                        # -1 means all traffic
-                        if ip_protocol == "-1":
-                            from_port = 0
-                            to_port = 65535
-
-                        # Only check TCP/UDP/all protocols
-                        if ip_protocol not in ("-1", "tcp", "udp", "6", "17"):
-                            continue
-
-                        # Check if any admin port is in range
-                        admin_port_exposed = any(
-                            _port_in_range(from_port, to_port, p)
-                            for p in ADMIN_PORTS
-                        )
-                        if not admin_port_exposed:
-                            continue
-
-                        # Check for the unrestricted CIDR
-                        ranges = (
-                            rule.get("IpRanges", [])
-                            if cidr_key == "CidrIp"
-                            else rule.get("Ipv6Ranges", [])
-                        )
-                        for ip_range in ranges:
-                            if ip_range.get(cidr_key) == cidr_value:
-                                exposed_ports = [
-                                    p for p in ADMIN_PORTS
-                                    if _port_in_range(from_port, to_port, p)
-                                ]
-                                non_compliant.append(
-                                    f"{sg_id} ({sg_name}): ports {exposed_ports} "
-                                    f"open to {cidr_value}"
-                                )
-        except ClientError as e:
-            if e.response["Error"]["Code"] in ("AuthFailure", "OptInRequired"):
-                return True, "Region not accessible", {}
-            raise
-
-        if non_compliant:
-            return (
-                False,
-                f"Security groups with unrestricted admin port access: {'; '.join(non_compliant)}",
-                {"non_compliant": non_compliant},
-            )
-        return True, f"No security groups allow {cidr_value} ingress to admin ports", {}
+        total, exposed = _exposed_security_groups(ec2, ports, cidrs)
+        lines = [line for group in exposed.values() for line in group]
+        if exposed:
+            evidence = f"Security groups with unrestricted {what}: {'; '.join(lines)}"
+        else:
+            evidence = f"No security groups allow {cidr_text} ingress to {what}"
+        return region_result(
+            evidence, total, list(exposed), [], {"non_compliant": lines} if lines else None
+        )
 
     return run_multi_region(session, spec_id, title, "AWS", _check_region)
 
 
 def check_sg_ipv4_admin_ports(session: boto3.Session) -> "RequirementResult":
     """ADA 4.3.6: Ensure no security groups allow ingress from 0.0.0.0/0 to admin ports."""
-    return _check_security_groups_admin_ports(
+    return _security_group_check(
         session,
-        "CidrIp",
-        "0.0.0.0/0",
         "4.3.6",
         "Ensure no security groups allow ingress from 0.0.0.0/0 to remote server administration ports",
+        ADMIN_PORTS,
+        [("CidrIp", "0.0.0.0/0")],
+        "admin ports",
     )
 
 
 def check_sg_ipv6_admin_ports(session: boto3.Session) -> "RequirementResult":
     """ADA 4.3.7: Ensure no security groups allow ingress from ::/0 to admin ports."""
-    return _check_security_groups_admin_ports(
+    return _security_group_check(
         session,
-        "CidrIpv6",
-        "::/0",
         "4.3.7",
         "Ensure no security groups allow ingress from ::/0 to remote server administration ports",
+        ADMIN_PORTS,
+        [("CidrIpv6", "::/0")],
+        "admin ports",
     )
 
 
@@ -212,85 +202,13 @@ def check_sg_ipv6_admin_ports(session: boto3.Session) -> "RequirementResult":
 CIFS_PORTS = {445}
 
 
-def _check_security_groups_cifs(
-    session: boto3.Session, cidr_key: str, cidr_value: str, spec_id: str, title: str
-) -> "RequirementResult":
-    """Check security groups for unrestricted CIFS port 445 access."""
-
-    def _check_region(session: boto3.Session, region: str) -> tuple[bool, str, dict]:
-        ec2 = session.client("ec2", region_name=region)
-        try:
-            paginator = ec2.get_paginator("describe_security_groups")
-            non_compliant = []
-            for page in paginator.paginate():
-                for sg in page["SecurityGroups"]:
-                    sg_id = sg["GroupId"]
-                    sg_name = sg.get("GroupName", "")
-                    for rule in sg.get("IpPermissions", []):
-                        ip_protocol = rule.get("IpProtocol", "")
-                        from_port = rule.get("FromPort", 0)
-                        to_port = rule.get("ToPort", 65535)
-
-                        if ip_protocol == "-1":
-                            from_port = 0
-                            to_port = 65535
-
-                        if ip_protocol not in ("-1", "tcp", "udp", "6", "17"):
-                            continue
-
-                        cifs_exposed = any(
-                            _port_in_range(from_port, to_port, p) for p in CIFS_PORTS
-                        )
-                        if not cifs_exposed:
-                            continue
-
-                        ranges = (
-                            rule.get("IpRanges", [])
-                            if cidr_key == "CidrIp"
-                            else rule.get("Ipv6Ranges", [])
-                        )
-                        for ip_range in ranges:
-                            if ip_range.get(cidr_key) == cidr_value:
-                                non_compliant.append(
-                                    f"{sg_id} ({sg_name}): port 445 open to {cidr_value}"
-                                )
-        except ClientError as e:
-            if e.response["Error"]["Code"] in ("AuthFailure", "OptInRequired"):
-                return True, "Region not accessible", {}
-            raise
-
-        if non_compliant:
-            return (
-                False,
-                f"Security groups with unrestricted CIFS access: {'; '.join(non_compliant)}",
-                {"non_compliant": non_compliant},
-            )
-        return True, f"No security groups allow {cidr_value} ingress to port 445", {}
-
-    return run_multi_region(session, spec_id, title, "AWS", _check_region)
-
-
 def check_cifs_restricted(session: boto3.Session) -> "RequirementResult":
-    """ADA 4.3.8: Ensure CIFS access is restricted to trusted networks."""
-    # Check both IPv4 and IPv6
-    result_v4 = _check_security_groups_cifs(
-        session, "CidrIp", "0.0.0.0/0", "4.3.8",
-        "Ensure CIFS access is restricted to trusted networks to prevent unauthorized access",
-    )
-    if result_v4.verdict == Verdict.FAIL:
-        return result_v4
-
-    result_v6 = _check_security_groups_cifs(
-        session, "CidrIpv6", "::/0", "4.3.8",
-        "Ensure CIFS access is restricted to trusted networks to prevent unauthorized access",
-    )
-    if result_v6.verdict == Verdict.FAIL:
-        return result_v6
-
-    return make_result(
+    """ADA 4.3.8: Ensure CIFS access is restricted to trusted networks (IPv4 and IPv6)."""
+    return _security_group_check(
+        session,
         "4.3.8",
         "Ensure CIFS access is restricted to trusted networks to prevent unauthorized access",
-        "AWS",
-        Verdict.PASS,
-        "No security groups allow unrestricted CIFS access (port 445) from 0.0.0.0/0 or ::/0",
+        CIFS_PORTS,
+        [("CidrIp", "0.0.0.0/0"), ("CidrIpv6", "::/0")],
+        "CIFS (port 445)",
     )

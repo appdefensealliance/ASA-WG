@@ -644,22 +644,22 @@ def check_expired_ssl_certs(session: boto3.Session) -> "RequirementResult":
 
 def check_access_analyzer(session: boto3.Session) -> "RequirementResult":
     """ADA 3.8.2: Ensure that IAM External Access Analyzer is enabled for all regions."""
-    from ada_cloud_audit.checks.base import run_multi_region
+    from ada_cloud_audit.checks.base import RegionResult, region_result, run_multi_region
 
-    def _check_region(session: boto3.Session, region: str) -> tuple[bool, str, dict]:
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
+        # An analyzer is required in every assessed region, even one with no resources.
         analyzer = session.client("accessanalyzer", region_name=region)
-        try:
-            resp = analyzer.list_analyzers(type="ACCOUNT")
-            active = [a for a in resp.get("analyzers", []) if a.get("status") == "ACTIVE"]
-            if active:
-                names = [a["name"] for a in active]
-                return True, f"Active ACCOUNT analyzer(s): {', '.join(names)}", {"analyzers": names}
-            else:
-                return False, "No active ACCOUNT-level Access Analyzer found", {}
-        except ClientError as e:
-            if e.response["Error"]["Code"] in ("AccessDeniedException",):
-                return True, "Access Analyzer service not accessible", {}
-            raise
+        analyzers = []
+        for page in analyzer.get_paginator("list_analyzers").paginate(type="ACCOUNT"):
+            analyzers.extend(page.get("analyzers", []))
+        names = [a["name"] for a in analyzers if a.get("status") == "ACTIVE"]
+        if names:
+            return region_result(
+                f"Active ACCOUNT analyzer(s): {', '.join(names)}", 1, [], [], {"analyzers": names}
+            )
+        return region_result(
+            "No active ACCOUNT-level Access Analyzer found", 1, ["iam-access-analyzer"], []
+        )
 
     return run_multi_region(
         session,

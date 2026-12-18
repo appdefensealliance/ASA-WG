@@ -11,6 +11,7 @@ from ada_cloud_audit.checks.aws.compute import (
     check_ec2_imdsv2,
     check_sg_ipv4_admin_ports,
     check_sg_ipv6_admin_ports,
+    check_cifs_restricted,
 )
 from ada_cloud_audit.models import Verdict
 
@@ -22,6 +23,8 @@ def test_check_lambda_runtimes_pass_no_functions():
     # With no functions, should pass in each region
     assert result.spec_id == "1.2.1"
     assert result.verdict == Verdict.PASS
+    entry = result.by_region["us-east-1"]
+    assert entry["verdict"] == "P" and entry["resources_checked"] == 0
 
 
 @mock_aws
@@ -51,7 +54,10 @@ def test_check_lambda_runtimes_fail_deprecated():
     result = check_lambda_runtimes(session)
     assert result.spec_id == "1.2.1"
     assert result.verdict == Verdict.FAIL
-    assert "deprecated-func" in result.evidence
+    entry = result.by_region["us-east-1"]
+    assert entry["verdict"] == "F"
+    assert len(entry["failing"]) == 1 and "deprecated-func" in entry["failing"][0]
+    assert entry["resources_checked"] == 1
 
 
 @mock_aws
@@ -63,6 +69,8 @@ def test_check_sg_ipv4_admin_ports_pass():
     result = check_sg_ipv4_admin_ports(session)
     assert result.spec_id == "4.3.6"
     assert result.verdict == Verdict.PASS
+    entry = result.by_region["us-east-1"]
+    assert entry["verdict"] == "P" and entry["resources_checked"] >= 1 and "failing" not in entry
 
 
 @mock_aws
@@ -90,6 +98,8 @@ def test_check_sg_ipv4_admin_ports_fail():
     result = check_sg_ipv4_admin_ports(session)
     assert result.spec_id == "4.3.6"
     assert result.verdict == Verdict.FAIL
+    assert result.by_region["us-east-1"]["failing"] == [sg["GroupId"]]
+    assert result.by_region["us-east-1"]["verdict"] == "F"
 
 
 @mock_aws
@@ -106,3 +116,51 @@ def test_check_ec2_imdsv2_pass_no_instances():
     result = check_ec2_imdsv2(session)
     assert result.spec_id == "4.2.5"
     assert result.verdict == Verdict.PASS
+    assert result.by_region["us-east-1"]["verdict"] == "P"
+
+
+@mock_aws
+def test_check_sg_ipv6_admin_ports_fail():
+    session = boto3.Session(region_name="us-east-1")
+    ec2 = session.client("ec2", region_name="us-east-1")
+    vpc = ec2.describe_vpcs()["Vpcs"][0]
+    sg = ec2.create_security_group(GroupName="v6-open", Description="open", VpcId=vpc["VpcId"])
+    ec2.authorize_security_group_ingress(
+        GroupId=sg["GroupId"],
+        IpPermissions=[{
+            "IpProtocol": "tcp", "FromPort": 3389, "ToPort": 3389,
+            "Ipv6Ranges": [{"CidrIpv6": "::/0"}],
+        }],
+    )
+    result = check_sg_ipv6_admin_ports(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["us-east-1"]["failing"] == [sg["GroupId"]]
+
+
+@pytest.mark.parametrize("cidr_key,cidr", [("CidrIp", "0.0.0.0/0"), ("CidrIpv6", "::/0")])
+@mock_aws
+def test_check_cifs_restricted_fail_for_either_family(cidr_key, cidr):
+    session = boto3.Session(region_name="us-east-1")
+    ec2 = session.client("ec2", region_name="us-east-1")
+    vpc = ec2.describe_vpcs()["Vpcs"][0]
+    sg = ec2.create_security_group(GroupName="cifs-open", Description="open", VpcId=vpc["VpcId"])
+    ranges = "IpRanges" if cidr_key == "CidrIp" else "Ipv6Ranges"
+    ec2.authorize_security_group_ingress(
+        GroupId=sg["GroupId"],
+        IpPermissions=[{
+            "IpProtocol": "tcp", "FromPort": 445, "ToPort": 445, ranges: [{cidr_key: cidr}],
+        }],
+    )
+    result = check_cifs_restricted(session)
+    assert result.spec_id == "4.3.8"
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["us-east-1"]["failing"] == [sg["GroupId"]]
+
+
+@mock_aws
+def test_check_cifs_restricted_pass():
+    session = boto3.Session(region_name="us-east-1")
+    result = check_cifs_restricted(session)
+    assert result.spec_id == "4.3.8"
+    assert result.verdict == Verdict.PASS
+    assert result.by_region["us-east-1"]["verdict"] == "P"

@@ -96,3 +96,36 @@ class DenyingSession:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._real, name)
+
+
+class AnalyzerSession:
+    """Wraps a session; IAM Access Analyzer answers from a fixed list per region.
+
+    moto does not implement Access Analyzer, so ``analyzers`` maps a region to
+    the analyzer dicts ListAnalyzers returns there (a region not in the map has
+    none). If the wrapped session denies the region, its error comes first.
+    """
+
+    def __init__(self, inner: Any, analyzers: dict[str, list[dict]]):
+        self._inner = inner
+        self._analyzers = analyzers
+
+    def client(self, service: str, region_name: str | None = None, **kwargs: Any) -> Any:
+        client = self._inner.client(service, region_name=region_name, **kwargs)
+        if service == "accessanalyzer":
+            region = region_name or self._inner.region_name
+            found = copy.deepcopy(self._analyzers.get(region, []))
+
+            def answer(model: Any = None, **_: Any) -> tuple[AWSResponse, dict]:
+                assert model.name == "ListAnalyzers", model.name
+                return AWSResponse(None, 200, {}, None), {"analyzers": found}
+
+            client.meta.events.register("before-call", answer)
+        return client
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+
+def active_analyzer(name: str = "acct") -> dict:
+    return {"name": name, "type": "ACCOUNT", "status": "ACTIVE"}

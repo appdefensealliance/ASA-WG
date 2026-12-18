@@ -15,8 +15,11 @@ from ada_cloud_audit.checks.aws.iam import (
     check_password_reuse_prevention,
     check_root_mfa,
     check_users_permissions_through_groups,
+    check_access_analyzer,
 )
+from ada_cloud_audit.checks.aws.regions import start_ledger
 from ada_cloud_audit.models import Verdict
+from tests.aws_fakes import AnalyzerSession, active_analyzer
 
 
 @mock_aws
@@ -202,3 +205,27 @@ def test_check_users_permissions_through_groups_fail():
     result = check_users_permissions_through_groups(session)
     assert result.verdict == Verdict.FAIL
     assert "user1" in result.evidence
+
+
+def test_check_access_analyzer_pass(aws_session):
+    session = AnalyzerSession(aws_session, {"us-east-1": [active_analyzer("acct")]})
+    start_ledger(session, offered={"us-east-1": True})
+    result = check_access_analyzer(session)
+    assert result.spec_id == "3.8.2"
+    assert result.verdict == Verdict.PASS
+    assert result.by_region["us-east-1"]["details"] == {"analyzers": ["acct"]}
+
+
+def test_check_access_analyzer_fail_when_none(aws_session):
+    session = AnalyzerSession(aws_session, {})
+    start_ledger(session, offered={"us-east-1": True})
+    result = check_access_analyzer(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["us-east-1"]["failing"] == ["iam-access-analyzer"]
+
+
+def test_check_access_analyzer_inactive_analyzer_fails(aws_session):
+    inactive = {"name": "old", "type": "ACCOUNT", "status": "FAILED"}
+    session = AnalyzerSession(aws_session, {"us-east-1": [inactive]})
+    start_ledger(session, offered={"us-east-1": True})
+    assert check_access_analyzer(session).verdict == Verdict.FAIL
