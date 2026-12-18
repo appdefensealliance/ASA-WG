@@ -69,7 +69,8 @@ from ada_cloud_audit.checks.aws.regions import start_ledger  # noqa: E402
 
 RUN_DATE = date(2026, 12, 18)
 
-# AWS Lambda runtimes page, as of 2026-12-18: the supported runtimes and their deprecation dates.
+# AWS Lambda runtimes and Runtime deprecation pages, as of 2026-12-18: every runtime and its
+# deprecation date. Supported runtimes:
 SUPPORTED_2026_12_18 = {
     "nodejs26.x": "2029-04-30", "nodejs24.x": "2028-04-30", "nodejs22.x": "2027-05-30",
     "python3.15": "2029-06-30", "python3.14": "2029-06-30", "python3.13": "2029-06-30",
@@ -81,14 +82,20 @@ SUPPORTED_2026_12_18 = {
     "ruby4.0": "2029-03-31", "ruby3.4": "2028-03-31", "ruby3.3": "2027-03-31",
     "provided.al2023": "2029-06-30",
 }
-# Runtimes AWS offered before that are not on the page: every one is deprecated.
-DEPRECATED_BY_2026_12_18 = [
-    "nodejs", "nodejs4.3", "nodejs4.3-edge", "nodejs6.10", "nodejs8.10", "nodejs10.x", "nodejs12.x",
-    "nodejs14.x", "nodejs16.x", "nodejs18.x", "nodejs20.x",
-    "python2.7", "python3.6", "python3.7", "python3.8", "python3.9", "python3.10",
-    "java8", "dotnetcore1.0", "dotnetcore2.0", "dotnetcore2.1", "dotnetcore3.1", "dotnet5.0",
-    "dotnet6", "dotnet7", "dotnet8", "ruby2.5", "ruby2.7", "ruby3.2", "go1.x", "provided", "provided.al2",
-]
+# Deprecated runtimes (dotnet9, dotnet7 and dotnet5.0 were offered for container images only):
+DEPRECATED_2026_12_18 = {
+    "dotnet8": "2026-11-10", "dotnet9": "2026-11-10", "python3.10": "2026-10-31",
+    "provided.al2": "2026-07-31", "nodejs20.x": "2026-04-30", "ruby3.2": "2026-03-31",
+    "python3.9": "2025-12-15", "nodejs18.x": "2025-09-01", "dotnet6": "2024-12-20",
+    "python3.8": "2024-10-14", "nodejs16.x": "2024-06-12", "dotnet7": "2024-05-14",
+    "java8": "2024-01-08", "go1.x": "2024-01-08", "provided": "2024-01-08", "ruby2.7": "2023-12-07",
+    "nodejs14.x": "2023-12-04", "python3.7": "2023-12-04", "dotnetcore3.1": "2023-04-03",
+    "nodejs12.x": "2023-03-31", "python3.6": "2022-07-18", "dotnet5.0": "2022-05-10",
+    "dotnetcore2.1": "2022-01-05", "nodejs10.x": "2021-07-30", "ruby2.5": "2021-07-30",
+    "python2.7": "2021-07-15", "nodejs8.10": "2020-03-06", "nodejs4.3": "2020-03-05",
+    "nodejs4.3-edge": "2020-03-05", "nodejs6.10": "2019-08-12", "dotnetcore1.0": "2019-06-27",
+    "dotnetcore2.0": "2019-05-30", "nodejs": "2016-08-30",
+}
 
 
 def _functions(session, runtimes):
@@ -108,14 +115,14 @@ def _functions(session, runtimes):
                                 Code={"ZipFile": b"code"})
 
 
-def test_runtime_table_matches_the_lambda_runtimes_page():
+def test_runtime_table_is_the_lambda_runtimes_and_deprecation_pages():
+    table = {rt: when.isoformat() for rt, when in compute_mod.LAMBDA_RUNTIME_DEPRECATION.items()}
+    assert table == {**SUPPORTED_2026_12_18, **DEPRECATED_2026_12_18}
+
+
+def test_only_the_supported_runtimes_are_current_on_2026_12_18():
     table = compute_mod.LAMBDA_RUNTIME_DEPRECATION
-    assert {rt: table[rt].isoformat() for rt in SUPPORTED_2026_12_18 if rt in table} == SUPPORTED_2026_12_18
-
-
-@pytest.mark.parametrize("runtime", DEPRECATED_BY_2026_12_18)
-def test_every_runtime_missing_from_the_page_is_deprecated_by_2026_12_18(runtime):
-    assert compute_mod.LAMBDA_RUNTIME_DEPRECATION[runtime] <= RUN_DATE
+    assert {rt for rt, when in table.items() if when > RUN_DATE} == set(SUPPORTED_2026_12_18)
 
 
 @mock_aws
@@ -165,14 +172,20 @@ def test_lambda_runtime_deprecated_after_the_run_date_passes_until_that_date():
     assert check_lambda_runtimes(session, run_date=date(2027, 5, 30)).verdict == Verdict.FAIL
 
 
+@pytest.mark.parametrize("runtime", [None, "custom"], ids=["container-image", "custom"])
 @mock_aws
-def test_lambda_container_image_function_is_counted_but_not_judged():
-    """Container images have no Runtime; 1.2.1 doesn't judge them (unchanged behaviour)."""
+def test_lambda_function_without_a_managed_runtime_is_listed_not_judged(runtime):
+    """R40: container images (no Runtime) and customer-managed runtimes (Runtime "custom") are
+    counted and listed, but not judged against AWS's list."""
     session = boto3.Session(region_name="us-east-1")
-    _functions(session, {"image": None})
+    _functions(session, {"own": runtime, "fine": "python3.13"})
     result = check_lambda_runtimes(session, run_date=RUN_DATE)
     assert result.verdict == Verdict.PASS, result.evidence
-    assert result.by_region["us-east-1"]["resources_checked"] == 1
+    entry = result.by_region["us-east-1"]
+    assert entry["resources_checked"] == 2
+    [listed] = entry["details"]["not_assessed"]
+    assert ":function:own" in listed
+    assert "not a Lambda-managed runtime; not assessed by this check" in result.evidence
 
 
 @mock_aws

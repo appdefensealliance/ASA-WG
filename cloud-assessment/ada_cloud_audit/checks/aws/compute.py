@@ -16,19 +16,14 @@ import boto3
 
 from ada_cloud_audit.checks.base import RegionResult, region_result, run_multi_region
 
-# Every Lambda runtime identifier the tool knows, with the date AWS deprecates it
-# (None would mean no date announced; every entry below has one).
-#
-# Supported runtimes: the AWS Lambda runtimes page, as of 2026-12-18. These are
-# the only supported runtimes on that date; their dates are copied from the page.
-# Deprecated runtimes: every earlier runtime is deprecated. Their dates are the
-# ones AWS published where known; DEPRECATED_BY_2026_12_18 stands for "deprecated
-# on or before 2026-12-18" where the exact date was not confirmed.
-# A runtime not in this table is not judged: the function is unread (INC).
-DEPRECATED_BY_2026_12_18 = date(2026, 12, 18)
-
-LAMBDA_RUNTIME_DEPRECATION: dict[str, date | None] = {
-    # Supported on 2026-12-18 (AWS Lambda runtimes page, as of 2026-12-18)
+# Every Lambda runtime identifier, with the date AWS deprecates (or deprecated) it.
+# Source: the AWS Lambda runtimes and Runtime deprecation pages, as of 2026-12-18.
+# The first group are the runtimes supported on that date; every other runtime
+# is deprecated (dotnet9, dotnet7 and dotnet5.0 were offered for container
+# images only). A runtime not in this table is not judged: the function is
+# unread (INC), so an unknown runtime never passes.
+LAMBDA_RUNTIME_DEPRECATION: dict[str, date] = {
+    # Supported on 2026-12-18
     "nodejs26.x": date(2029, 4, 30),
     "nodejs24.x": date(2028, 4, 30),
     "nodejs22.x": date(2027, 5, 30),
@@ -51,48 +46,47 @@ LAMBDA_RUNTIME_DEPRECATION: dict[str, date | None] = {
     "ruby3.3": date(2027, 3, 31),
     "provided.al2023": date(2029, 6, 30),
     # Deprecated
-    "nodejs": DEPRECATED_BY_2026_12_18,
-    "nodejs4.3": DEPRECATED_BY_2026_12_18,
-    "nodejs4.3-edge": DEPRECATED_BY_2026_12_18,
-    "nodejs6.10": DEPRECATED_BY_2026_12_18,
-    "nodejs8.10": DEPRECATED_BY_2026_12_18,
-    "nodejs10.x": date(2021, 7, 30),
-    "nodejs12.x": date(2023, 3, 31),
-    "nodejs14.x": date(2023, 12, 4),
-    "nodejs16.x": date(2024, 6, 12),
-    "nodejs18.x": date(2025, 9, 1),
+    "dotnet8": date(2026, 11, 10),
+    "dotnet9": date(2026, 11, 10),
+    "python3.10": date(2026, 10, 31),
+    "provided.al2": date(2026, 7, 31),
     "nodejs20.x": date(2026, 4, 30),
-    "python2.7": date(2021, 7, 15),
-    "python3.6": date(2022, 7, 18),
-    "python3.7": date(2023, 12, 4),
-    "python3.8": date(2024, 10, 14),
-    "python3.9": date(2025, 12, 15),
-    "python3.10": DEPRECATED_BY_2026_12_18,
-    "java8": date(2024, 1, 8),
-    "dotnetcore1.0": DEPRECATED_BY_2026_12_18,
-    "dotnetcore2.0": DEPRECATED_BY_2026_12_18,
-    "dotnetcore2.1": date(2022, 1, 5),
-    "dotnetcore3.1": date(2023, 4, 3),
-    "dotnet5.0": date(2022, 5, 10),
-    "dotnet6": date(2024, 12, 20),
-    "dotnet7": date(2024, 5, 14),
-    "dotnet8": DEPRECATED_BY_2026_12_18,
-    "ruby2.5": date(2021, 7, 30),
-    "ruby2.7": date(2023, 12, 7),
     "ruby3.2": date(2026, 3, 31),
+    "python3.9": date(2025, 12, 15),
+    "nodejs18.x": date(2025, 9, 1),
+    "dotnet6": date(2024, 12, 20),
+    "python3.8": date(2024, 10, 14),
+    "nodejs16.x": date(2024, 6, 12),
+    "dotnet7": date(2024, 5, 14),
+    "java8": date(2024, 1, 8),
     "go1.x": date(2024, 1, 8),
     "provided": date(2024, 1, 8),
-    "provided.al2": DEPRECATED_BY_2026_12_18,
+    "ruby2.7": date(2023, 12, 7),
+    "nodejs14.x": date(2023, 12, 4),
+    "python3.7": date(2023, 12, 4),
+    "dotnetcore3.1": date(2023, 4, 3),
+    "nodejs12.x": date(2023, 3, 31),
+    "python3.6": date(2022, 7, 18),
+    "dotnet5.0": date(2022, 5, 10),
+    "dotnetcore2.1": date(2022, 1, 5),
+    "nodejs10.x": date(2021, 7, 30),
+    "ruby2.5": date(2021, 7, 30),
+    "python2.7": date(2021, 7, 15),
+    "nodejs8.10": date(2020, 3, 6),
+    "nodejs4.3": date(2020, 3, 5),
+    "nodejs4.3-edge": date(2020, 3, 5),
+    "nodejs6.10": date(2019, 8, 12),
+    "dotnetcore1.0": date(2019, 6, 27),
+    "dotnetcore2.0": date(2019, 5, 30),
+    "nodejs": date(2016, 8, 30),
 }
+
+# A customer-managed runtime: its deprecation schedule is its publisher's, not Lambda's.
+CUSTOM_RUNTIME = "custom"
+_NOT_MANAGED = "not a Lambda-managed runtime; not assessed by this check"
 
 # Admin ports to check for unrestricted access
 ADMIN_PORTS = {22, 3389}
-
-
-def _deprecation_text(deprecated: date) -> str:
-    if deprecated == DEPRECATED_BY_2026_12_18:
-        return "deprecated on or before 2026-12-18"
-    return f"deprecated {deprecated.isoformat()}"
 
 
 def check_lambda_runtimes(session: boto3.Session, run_date: date | None = None) -> "RequirementResult":
@@ -100,8 +94,10 @@ def check_lambda_runtimes(session: boto3.Session, run_date: date | None = None) 
 
     A function fails if its runtime's deprecation date (``LAMBDA_RUNTIME_DEPRECATION``)
     is on or before the run date (UTC today unless ``run_date`` is given). A
-    runtime not in the table is unread, so the region is INC naming it. A
-    container-image function has no ``Runtime``: it is counted but not judged.
+    runtime not in the table is unread, so the region is INC naming it.
+    Container-image functions (no ``Runtime``) and customer-managed runtimes
+    (``Runtime`` "custom") have no Lambda-managed runtime: they are counted
+    and listed under ``not_assessed``, but not judged.
     """
     today = run_date or datetime.now(timezone.utc).date()
 
@@ -110,22 +106,26 @@ def check_lambda_runtimes(session: boto3.Session, run_date: date | None = None) 
         failing = []
         deprecated: dict[str, str] = {}
         unread = []
+        not_assessed = []
         total = 0
         for page in lam.get_paginator("list_functions").paginate(FunctionVersion="ALL"):
             for fn in page["Functions"]:
                 total += 1
-                runtime = fn.get("Runtime", "")
-                if not runtime:
-                    continue  # a container image: no runtime to judge
                 arn = fn.get("FunctionArn") or fn["FunctionName"]
+                runtime = fn.get("Runtime", "")
+                if not runtime or runtime == CUSTOM_RUNTIME:
+                    kind = "container image" if not runtime else "custom runtime"
+                    not_assessed.append(f"{arn} ({kind})")
+                    continue
                 if runtime not in LAMBDA_RUNTIME_DEPRECATION:
                     unread.append(f"{arn}: runtime {runtime!r} is not in the tool's Lambda runtime "
-                                  "table (AWS Lambda runtimes page, as of 2026-12-18)")
+                                  "table (AWS Lambda runtimes and Runtime deprecation pages, as of "
+                                  "2026-12-18)")
                     continue
                 ends = LAMBDA_RUNTIME_DEPRECATION[runtime]
-                if ends is not None and ends <= today:
+                if ends <= today:
                     failing.append(arn)
-                    deprecated[arn] = f"{runtime}, {_deprecation_text(ends)}"
+                    deprecated[arn] = f"{runtime}, deprecated {ends.isoformat()}"
 
         lines = []
         if failing:
@@ -133,10 +133,16 @@ def check_lambda_runtimes(session: boto3.Session, run_date: date | None = None) 
                 f"{arn} (runtime: {deprecated[arn]})" for arn in failing))
         if unread:
             lines.append("Could not judge: " + "; ".join(unread))
-        if not lines:
+        if not failing and not unread:
             lines.append(f"No functions with deprecated runtimes (run date {today.isoformat()})")
-        return region_result("\n".join(lines), total, failing, unread,
-                             {"deprecated_runtimes": deprecated} if deprecated else None)
+        if not_assessed:
+            lines.append(f"Not assessed ({_NOT_MANAGED}): " + ", ".join(not_assessed))
+        details = {}
+        if deprecated:
+            details["deprecated_runtimes"] = deprecated
+        if not_assessed:
+            details["not_assessed"] = not_assessed
+        return region_result("\n".join(lines), total, failing, unread, details)
 
     return run_multi_region(
         session,
