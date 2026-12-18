@@ -47,7 +47,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--region",
         default=None,
-        help="AWS default region (e.g. us-east-1). Auto-detected on EC2 instances.",
+        help="AWS starting region (e.g. us-east-1), used for the first calls. Auto-detected on EC2 instances. "
+        "All regions the account has enabled are assessed; this option does not limit them.",
     )
     parser.add_argument(
         "--output-dir",

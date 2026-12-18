@@ -74,3 +74,11 @@ def test_json_tool_version_is_current(tmp_path, monkeypatch):
     doc = json.loads((out / "assessment_results.json").read_text())
     assert __version__ == "0.2.0"
     assert doc["metadata"]["tool_version"] == "0.2.0"
+
+
+def test_help_describes_region_scope(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert "starting region" in out
+    assert "All regions the account has enabled are assessed" in out

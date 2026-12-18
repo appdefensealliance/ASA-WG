@@ -126,10 +126,18 @@ with `--subscription` or set `AZURE_SUBSCRIPTION_ID`.
 Give the identity:
 
 - **Reader** on the subscription; and
-- **Key Vault Reader** on each Key Vault (or on the subscription), so the Key
-  Vault checks can list keys and secrets. Only names and settings are read, not
-  key or secret values. For vaults that use access policies rather than Azure
-  RBAC, grant List permission on keys and secrets instead.
+- access to the Key Vault data plane, so requirements 2.5.1 to 2.5.4 can list the
+  keys and secrets in each vault. Only names and expiry settings are read, not
+  key or secret values. How you grant it depends on the vault:
+  - Vaults that use the Azure RBAC permission model: **Key Vault Reader** on the
+    vault (or the subscription).
+  - Vaults that use access policies: Azure RBAC roles are ignored, so add an
+    access policy for the identity with List permission on keys and secrets.
+  - A vault whose firewall or public network access setting blocks the machine
+    running the tool cannot be read. Run the tool from an allowed network.
+
+If the tool cannot read a vault, it reports those requirements `INC` and names
+the vault (or `F` if it found a failure in the vaults it could read).
 
 No Microsoft Graph permissions are needed. Requirements that depend on Entra ID
 are manual in this release.
@@ -153,9 +161,12 @@ Pass the project with `--project`. Grant these roles on the project:
 - **Cloud Asset Viewer** (`roles/cloudasset.viewer`)
 - **Essential Contacts Viewer** (`roles/essentialcontacts.viewer`)
 
-The checks use the Cloud DNS, IAM, Cloud KMS, Cloud Logging, Cloud Monitoring,
-Cloud Functions, BigQuery, Compute and Cloud Storage APIs, so these APIs must be
-enabled in the project.
+The checks call these Google Cloud APIs, so enable them in the project: Compute
+Engine, Cloud Storage, Cloud Resource Manager, Identity and Access Management
+(IAM), Cloud Key Management Service (KMS), Cloud Logging, Cloud Monitoring, Cloud
+Functions, Cloud SQL Admin, BigQuery, Cloud DNS, Cloud Asset, and Essential
+Contacts. If an API is not enabled the calls fail and the affected requirements
+are reported `INC`.
 
 ## Usage
 
