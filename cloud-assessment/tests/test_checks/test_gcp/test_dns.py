@@ -147,7 +147,8 @@ def test_dnssec_not_on_fails_naming_the_zone(gcp_session, dns_api, state):
     dns_api(zones=[[_zone("signed", state="on"), _zone("plain", state=state)]])
     result = check_dnssec(gcp_session)
     assert result.verdict == Verdict.FAIL
-    assert result.details["non_compliant"] == [f"plain (DNSSEC {state})"]
+    expected = "plain (DNSSEC off)" if state == "off" else f"plain (DNSSEC state {state}, not on)"
+    assert result.details["non_compliant"] == [expected]
 
 
 def test_dnssec_zone_without_dnssec_config_fails(gcp_session, dns_api):
@@ -256,7 +257,38 @@ def test_private_zone_with_rsasha1_is_excluded(gcp_session, dns_api, check, spec
 @pytest.mark.parametrize("check, spec_id, key", CHECKS)
 def test_zone_with_dnssec_off_is_left_to_4_2_2(gcp_session, dns_api, check, spec_id, key):
     dns_api(zones=[[_zone("plain", state="off", **{key: "rsasha1"})]])
+    result = check(gcp_session)
+    assert result.verdict == Verdict.PASS
+    assert "0 signed public zones" in result.evidence
+
+
+@pytest.mark.parametrize("check, spec_id, key", CHECKS)
+def test_transfer_state_zone_is_signed_and_assessed(gcp_session, dns_api, check, spec_id, key):
+    dns_api(zones=[[_zone("moving", state="transfer", **{key: "rsasha1"})]])
+    result = check(gcp_session)
+    assert result.verdict == Verdict.FAIL
+    assert "moving" in result.evidence
+
+
+@pytest.mark.parametrize("check, spec_id, key", CHECKS)
+def test_transfer_state_zone_with_rsasha256_passes(gcp_session, dns_api, check, spec_id, key):
+    dns_api(zones=[[_zone("moving", state="transfer")]])
     assert check(gcp_session).verdict == Verdict.PASS
+
+
+def test_algorithm_pass_evidence_counts_signed_public_zones(gcp_session, dns_api):
+    dns_api(zones=[[_zone("a", state="on"), _zone("b", state="transfer"), _zone("c", state="on"),
+                    _zone("d", state="off"), _zone("e", visibility="private", state="on")]])
+    result = check_dnssec_key_signing(gcp_session)
+    assert result.verdict == Verdict.PASS
+    assert result.evidence == "No RSASHA1 keySigning keys in 3 signed public zones"
+
+
+def test_dnssec_transfer_evidence_says_not_on(gcp_session, dns_api):
+    dns_api(zones=[[_zone("moving", state="transfer")]])
+    result = check_dnssec(gcp_session)
+    assert result.verdict == Verdict.FAIL
+    assert "DNSSEC state transfer, not on" in result.evidence
 
 
 @pytest.mark.parametrize("check, spec_id, key", CHECKS)
@@ -326,6 +358,12 @@ def test_dns_logging_matches_networks_by_name_in_the_same_project(gcp_session, d
     networks("default")
     dns_api(policies=[[_policy("other", [_network_url("default", project="other-project")])]])
     assert check_dns_logging(gcp_session).verdict == Verdict.FAIL
+
+
+def test_dns_logging_hostless_network_url_covers_network(gcp_session, dns_api, networks):
+    networks("default")
+    dns_api(policies=[[_policy("log-all", [f"projects/{PROJECT}/global/networks/default"])]])
+    assert check_dns_logging(gcp_session).verdict == Verdict.PASS
 
 
 def test_dns_logging_no_networks_passes(gcp_session, dns_api, networks):

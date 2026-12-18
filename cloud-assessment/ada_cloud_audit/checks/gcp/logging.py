@@ -12,6 +12,8 @@ Covers 7 requirements:
 
 from __future__ import annotations
 
+import re
+
 from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.gcp.base import GCPSession, list_dns_policies
 from ada_cloud_audit.models import RequirementResult, Verdict
@@ -98,9 +100,13 @@ def check_audit_logging(session: GCPSession) -> RequirementResult:
                          f"Error checking audit logging: {e}")
 
 
+_NETWORK_PATH = re.compile(r"projects/([^/]+)/global/networks/([^/]+)")
+
+
 def _network_key(url: str) -> str:
-    """``<project>/global/networks/<name>`` from a network URL (any API host or version)."""
-    return url.split("/projects/", 1)[-1].rstrip("/")
+    """``<project>/global/networks/<name>`` from a network URL, with or without a host."""
+    match = _NETWORK_PATH.search(url)
+    return f"{match.group(1)}/global/networks/{match.group(2)}" if match else url
 
 
 def check_dns_logging(session: GCPSession) -> RequirementResult:
@@ -119,7 +125,7 @@ def check_dns_logging(session: GCPSession) -> RequirementResult:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No VPC networks found")
 
-        # Get DNS policies (the Cloud DNS v1 API; google-cloud-dns has none)
+        # Get DNS policies (the Cloud DNS v1 API)
         policies, error = list_dns_policies(session)
         unread = [unread_label(error, "Cloud DNS policies")] if error else []
 

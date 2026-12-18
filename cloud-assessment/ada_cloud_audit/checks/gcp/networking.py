@@ -169,7 +169,9 @@ def check_dnssec(session: GCPSession) -> RequirementResult:
             if state == "on":
                 compliant.append(zone["name"])
             else:
-                non_compliant.append(f"{zone['name']} (DNSSEC {state})")
+                non_compliant.append(
+                    f"{zone['name']} (DNSSEC state {state}, not on)" if state != "off"
+                    else f"{zone['name']} (DNSSEC off)")
 
         return finding_result(
             spec_id, title, "GCP", non_compliant, unread,
@@ -190,10 +192,12 @@ def _check_dnssec_algorithm(session: GCPSession, spec_id: str, title: str,
         zones, unread = _public_dns_zones(session)
         non_compliant = []
         compliant = []
+        signed = 0
         for zone in zones:
             dnssec_config = zone.get("dnssecConfig") or {}
-            if dnssec_config.get("state") != "on":
-                continue  # DNSSEC not enabled, checked by 4.2.2
+            if (dnssec_config.get("state") or "off") == "off":
+                continue  # DNSSEC not enabled, checked by 4.2.2; "on" and "transfer" are signed
+            signed += 1
 
             for spec in dnssec_config.get("defaultKeySpecs", []):
                 if spec.get("keyType") == key_type:
@@ -206,7 +210,7 @@ def _check_dnssec_algorithm(session: GCPSession, spec_id: str, title: str,
         return finding_result(
             spec_id, title, "GCP", non_compliant, unread,
             fail_evidence=f"Zones using RSASHA1 for {key_type}:\n" + "\n".join(non_compliant),
-            pass_evidence=f"No zones use RSASHA1 for {key_type}",
+            pass_evidence=f"No RSASHA1 {key_type} keys in {signed} signed public zones",
             unread_what="the Cloud DNS managed zones",
             details={"compliant": compliant}, failing_key="non_compliant")
     except Exception as e:

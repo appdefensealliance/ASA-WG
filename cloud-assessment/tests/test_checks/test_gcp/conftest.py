@@ -48,8 +48,6 @@ def mock_google_modules():
         "google.cloud.logging_v2.services",
         "google.cloud.logging_v2.services.config_service_v2",
         "google.cloud.monitoring_v3",
-        "google.cloud.dns",
-        "google.cloud.dns.client",
         "google.cloud.storage",
         "google.cloud.sql_v1beta4",
         "google.iam",
@@ -80,7 +78,6 @@ def mock_google_modules():
     gc.asset_v1 = sys.modules["google.cloud.asset_v1"]
     gc.logging_v2 = sys.modules["google.cloud.logging_v2"]
     gc.monitoring_v3 = sys.modules["google.cloud.monitoring_v3"]
-    gc.dns = sys.modules["google.cloud.dns"]
     gc.storage = sys.modules["google.cloud.storage"]
 
     yield mocks
