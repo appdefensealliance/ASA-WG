@@ -855,3 +855,25 @@ def test_region_where_every_service_of_a_check_failed_is_not_read(aws_session):
     result = _run(session, check, {"us-east-1": True, "sa-east-1": True})
     assert result.by_region["sa-east-1"]["verdict"] == "INC"
     assert current_ledger(session).states()["sa-east-1"] == "not_read"
+
+
+def test_lambda_only_scp_denial_makes_1_2_1_inc_where_the_region_was_read(tmp_path, aws_session,
+                                                                         patch_registry, monkeypatch):
+    """The finding's case, with the real checks: 5.4.1 reads sa-east-1, Lambda is SCP-denied there."""
+    from ada_cloud_audit.checks.aws.compute import check_lambda_runtimes
+    from ada_cloud_audit.checks.aws.storage import check_ebs_encryption
+
+    path = _list_file(tmp_path, [("1.2.1", "active"), ("5.4.1", "active")])
+    patch_registry({"1.2.1": check_lambda_runtimes, "5.4.1": check_ebs_encryption})
+    real_start = regions_mod.start_ledger
+    monkeypatch.setattr(regions_mod, "start_ledger",
+                        lambda s: real_start(s, offered={"us-east-1": True, "sa-east-1": True}))
+    lambda_scp = client_error("AccessDeniedException", scp_denied("lambda:ListFunctions"))
+    session = DenyingSession(aws_session, {("sa-east-1", "lambda"): lambda_scp})
+    plan = prepare_run(Provider.AWS, path)
+    runtimes, _ebs = run_checks(plan, session)
+    assert runtimes.verdict == Verdict.INCONCLUSIVE, runtimes.evidence
+    entry = runtimes.by_region["sa-east-1"]
+    assert entry["verdict"] == "INC"
+    assert entry["unread"][0].startswith("lambda:ListFunctions: AccessDeniedException")
+    assert build_report(plan, [runtimes, _ebs], ARGS).regions["sa-east-1"] == "checked"
