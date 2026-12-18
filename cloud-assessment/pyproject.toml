@@ -25,6 +25,7 @@ azure = [
     "azure-mgmt-keyvault>=10.0",
     # 7.0.0 dropped the diagnostic settings operation groups the checks use
     "azure-mgmt-monitor>=6.0.2,<7",
+    "azure-mgmt-mysqlflexibleservers>=1.0",
     "azure-mgmt-network>=25.0",
     "azure-mgmt-rdbms>=10.0",
     "azure-mgmt-redis>=14.0",

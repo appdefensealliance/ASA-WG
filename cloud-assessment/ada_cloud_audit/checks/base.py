@@ -56,7 +56,8 @@ def unread_label(err: BaseException, resource: str | None = None, service: str |
     """Name what could not be read: ``service:Operation: Code (resource)``.
 
     A botocore ClientError gives ``Operation: Code`` (with ``service:`` in front
-    when given); any other exception gives ``ExceptionType: message``.
+    when given); an Azure HttpResponseError gives ``HttpResponseError: status
+    code``; any other exception gives ``ExceptionType: message``.
     """
     response = getattr(err, "response", None)
     if isinstance(response, dict) and hasattr(err, "operation_name"):
@@ -64,7 +65,12 @@ def unread_label(err: BaseException, resource: str | None = None, service: str |
         prefix = f"{service}:" if service else ""
         label = f"{prefix}{err.operation_name}: {code}"
     else:
-        label = f"{type(err).__name__}: {' '.join(str(err).split())}".rstrip(": ")
+        status = getattr(err, "status_code", None)
+        code = getattr(getattr(err, "error", None), "code", None)
+        detail = " ".join(str(part) for part in (status, code) if isinstance(part, (int, str)))
+        if not detail:
+            detail = " ".join(str(err).split())
+        label = f"{type(err).__name__}: {detail}".rstrip(": ")
     return f"{label} ({resource})" if resource else label
 
 

@@ -42,6 +42,7 @@ def mock_azure_modules():
         "azure.mgmt.rdbms",
         "azure.mgmt.rdbms.postgresql_flexibleservers",
         "azure.mgmt.rdbms.mysql_flexibleservers",
+        "azure.mgmt.mysqlflexibleservers",
         "azure.keyvault",
         "azure.keyvault.keys",
         "azure.keyvault.secrets",
@@ -67,6 +68,7 @@ def mock_azure_modules():
     mgmt.sql = sys.modules["azure.mgmt.sql"]
     mgmt.web = sys.modules["azure.mgmt.web"]
     mgmt.rdbms = sys.modules["azure.mgmt.rdbms"]
+    mgmt.mysqlflexibleservers = sys.modules["azure.mgmt.mysqlflexibleservers"]
 
     rdbms = sys.modules["azure.mgmt.rdbms"]
     rdbms.postgresql_flexibleservers = sys.modules["azure.mgmt.rdbms.postgresql_flexibleservers"]

@@ -50,8 +50,8 @@ Data Factory:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
-from ada_cloud_audit.checks.azure.base import AzureSession
+from ada_cloud_audit.checks.base import make_result, unread_label
+from ada_cloud_audit.checks.azure.base import AzureSession, finding_result
 from ada_cloud_audit.models import RequirementResult, Verdict
 
 
@@ -72,6 +72,7 @@ def _check_pg_config(session: AzureSession, spec_id: str, title: str,
                              "No PostgreSQL Flexible Servers found")
 
         non_compliant = []
+        unread = []
         for server in servers:
             rg = server.id.split("/")[4]
             try:
@@ -82,14 +83,14 @@ def _check_pg_config(session: AzureSession, spec_id: str, title: str,
                         non_compliant.append(f"{server.name} ({param_name}={value})")
                 elif value.lower() != expected.lower():
                     non_compliant.append(f"{server.name} ({param_name}={value})")
-            except Exception:
-                non_compliant.append(f"{server.name} (unable to read {param_name})")
+            except Exception as e:
+                unread.append(unread_label(e, f"{server.name}: {param_name}"))
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             f"Non-compliant servers:\n" + "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {len(servers)} PostgreSQL servers are compliant")
+        return finding_result(
+            spec_id, title, non_compliant, unread,
+            fail_header="Non-compliant servers:",
+            pass_evidence=f"All {len(servers)} PostgreSQL servers are compliant",
+            unread_what=f"{param_name} on every PostgreSQL server")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 
@@ -146,23 +147,23 @@ def check_mysql_ssl(session: AzureSession) -> RequirementResult:
                 "Azure", Verdict.PASS, "No MySQL Flexible Servers found")
 
         non_compliant = []
+        unread = []
         for server in servers:
             rg = server.id.split("/")[4]
             try:
                 config = client.configurations.get(rg, server.name, "require_secure_transport")
                 if getattr(config, "value", "").lower() != "on":
                     non_compliant.append(server.name)
-            except Exception:
-                non_compliant.append(f"{server.name} (unable to check)")
+            except Exception as e:
+                unread.append(unread_label(e, server.name))
 
-        if non_compliant:
-            return make_result("6.3.2",
-                "Ensure 'Enforce SSL connection' is set to 'Enabled' for Standard MySQL Database Server",
-                "Azure", Verdict.FAIL,
-                "MySQL servers without SSL enforced:\n" + "\n".join(non_compliant))
-        return make_result("6.3.2",
+        return finding_result(
+            "6.3.2",
             "Ensure 'Enforce SSL connection' is set to 'Enabled' for Standard MySQL Database Server",
-            "Azure", Verdict.PASS, f"All {len(servers)} MySQL servers enforce SSL")
+            non_compliant, unread,
+            fail_header="MySQL servers without SSL enforced:",
+            pass_evidence=f"All {len(servers)} MySQL servers enforce SSL",
+            unread_what="require_secure_transport on every MySQL server")
     except Exception as e:
         return make_result("6.3.2",
             "Ensure 'Enforce SSL connection' is set to 'Enabled' for Standard MySQL Database Server",
@@ -183,6 +184,7 @@ def check_mysql_tls(session: AzureSession) -> RequirementResult:
                 "Azure", Verdict.PASS, "No MySQL Flexible Servers found")
 
         non_compliant = []
+        unread = []
         for server in servers:
             rg = server.id.split("/")[4]
             try:
@@ -190,17 +192,16 @@ def check_mysql_tls(session: AzureSession) -> RequirementResult:
                 value = getattr(config, "value", "")
                 if "TLSv1.2" not in value:
                     non_compliant.append(f"{server.name} (tls_version={value})")
-            except Exception:
-                non_compliant.append(f"{server.name} (unable to check)")
+            except Exception as e:
+                unread.append(unread_label(e, server.name))
 
-        if non_compliant:
-            return make_result("6.3.3",
-                "Ensure 'TLS Version' is set to 'TLSV1.2' for MySQL flexible Database Server",
-                "Azure", Verdict.FAIL,
-                "MySQL servers without TLS 1.2:\n" + "\n".join(non_compliant))
-        return make_result("6.3.3",
+        return finding_result(
+            "6.3.3",
             "Ensure 'TLS Version' is set to 'TLSV1.2' for MySQL flexible Database Server",
-            "Azure", Verdict.PASS, f"All {len(servers)} MySQL servers use TLS 1.2")
+            non_compliant, unread,
+            fail_header="MySQL servers without TLS 1.2:",
+            pass_evidence=f"All {len(servers)} MySQL servers use TLS 1.2",
+            unread_what="tls_version on every MySQL server")
     except Exception as e:
         return make_result("6.3.3",
             "Ensure 'TLS Version' is set to 'TLSV1.2' for MySQL flexible Database Server",
@@ -223,24 +224,22 @@ def check_sql_auditing(session: AzureSession) -> RequirementResult:
                 "Azure", Verdict.PASS, "No SQL Servers found")
 
         non_compliant = []
+        unread = []
         for server in servers:
             rg = server.id.split("/")[4]
             try:
                 policy = client.server_blob_auditing_policies.get(rg, server.name)
                 if getattr(policy, "state", "") != "Enabled":
                     non_compliant.append(server.name)
-            except Exception:
-                non_compliant.append(f"{server.name} (unable to check)")
+            except Exception as e:
+                unread.append(unread_label(e, server.name))
 
-        if non_compliant:
-            return make_result("6.15.1",
-                "Ensure that 'Auditing' is set to 'On'",
-                "Azure", Verdict.FAIL,
-                "SQL Servers without auditing:\n" + "\n".join(non_compliant))
-        return make_result("6.15.1",
-            "Ensure that 'Auditing' is set to 'On'",
-            "Azure", Verdict.PASS,
-            f"All {len(servers)} SQL Servers have auditing enabled")
+        return finding_result(
+            "6.15.1", "Ensure that 'Auditing' is set to 'On'",
+            non_compliant, unread,
+            fail_header="SQL Servers without auditing:",
+            pass_evidence=f"All {len(servers)} SQL Servers have auditing enabled",
+            unread_what="the auditing policy of every SQL Server")
     except Exception as e:
         return make_result("6.15.1",
             "Ensure that 'Auditing' is set to 'On'",
@@ -261,6 +260,7 @@ def check_sql_encryption(session: AzureSession) -> RequirementResult:
                 "Azure", Verdict.PASS, "No SQL Servers found")
 
         non_compliant = []
+        unread = []
         for server in servers:
             rg = server.id.split("/")[4]
             dbs = list(client.databases.list_by_server(rg, server.name))
@@ -271,17 +271,15 @@ def check_sql_encryption(session: AzureSession) -> RequirementResult:
                     tde = client.transparent_data_encryptions.get(rg, server.name, db.name, "current")
                     if getattr(tde, "state", "") != "Enabled":
                         non_compliant.append(f"{server.name}/{db.name}")
-                except Exception:
-                    non_compliant.append(f"{server.name}/{db.name} (unable to check)")
+                except Exception as e:
+                    unread.append(unread_label(e, f"{server.name}/{db.name}"))
 
-        if non_compliant:
-            return make_result("6.4.2",
-                "Ensure that 'Data encryption' is set to 'On' on a SQL Database",
-                "Azure", Verdict.FAIL,
-                "Databases without encryption:\n" + "\n".join(non_compliant))
-        return make_result("6.4.2",
-            "Ensure that 'Data encryption' is set to 'On' on a SQL Database",
-            "Azure", Verdict.PASS, "All SQL Databases have data encryption enabled")
+        return finding_result(
+            "6.4.2", "Ensure that 'Data encryption' is set to 'On' on a SQL Database",
+            non_compliant, unread,
+            fail_header="Databases without encryption:",
+            pass_evidence="All SQL Databases have data encryption enabled",
+            unread_what="the data encryption setting of every SQL Database")
     except Exception as e:
         return make_result("6.4.2",
             "Ensure that 'Data encryption' is set to 'On' on a SQL Database",
@@ -425,7 +423,9 @@ def check_mysql_entra_only_auth(session: AzureSession) -> RequirementResult:
     spec_id = "6.3.8"
     title = "Ensure Entra ID-Only Authentication is Enabled for MySQL Flexible Servers"
     try:
-        from azure.mgmt.rdbms.mysql_flexibleservers import MySQLManagementClient
+        # The Entra administrators operation group is in azure-mgmt-mysqlflexibleservers;
+        # azure-mgmt-rdbms has none for MySQL flexible servers.
+        from azure.mgmt.mysqlflexibleservers import MySQLManagementClient
 
         client = MySQLManagementClient(session.credential, session.subscription_id)
         servers = list(client.servers.list())
@@ -435,8 +435,8 @@ def check_mysql_entra_only_auth(session: AzureSession) -> RequirementResult:
                              "No MySQL Flexible Servers found")
 
         non_compliant = []
+        unread = []
         for server in servers:
-            # Check Azure AD administrators
             rg = server.id.split("/")[4]
             try:
                 admins = list(
@@ -444,15 +444,14 @@ def check_mysql_entra_only_auth(session: AzureSession) -> RequirementResult:
                 if not admins:
                     non_compliant.append(
                         f"{server.name} (no Entra ID admin configured)")
-            except Exception:
-                non_compliant.append(f"{server.name} (unable to check Entra admin)")
+            except Exception as e:
+                unread.append(unread_label(e, server.name))
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             "MySQL servers without Entra-only auth:\n" +
-                             "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {len(servers)} MySQL servers have Entra ID authentication configured")
+        return finding_result(
+            spec_id, title, non_compliant, unread,
+            fail_header="MySQL servers without Entra-only auth:",
+            pass_evidence=f"All {len(servers)} MySQL servers have Entra ID authentication configured",
+            unread_what="the Entra ID administrators of every MySQL server")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 
@@ -474,6 +473,7 @@ def check_sql_audit_retention(session: AzureSession) -> RequirementResult:
                              "No SQL Servers found")
 
         non_compliant = []
+        unread = []
         for server in servers:
             rg = server.id.split("/")[4]
             try:
@@ -486,15 +486,14 @@ def check_sql_audit_retention(session: AzureSession) -> RequirementResult:
                     # retention_days=0 means unlimited
                     non_compliant.append(
                         f"{server.name} (retention={retention} days, need >= 90)")
-            except Exception:
-                non_compliant.append(f"{server.name} (unable to check)")
+            except Exception as e:
+                unread.append(unread_label(e, server.name))
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             "SQL Servers with insufficient audit retention:\n" +
-                             "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {len(servers)} SQL Servers have audit retention >= 90 days")
+        return finding_result(
+            spec_id, title, non_compliant, unread,
+            fail_header="SQL Servers with insufficient audit retention:",
+            pass_evidence=f"All {len(servers)} SQL Servers have audit retention >= 90 days",
+            unread_what="the auditing policy of every SQL Server")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 
