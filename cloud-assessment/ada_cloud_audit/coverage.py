@@ -104,8 +104,12 @@ def format_coverage(report: CoverageReport) -> str:
         "|---|---|---|---|---|---|---|",
     ]
     for p in report.providers:
+        # No registry means the split is unknown, not zero automated.
+        automated, manual = (
+            (str(p.automated), str(p.manual)) if p.registry == REGISTRY_AVAILABLE else ("—", "—")
+        )
         lines.append(
-            f"| {p.display_name} | {p.active} | {p.automated} | {p.manual} "
+            f"| {p.display_name} | {p.active} | {automated} | {manual} "
             f"| {p.retired} | {p.parked} | {p.registry} |"
         )
     if report.warnings:

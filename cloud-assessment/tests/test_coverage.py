@@ -69,6 +69,20 @@ def test_unavailable_registry_label():
     assert "registry unavailable" in format_coverage(report)
 
 
+def test_unavailable_registry_renders_dashes_not_zero():
+    req_list = load_requirement_list()
+    regs, parked, _ = current_registries()
+    report = build_coverage(req_list, regs, parked, {"aws", "gcp"})
+    azure = _row(report, "azure")
+    lines = format_coverage(report).splitlines()
+    azure_line = next(ln for ln in lines if ln.startswith("| Azure "))
+    cells = [c.strip() for c in azure_line.strip("|").split("|")]
+    assert cells[2] == "—" and cells[3] == "—"
+    assert cells[1] == str(azure.active)
+    aws_line = next(ln for ln in lines if ln.startswith("| AWS "))
+    assert "—" not in aws_line
+
+
 def test_unsupported_provider_label():
     req_list = _fixture_list()
     report = build_coverage(req_list, {"aws": {}}, {}, {"aws", "azure"})
@@ -100,7 +114,8 @@ def test_registry_errors_wrong_provider():
 
 
 def test_real_registry_has_no_errors():
-    regs, parked, _ = current_registries()
+    regs, parked, available = current_registries()
+    assert available == {"aws", "azure", "gcp"}
     assert registry_errors(load_requirement_list(), regs, parked) == []
 
 
