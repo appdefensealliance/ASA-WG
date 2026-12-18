@@ -460,3 +460,271 @@ def test_no_subscribed_topic_is_fail():
     session = _account_with_pattern(GUIDE_PATTERNS["3.9.4"], subscribed=(False, False))
     result = _check_for("3.9.4")(session)
     assert result.verdict == Verdict.FAIL and "subscriber" in result.evidence
+
+
+# --- 3.11.18: web front-end access logging (REQ-026, REQ-031) ---
+
+from ada_cloud_audit.checks.aws.logging import check_web_frontend_logging  # noqa: E402
+from ada_cloud_audit.checks.aws.regions import start_ledger  # noqa: E402
+from ada_cloud_audit.checks.base import GLOBAL  # noqa: E402
+from tests.aws_fakes import DenyingSession, identity_denied, scp_denied  # noqa: E402
+
+FRONTEND_REGIONS = {"us-east-1": True, "sa-east-1": True}
+LOG_ARN = "arn:aws:logs:sa-east-1:123456789012:log-group:access"
+
+
+def _frontend_session(region="us-east-1"):
+    session = boto3.Session(region_name=region)
+    start_ledger(session, offered=dict(FRONTEND_REGIONS))
+    return session
+
+
+def _distribution(session, ref, logged):
+    config = {
+        "CallerReference": ref, "Comment": "", "Enabled": True,
+        "Origins": {"Quantity": 1, "Items": [{
+            "Id": "o1", "DomainName": "origin.s3.amazonaws.com",
+            "S3OriginConfig": {"OriginAccessIdentity": ""}}]},
+        "DefaultCacheBehavior": {
+            "TargetOriginId": "o1", "ViewerProtocolPolicy": "allow-all", "MinTTL": 0,
+            "ForwardedValues": {"QueryString": False, "Cookies": {"Forward": "none"}},
+            "TrustedSigners": {"Enabled": False, "Quantity": 0}},
+    }
+    if logged:
+        config["Logging"] = {"Enabled": True, "IncludeCookies": False,
+                             "Bucket": "logs.s3.amazonaws.com", "Prefix": "cf/"}
+    dist = session.client("cloudfront").create_distribution(DistributionConfig=config)["Distribution"]
+    return dist["Id"], dist["ARN"]
+
+
+def _subnets(session, region):
+    ec2 = session.client("ec2", region_name=region)
+    vpc = ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+    return [
+        ec2.create_subnet(VpcId=vpc, CidrBlock=f"10.0.{i}.0/24",
+                          AvailabilityZone=f"{region}{zone}")["Subnet"]["SubnetId"]
+        for i, zone in ((1, "a"), (2, "b"))
+    ]
+
+
+def _load_balancer(session, region, name, lb_type="application", logged=False, subnets=None):
+    elbv2 = session.client("elbv2", region_name=region)
+    subnets = subnets or _subnets(session, region)
+    arn = elbv2.create_load_balancer(Name=name, Subnets=subnets, Type=lb_type)[
+        "LoadBalancers"][0]["LoadBalancerArn"]
+    if logged:
+        elbv2.modify_load_balancer_attributes(LoadBalancerArn=arn, Attributes=[
+            {"Key": "access_logs.s3.enabled", "Value": "true"},
+            {"Key": "access_logs.s3.bucket", "Value": "lb-logs"}])
+    return arn
+
+
+def _rest_stage(session, region, name, logged):
+    apigw = session.client("apigateway", region_name=region)
+    api = apigw.create_rest_api(name=name)["id"]
+    root = apigw.get_resources(restApiId=api)["items"][0]["id"]
+    apigw.put_method(restApiId=api, resourceId=root, httpMethod="GET", authorizationType="NONE")
+    apigw.put_integration(restApiId=api, resourceId=root, httpMethod="GET", type="MOCK")
+    deployment = apigw.create_deployment(restApiId=api)["id"]
+    apigw.create_stage(restApiId=api, stageName="prod", deploymentId=deployment)
+    if logged:
+        apigw.update_stage(restApiId=api, stageName="prod", patchOperations=[
+            {"op": "replace", "path": "/accessLogSettings/destinationArn", "value": LOG_ARN},
+            {"op": "replace", "path": "/accessLogSettings/format", "value": "$context.requestId"}])
+    return api, f"arn:aws:apigateway:{region}::/restapis/{api}/stages/prod"
+
+
+def _http_stage(session, region, name, logged, protocol="HTTP"):
+    apigw = session.client("apigatewayv2", region_name=region)
+    extra = {"RouteSelectionExpression": "$request.body.action"} if protocol == "WEBSOCKET" else {}
+    api = apigw.create_api(Name=name, ProtocolType=protocol, **extra)["ApiId"]
+    settings = {"AccessLogSettings": {"DestinationArn": LOG_ARN, "Format": "$context.requestId"}}
+    apigw.create_stage(ApiId=api, StageName="live", **(settings if logged else {}))
+    return api, f"arn:aws:apigateway:{region}::/apis/{api}/stages/live"
+
+
+@mock_aws
+def test_web_frontend_all_logged_passes():
+    session = _frontend_session()
+    _distribution(session, "ref-1", logged=True)
+    _load_balancer(session, "sa-east-1", "alb-logged", logged=True)
+    _load_balancer(session, "us-east-1", "gwlb", lb_type="gateway")  # no access logs: skipped
+    _rest_stage(session, "sa-east-1", "rest-logged", logged=True)
+    _http_stage(session, "us-east-1", "http-logged", logged=True)
+    _http_stage(session, "us-east-1", "ws-logged", logged=True, protocol="WEBSOCKET")
+    result = check_web_frontend_logging(session)
+    assert result.spec_id == "3.11.18"
+    assert result.verdict == Verdict.PASS, result.evidence
+    assert result.by_region[GLOBAL]["resources_checked"] == 1
+    assert result.by_region["sa-east-1"]["resources_checked"] == 2
+    assert result.by_region["us-east-1"]["resources_checked"] == 2
+
+
+@mock_aws
+def test_web_frontend_nothing_deployed_passes():
+    assert check_web_frontend_logging(_frontend_session()).verdict == Verdict.PASS
+
+
+@mock_aws
+def test_web_frontend_lb_other_region():
+    session = _frontend_session("us-east-1")
+    arn = _load_balancer(session, "sa-east-1", "alb-unlogged")
+    result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["sa-east-1"]["failing"] == [arn]
+    assert result.by_region["us-east-1"]["verdict"] == "P"
+    assert arn in result.evidence
+
+
+@mock_aws
+def test_web_frontend_same_verdict_whatever_start_region():
+    first = _frontend_session("us-east-1")
+    arn = _load_balancer(first, "sa-east-1", "alb-unlogged")
+    verdicts = set()
+    for region in ("us-east-1", "sa-east-1", "eu-west-1"):
+        result = check_web_frontend_logging(_frontend_session(region))
+        verdicts.add(result.verdict)
+        assert result.by_region["sa-east-1"]["failing"] == [arn]
+    assert verdicts == {Verdict.FAIL}
+
+
+@mock_aws
+def test_web_frontend_nlb_without_logs_fails():
+    session = _frontend_session()
+    arn = _load_balancer(session, "us-east-1", "nlb-unlogged", lb_type="network")
+    result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["us-east-1"]["failing"] == [arn]
+
+
+@mock_aws
+def test_web_frontend_api_gateway_stage_fails():
+    session = _frontend_session()
+    _rest_stage(session, "sa-east-1", "rest-logged", logged=True)
+    _, rest_arn = _rest_stage(session, "sa-east-1", "rest-unlogged", logged=False)
+    _, http_arn = _http_stage(session, "us-east-1", "http-unlogged", logged=False)
+    _, ws_arn = _http_stage(session, "us-east-1", "ws-unlogged", logged=False, protocol="WEBSOCKET")
+    result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["sa-east-1"]["failing"] == [rest_arn]
+    assert sorted(result.by_region["us-east-1"]["failing"]) == sorted([http_arn, ws_arn])
+
+
+@mock_aws
+def test_web_frontend_cloudfront_without_logging_fails():
+    session = _frontend_session()
+    _distribution(session, "ref-logged", logged=True)
+    _, arn = _distribution(session, "ref-unlogged", logged=False)
+    result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region[GLOBAL]["failing"] == [arn]
+
+
+def _deny_where(key, value, code, operation):
+    def rule(params):
+        if params.get(key) == value:
+            return client_error(code, "denied", operation)
+    return rule
+
+
+@mock_aws
+def test_web_frontend_unreadable_distribution_is_inc():
+    session = _frontend_session()
+    dist_id, arn = _distribution(session, "ref-opaque", logged=True)
+    with failing_calls({"GetDistribution": _deny_where("Id", dist_id, "AccessDenied", "GetDistribution")}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region[GLOBAL]["unread"] == [f"cloudfront:GetDistribution: AccessDenied ({arn})"]
+
+
+@mock_aws
+def test_web_frontend_unreadable_distribution_beside_unlogged_one_is_fail():
+    session = _frontend_session()
+    dist_id, opaque = _distribution(session, "ref-opaque", logged=True)
+    _, unlogged = _distribution(session, "ref-unlogged", logged=False)
+    with failing_calls({"GetDistribution": _deny_where("Id", dist_id, "AccessDenied", "GetDistribution")}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region[GLOBAL]["failing"] == [unlogged]
+    assert opaque in result.evidence and "AccessDenied" in result.evidence
+
+
+@mock_aws
+def test_web_frontend_distribution_list_error_is_inc_not_fail():
+    session = _frontend_session()
+    with failing_calls({"ListDistributions": client_error("AccessDenied", "denied", "ListDistributions")}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region[GLOBAL]["verdict"] == "INC"
+    assert "ListDistributions: AccessDenied" in result.by_region[GLOBAL]["unread"][0]
+
+
+@mock_aws
+def test_web_frontend_unreadable_lb_attributes_beside_unlogged_lb_is_fail():
+    session = _frontend_session()
+    subnets = _subnets(session, "sa-east-1")
+    opaque = _load_balancer(session, "sa-east-1", "alb-opaque", logged=True, subnets=subnets)
+    unlogged = _load_balancer(session, "sa-east-1", "alb-unlogged", subnets=subnets)
+    rule = _deny_where("LoadBalancerArn", opaque, "AccessDenied", "DescribeLoadBalancerAttributes")
+    with failing_calls({"DescribeLoadBalancerAttributes": rule}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    entry = result.by_region["sa-east-1"]
+    assert entry["failing"] == [unlogged]
+    assert entry["unread"] == [f"elbv2:DescribeLoadBalancerAttributes: AccessDenied ({opaque})"]
+
+
+@mock_aws
+def test_web_frontend_unreadable_lb_attributes_alone_is_inc():
+    session = _frontend_session()
+    opaque = _load_balancer(session, "sa-east-1", "alb-opaque", logged=True)
+    rule = _deny_where("LoadBalancerArn", opaque, "AccessDenied", "DescribeLoadBalancerAttributes")
+    with failing_calls({"DescribeLoadBalancerAttributes": rule}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region["sa-east-1"]["verdict"] == "INC"
+
+
+@mock_aws
+def test_web_frontend_lb_list_error_is_region_inc_not_fail():
+    session = _frontend_session()
+    error = client_error("AccessDenied", "denied", "DescribeLoadBalancers")
+    with failing_calls({"DescribeLoadBalancers": error}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    for region in FRONTEND_REGIONS:
+        assert result.by_region[region]["verdict"] == "INC"
+        assert "DescribeLoadBalancers: AccessDenied" in result.by_region[region]["unread"][0]
+
+
+@mock_aws
+def test_web_frontend_unreadable_api_stages_are_unread():
+    session = _frontend_session()
+    rest_api, _ = _rest_stage(session, "sa-east-1", "rest-opaque", logged=True)
+    http_api, _ = _http_stage(session, "sa-east-1", "http-opaque", logged=True)
+    with failing_calls({"GetStages": lambda params: client_error("AccessDenied", "denied", "GetStages")}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert sorted(result.by_region["sa-east-1"]["unread"]) == sorted([
+        f"apigateway:GetStages: AccessDenied (arn:aws:apigateway:sa-east-1::/restapis/{rest_api})",
+        f"apigatewayv2:GetStages: AccessDenied (arn:aws:apigateway:sa-east-1::/apis/{http_api})",
+    ])
+
+
+def test_web_frontend_identity_denied_region_is_inc(aws_session):
+    error = client_error("AccessDenied", identity_denied("elasticloadbalancing:DescribeLoadBalancers"))
+    session = DenyingSession(aws_session, {"sa-east-1": error})
+    start_ledger(session, offered=dict(FRONTEND_REGIONS))
+    result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region["sa-east-1"]["verdict"] == "INC"
+    assert result.by_region["us-east-1"]["verdict"] == "P"
+
+
+def test_web_frontend_scp_denied_region_is_skipped(aws_session):
+    error = client_error("AccessDenied", scp_denied("elasticloadbalancing:DescribeLoadBalancers"))
+    session = DenyingSession(aws_session, {"sa-east-1": error})
+    start_ledger(session, offered=dict(FRONTEND_REGIONS))
+    result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.PASS
+    assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}

@@ -25,8 +25,18 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import finding_result, get_credential_report, make_result, unread_label
+from ada_cloud_audit.checks.base import (
+    RegionResult,
+    finding_result,
+    get_credential_report,
+    make_result,
+    run_multi_region,
+    unread_label,
+    unread_note,
+)
 from ada_cloud_audit.models import Verdict
+
+ROOT_USE_WINDOW_DAYS = 90
 
 
 def _parse_time(value: str, what: str, unread: list[str]):
@@ -370,56 +380,58 @@ def check_credentials_unused(session: boto3.Session) -> "RequirementResult":
         )
 
 
+_ROOT_USE_FIELDS = ("password_last_used", "access_key_1_last_used_date", "access_key_2_last_used_date")
+# Credential-report values that record no use: never used, no such credential, or not tracked.
+_NO_USE_VALUES = ("", "N/A", "no_information", "not_supported")
+
+
 def check_root_usage(session: boto3.Session) -> "RequirementResult":
-    """ADA 2.11.1: Eliminate use of the 'root' user for administrative and daily tasks."""
+    """ADA 2.11.1: Eliminate use of the 'root' user for administrative and daily tasks.
+
+    Reads the ``<root_account>`` row of the credential report, as the guide
+    does: the root user fails if its password or either access key was used
+    within ``ROOT_USE_WINDOW_DAYS`` days of the run.
+    """
+    title = "Eliminate use of the 'root' user for administrative and daily tasks"
     try:
         report = get_credential_report(session)
-        root_row = None
-        for row in report:
-            if row.get("user") == "<root_account>":
-                root_row = row
-                break
+    except ClientError as err:
+        unread = [unread_label(err, service="iam")]
+        return make_result("2.11.1", title, "AWS", Verdict.INCONCLUSIVE,
+                           "Could not read the credential report" + unread_note(unread),
+                           {"unread": unread})
 
-        if root_row is None:
-            return make_result(
-                "2.11.1",
-                "Eliminate use of the 'root' user for administrative and daily tasks",
-                "AWS",
-                Verdict.INCONCLUSIVE,
-                "Could not find root account in credential report",
-            )
+    root_row = next((row for row in report if row.get("user") == "<root_account>"), None)
+    if root_row is None:
+        unread = ["credential report: no <root_account> row"]
+        return make_result("2.11.1", title, "AWS", Verdict.INCONCLUSIVE,
+                           "Could not find the <root_account> row in the credential report"
+                           + unread_note(unread), {"unread": unread})
 
-        pwd_last_used = root_row.get("password_last_used", "N/A")
-        key1_last_used = root_row.get("access_key_1_last_used_date", "N/A")
-        key2_last_used = root_row.get("access_key_2_last_used_date", "N/A")
+    now = datetime.now(timezone.utc)
+    window = timedelta(days=ROOT_USE_WINDOW_DAYS)
+    values = {name: root_row.get(name) for name in _ROOT_USE_FIELDS}
+    recent: list[str] = []
+    unread: list[str] = []
+    for name, value in values.items():
+        if value is None:
+            unread.append(f"<root_account> {name}: missing from the credential report")
+        elif value.strip() not in _NO_USE_VALUES:
+            used = _parse_time(value, f"<root_account> {name}", unread)
+            if used is not None and now - used <= window:
+                recent.append(f"{name}: {value}")
 
-        evidence = (
-            f"Root password last used: {pwd_last_used}\n"
-            f"Root access key 1 last used: {key1_last_used}\n"
-            f"Root access key 2 last used: {key2_last_used}"
-        )
-
-        return make_result(
-            "2.11.1",
-            "Eliminate use of the 'root' user for administrative and daily tasks",
-            "AWS",
-            Verdict.INCONCLUSIVE,
-            f"Manual review required. {evidence}\n"
-            "Verify root account is not being used for daily tasks.",
-            {
-                "password_last_used": pwd_last_used,
-                "access_key_1_last_used_date": key1_last_used,
-                "access_key_2_last_used_date": key2_last_used,
-            },
-        )
-    except ClientError as e:
-        return make_result(
-            "2.11.1",
-            "Eliminate use of the 'root' user for administrative and daily tasks",
-            "AWS",
-            Verdict.INCONCLUSIVE,
-            f"Error checking root usage: {e}",
-        )
+    since = (now - window).date().isoformat()
+    listed = "\n".join(f"{name}: {value}" for name, value in values.items())
+    return finding_result(
+        "2.11.1", title, "AWS", recent, unread,
+        fail_evidence=f"The root user was used within the last {ROOT_USE_WINDOW_DAYS} days "
+        f"(since {since}; run date {now.date().isoformat()}):\n" + "\n".join(recent),
+        pass_evidence=f"The root user was not used within the last {ROOT_USE_WINDOW_DAYS} days "
+        f"(since {since}):\n{listed}",
+        unread_what=f"every root last-use date; none of those read is within the last "
+        f"{ROOT_USE_WINDOW_DAYS} days",
+        details={**values, "window_days": ROOT_USE_WINDOW_DAYS}, failing_key="recent_use")
 
 
 def check_root_mfa(session: boto3.Session) -> "RequirementResult":
@@ -638,55 +650,172 @@ def check_access_analyzer(session: boto3.Session) -> "RequirementResult":
     )
 
 
-def check_resource_policy_principal(session: boto3.Session) -> "RequirementResult":
-    """ADA 2.7.8: Ensure AWS resource policies do not allow unrestricted access using Principal *."""
-    import json as _json
+def _is_wildcard_principal(principal) -> bool:
+    """True for "*", or a principal map with "*" as (or among) a value: {"AWS": "*"}, {"AWS": [..., "*"]}."""
+    if principal == "*":
+        return True
+    if isinstance(principal, dict):
+        for value in principal.values():
+            if value == "*" or (isinstance(value, list) and "*" in value):
+                return True
+    return False
 
-    s3 = session.client("s3")
-    findings = []
 
-    # Check S3 bucket policies
+def _wildcard_grants(policy_text: str) -> tuple[bool, bool]:
+    """(unconditioned, conditioned): does the policy allow a wildcard principal without / with a Condition.
+
+    Raises ValueError if the policy is not a JSON policy document.
+    """
+    import json
+
     try:
-        buckets = s3.list_buckets().get("Buckets", [])
-        for bucket in buckets:
-            name = bucket["Name"]
-            try:
-                policy_str = s3.get_bucket_policy(Bucket=name)["Policy"]
-                policy = _json.loads(policy_str)
-                for stmt in policy.get("Statement", []):
-                    if stmt.get("Effect") != "Allow":
-                        continue
-                    principal = stmt.get("Principal", "")
-                    is_wildcard = (
-                        principal == "*"
-                        or (isinstance(principal, dict) and principal.get("AWS") == "*")
-                    )
-                    if is_wildcard and not stmt.get("Condition"):
-                        findings.append(f"S3 bucket '{name}': Allow Principal * without conditions")
-            except ClientError as e:
-                if e.response["Error"]["Code"] != "NoSuchBucketPolicy":
-                    pass
-    except ClientError:
-        findings.append("S3: Unable to list buckets (access denied)")
+        policy = json.loads(policy_text)
+    except (TypeError, ValueError):
+        raise ValueError("policy is not valid JSON") from None
+    statements = policy.get("Statement", []) if isinstance(policy, dict) else None
+    if isinstance(statements, dict):
+        statements = [statements]
+    if not isinstance(statements, list) or not all(isinstance(st, dict) for st in statements):
+        raise ValueError("policy has no readable Statement list")
+    unconditioned = conditioned = False
+    for stmt in statements:
+        if stmt.get("Effect") != "Allow" or not _is_wildcard_principal(stmt.get("Principal")):
+            continue
+        if stmt.get("Condition"):
+            conditioned = True
+        else:
+            unconditioned = True
+    return unconditioned, conditioned
 
-    if not findings:
-        return make_result(
-            "2.7.8",
-            'Ensure AWS resource policies do not allow unrestricted access using "Principal": "*"',
-            "AWS",
-            Verdict.INCONCLUSIVE,
-            "S3 bucket policies checked — no unrestricted Principal found. "
-            "Manual review required for SQS, SNS, and Lambda resource policies.",
-        )
-    else:
-        return make_result(
-            "2.7.8",
-            'Ensure AWS resource policies do not allow unrestricted access using "Principal": "*"',
-            "AWS",
-            Verdict.FAIL,
-            "Resource policies with unrestricted Principal *:\n" + "\n".join(findings),
-            {"findings": findings},
-        )
+
+class _PolicyScan:
+    """Resource policies read in one region (or the global part) and what they grant."""
+
+    def __init__(self) -> None:
+        self.checked = 0
+        self.failing: list[str] = []
+        self.conditioned: list[str] = []
+        self.unread: list[str] = []
+
+    def unreadable(self, label: str) -> None:
+        """A resource whose policy could not be read."""
+        self.checked += 1
+        self.unread.append(label)
+
+    def add(self, arn: str, policy_text: str | None) -> None:
+        """Assess one resource's policy (None or "" means the resource has none)."""
+        self.checked += 1
+        if not policy_text:
+            return
+        try:
+            unconditioned, conditioned = _wildcard_grants(policy_text)
+        except ValueError as err:
+            self.unread.append(f"{arn}: {err}")
+            return
+        if unconditioned:
+            self.failing.append(arn)
+        if conditioned:
+            self.conditioned.append(arn)
+
+    def result(self, kinds: str) -> RegionResult:
+        """F if any unconditioned wildcard; else INC on conditioned wildcards or unread data; else P."""
+        lines = []
+        if self.failing:
+            lines.append('Allow "Principal": "*" without a Condition: ' + ", ".join(self.failing))
+        if self.conditioned:
+            lines.append('Allow "Principal": "*" with a Condition (condition adequacy needs manual '
+                         "review): " + ", ".join(self.conditioned))
+        if self.unread:
+            lines.append("Could not read: " + "; ".join(self.unread))
+        if not lines:
+            lines.append(f'No {kinds} policy allows "Principal": "*" ({self.checked} resources checked)')
+        if self.failing:
+            verdict = Verdict.FAIL
+        elif self.conditioned or self.unread:
+            verdict = Verdict.INCONCLUSIVE
+        else:
+            verdict = Verdict.PASS
+        details = {"conditioned_wildcards": list(self.conditioned)} if self.conditioned else {}
+        return RegionResult(verdict, "\n".join(lines), self.checked, list(self.failing),
+                            list(self.unread), details)
+
+
+def check_resource_policy_principal(session: boto3.Session) -> "RequirementResult":
+    """ADA 2.7.8: Ensure AWS resource policies do not allow unrestricted access using Principal *.
+
+    The guide's four resource types: S3 bucket policies (global part), and SQS
+    queue, SNS topic and Lambda function policies in every enabled region. An
+    Allow statement for a wildcard principal fails without a Condition; with
+    one, the guide asks for manual review of the condition, so the resource is
+    listed in ``conditioned_wildcards`` and the part is INC unless it fails.
+    """
+
+    def _check_s3(session: boto3.Session) -> RegionResult:
+        s3 = session.client("s3")
+        scan = _PolicyScan()
+        # A page size keeps ListBuckets paginated, which AWS requires above the default bucket quota.
+        for page in s3.get_paginator("list_buckets").paginate(PaginationConfig={"PageSize": 1000}):
+            for bucket in page.get("Buckets", []):
+                arn = f"arn:aws:s3:::{bucket['Name']}"
+                try:
+                    policy = s3.get_bucket_policy(Bucket=bucket["Name"])["Policy"]
+                except ClientError as err:
+                    if err.response.get("Error", {}).get("Code") != "NoSuchBucketPolicy":
+                        scan.unreadable(unread_label(err, arn, "s3"))
+                        continue
+                    policy = None
+                scan.add(arn, policy)
+        return scan.result("S3 bucket")
+
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
+        scan = _PolicyScan()
+
+        sqs = session.client("sqs", region_name=region)
+        # Without MaxResults (the page size) ListQueues returns at most 1,000 queues and no NextToken.
+        for page in sqs.get_paginator("list_queues").paginate(PaginationConfig={"PageSize": 1000}):
+            for url in page.get("QueueUrls", []):
+                try:
+                    attrs = sqs.get_queue_attributes(
+                        QueueUrl=url, AttributeNames=["Policy", "QueueArn"])["Attributes"]
+                except ClientError as err:
+                    scan.unreadable(unread_label(err, url, "sqs"))
+                    continue
+                scan.add(attrs.get("QueueArn") or url, attrs.get("Policy"))
+
+        sns = session.client("sns", region_name=region)
+        for page in sns.get_paginator("list_topics").paginate():
+            for topic in page.get("Topics", []):
+                arn = topic["TopicArn"]
+                try:
+                    attrs = sns.get_topic_attributes(TopicArn=arn)["Attributes"]
+                except ClientError as err:
+                    scan.unreadable(unread_label(err, arn, "sns"))
+                    continue
+                scan.add(arn, attrs.get("Policy"))
+
+        lam = session.client("lambda", region_name=region)
+        for page in lam.get_paginator("list_functions").paginate():
+            for fn in page.get("Functions", []):
+                arn = fn.get("FunctionArn") or fn["FunctionName"]
+                try:
+                    policy = lam.get_policy(FunctionName=arn)["Policy"]
+                except ClientError as err:
+                    if err.response.get("Error", {}).get("Code") != "ResourceNotFoundException":
+                        scan.unreadable(unread_label(err, arn, "lambda"))
+                        continue
+                    policy = None
+                scan.add(arn, policy)
+
+        return scan.result("SQS queue, SNS topic or Lambda function")
+
+    return run_multi_region(
+        session,
+        "2.7.8",
+        'Ensure AWS resource policies do not allow unrestricted access using "Principal": "*"',
+        "AWS",
+        _check_region,
+        global_check=_check_s3,
+    )
 
 
 def check_iam_mfa_all_users(session: boto3.Session) -> "RequirementResult":

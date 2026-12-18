@@ -18,7 +18,15 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import finding_result, make_result, unread_label, unread_note
+from ada_cloud_audit.checks.base import (
+    RegionResult,
+    finding_result,
+    make_result,
+    region_result,
+    run_multi_region,
+    unread_label,
+    unread_note,
+)
 from ada_cloud_audit.models import Verdict
 
 
@@ -570,71 +578,108 @@ def check_cloudtrail_all_regions(session: boto3.Session) -> "RequirementResult":
 
 
 def check_web_frontend_logging(session: boto3.Session) -> "RequirementResult":
-    """ADA 3.11.15: Ensure all AWS-managed web front-end services have access logging enabled."""
-    findings = []
-    services_checked = []
+    """ADA 3.11.18: Ensure all AWS-managed web front-end services have access logging enabled.
 
-    # Check CloudFront distributions
-    try:
+    CloudFront distributions are global (``DistributionConfig.Logging.Enabled``).
+    In every enabled region: Application and Network Load Balancers
+    (``access_logs.s3.enabled``; Gateway Load Balancers have no access logs and
+    are skipped), REST API stages (``accessLogSettings.destinationArn``) and
+    HTTP and WebSocket API stages (``AccessLogSettings.DestinationArn``). A
+    resource whose settings could not be read is unread; the others are still
+    assessed. An error listing a resource type is left to ``run_multi_region``.
+    """
+
+    def _summary(kinds: str, none_found: str, checked: int, failing: list[str], unread: list[str]) -> str:
+        lines = []
+        if failing:
+            lines.append(f"{kinds} without access logging: " + ", ".join(failing))
+        if unread:
+            lines.append("Could not read: " + "; ".join(unread))
+        if not lines:
+            lines.append(f"All {checked} {kinds} have access logging enabled" if checked else none_found)
+        return "\n".join(lines)
+
+    def _check_cloudfront(session: boto3.Session) -> RegionResult:
         cf = session.client("cloudfront")
-        dists = cf.list_distributions()
-        items = dists.get("DistributionList", {}).get("Items", [])
-        services_checked.append("CloudFront")
-        for dist in items:
-            dist_id = dist["Id"]
-            domain = dist.get("DomainName", "")
-            logging_cfg = dist.get("DefaultCacheBehavior", {})
-            # Need full config for logging
-            try:
-                full = cf.get_distribution(Id=dist_id)
-                log_enabled = full["Distribution"]["DistributionConfig"].get("Logging", {}).get("Enabled", False)
-                if not log_enabled:
-                    findings.append(f"CloudFront {dist_id} ({domain}): access logging disabled")
-            except ClientError:
-                findings.append(f"CloudFront {dist_id}: unable to check logging config")
-    except ClientError:
-        findings.append("CloudFront: unable to list distributions")
-
-    # Check ALB/NLB
-    try:
-        elbv2 = session.client("elbv2")
-        paginator = elbv2.get_paginator("describe_load_balancers")
-        services_checked.append("ELBv2")
-        for page in paginator.paginate():
-            for lb in page["LoadBalancers"]:
-                lb_arn = lb["LoadBalancerArn"]
-                lb_name = lb.get("LoadBalancerName", "")
+        failing: list[str] = []
+        unread: list[str] = []
+        checked = 0
+        for page in cf.get_paginator("list_distributions").paginate():
+            for dist in page.get("DistributionList", {}).get("Items", []):
+                checked += 1
+                ref = dist.get("ARN") or dist["Id"]
                 try:
-                    attrs = elbv2.describe_load_balancer_attributes(LoadBalancerArn=lb_arn)
-                    log_enabled = False
-                    for attr in attrs.get("Attributes", []):
-                        if attr["Key"] == "access_logs.s3.enabled" and attr["Value"] == "true":
-                            log_enabled = True
-                    if not log_enabled:
-                        findings.append(f"{lb.get('Type', 'LB')} {lb_name}: access logging disabled")
-                except ClientError:
-                    findings.append(f"LB {lb_name}: unable to check attributes")
-    except ClientError:
-        findings.append("ELBv2: unable to list load balancers")
+                    config = cf.get_distribution(Id=dist["Id"])["Distribution"]["DistributionConfig"]
+                except ClientError as err:
+                    unread.append(unread_label(err, ref, "cloudfront"))
+                    continue
+                if not config.get("Logging", {}).get("Enabled", False):
+                    failing.append(ref)
+        summary = _summary("CloudFront distributions", "No CloudFront distributions found",
+                           checked, failing, unread)
+        return region_result(summary, checked, failing, unread)
 
-    if not findings:
-        return make_result(
-            "3.11.18",
-            "Ensure all AWS-managed web front-end services have access logging enabled",
-            "AWS",
-            Verdict.INCONCLUSIVE,
-            f"Services checked ({', '.join(services_checked)}): no issues found. "
-            "Manual review required for API Gateway stages.",
-            {"services_checked": services_checked},
-        )
-    else:
-        return make_result(
-            "3.11.18",
-            "Ensure all AWS-managed web front-end services have access logging enabled",
-            "AWS",
-            Verdict.FAIL,
-            "Web front-end services without access logging:\n" + "\n".join(findings),
-            {"findings": findings, "services_checked": services_checked},
-        )
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
+        failing: list[str] = []
+        unread: list[str] = []
+        counts = {"load_balancers": 0, "rest_api_stages": 0, "http_websocket_api_stages": 0}
 
+        elbv2 = session.client("elbv2", region_name=region)
+        for page in elbv2.get_paginator("describe_load_balancers").paginate():
+            for lb in page.get("LoadBalancers", []):
+                if lb.get("Type") == "gateway":
+                    continue
+                counts["load_balancers"] += 1
+                arn = lb["LoadBalancerArn"]
+                try:
+                    attrs = elbv2.describe_load_balancer_attributes(LoadBalancerArn=arn)["Attributes"]
+                except ClientError as err:
+                    unread.append(unread_label(err, arn, "elbv2"))
+                    continue
+                if not any(a.get("Key") == "access_logs.s3.enabled" and a.get("Value") == "true"
+                           for a in attrs):
+                    failing.append(arn)
 
+        rest = session.client("apigateway", region_name=region)
+        for page in rest.get_paginator("get_rest_apis").paginate():
+            for api in page.get("items", []):
+                api_arn = f"arn:aws:apigateway:{region}::/restapis/{api['id']}"
+                try:
+                    stages = rest.get_stages(restApiId=api["id"]).get("item", [])
+                except ClientError as err:
+                    unread.append(unread_label(err, api_arn, "apigateway"))
+                    continue
+                for stage in stages:
+                    counts["rest_api_stages"] += 1
+                    if not stage.get("accessLogSettings", {}).get("destinationArn"):
+                        failing.append(f"{api_arn}/stages/{stage['stageName']}")
+
+        http = session.client("apigatewayv2", region_name=region)
+        for page in http.get_paginator("get_apis").paginate():
+            for api in page.get("Items", []):
+                api_arn = f"arn:aws:apigateway:{region}::/apis/{api['ApiId']}"
+                try:
+                    stages = [stage for stage_page in http.get_paginator("get_stages").paginate(
+                        ApiId=api["ApiId"]) for stage in stage_page.get("Items", [])]
+                except ClientError as err:
+                    unread.append(unread_label(err, api_arn, "apigatewayv2"))
+                    continue
+                for stage in stages:
+                    counts["http_websocket_api_stages"] += 1
+                    if not stage.get("AccessLogSettings", {}).get("DestinationArn"):
+                        failing.append(f"{api_arn}/stages/{stage['StageName']}")
+
+        checked = sum(counts.values())
+        summary = _summary("ALB/NLB load balancers and API Gateway stages",
+                           "No ALB/NLB load balancers or API Gateway stages found",
+                           checked, failing, unread)
+        return region_result(summary, checked, failing, unread, counts)
+
+    return run_multi_region(
+        session,
+        "3.11.18",
+        "Ensure all AWS-managed web front-end services have access logging enabled",
+        "AWS",
+        _check_region,
+        global_check=_check_cloudfront,
+    )
