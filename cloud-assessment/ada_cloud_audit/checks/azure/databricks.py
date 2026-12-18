@@ -1,11 +1,8 @@
 """Azure Databricks checks for ADA Cloud assessment.
 
-Covers 8 requirements:
+Covers 5 requirements:
 - 1.9.1: Databricks workspace deployed in VNet
 - 1.9.2: NSG on Databricks subnets
-- 1.9.3: Entra ID identity sync (SCIM)
-- 1.9.4: Unity Catalog configured
-- 1.9.5: PAT token restrictions
 - 1.9.6: Diagnostic logs enabled
 - 1.9.7: No Public IP for clusters
 - 1.9.8: Public network access disabled
@@ -118,36 +115,6 @@ def check_nsg_on_subnets(session: AzureSession) -> RequirementResult:
                          f"All {checked} Databricks subnets have NSGs associated")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
-
-
-def check_entra_id_sync(session: AzureSession) -> RequirementResult:
-    """ADA 1.9.3: Ensure Entra ID identity sync is configured via SCIM."""
-    return make_result("3.8.5",
-        "Ensure Users and Groups are Synced from Entra ID to Databricks",
-        "Azure", Verdict.INCONCLUSIVE,
-        "SCIM provisioning configuration requires access to the Databricks workspace "
-        "admin console or SCIM API. Manual verification required: check that SCIM "
-        "provisioning is set up via Entra ID Enterprise Applications.")
-
-
-def check_unity_catalog(session: AzureSession) -> RequirementResult:
-    """ADA 1.9.4: Ensure Unity Catalog is configured for data governance."""
-    return make_result("3.8.6",
-        "Ensure Unity Catalog is Configured for Azure Databricks",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Unity Catalog configuration requires access to the Databricks account "
-        "console or workspace APIs. Manual verification required: check that Unity "
-        "Catalog is enabled and a metastore is assigned to the workspace.")
-
-
-def check_pat_restrictions(session: AzureSession) -> RequirementResult:
-    """ADA 1.9.5: Ensure PAT token management policies are enforced."""
-    return make_result("3.8.7",
-        "Ensure PAT Usage is Restricted and Expiry is Enforced for Databricks",
-        "Azure", Verdict.INCONCLUSIVE,
-        "PAT token management policies require access to the Databricks workspace "
-        "admin settings. Manual verification required: check that token lifetime "
-        "restrictions and creation permissions are properly configured.")
 
 
 def check_diagnostic_logs(session: AzureSession) -> RequirementResult:

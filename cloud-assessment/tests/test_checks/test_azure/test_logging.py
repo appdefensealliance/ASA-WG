@@ -3,14 +3,11 @@
 from unittest.mock import MagicMock
 
 from ada_cloud_audit.checks.azure.logging import (
-    check_audit_log_retention,
-    check_resource_logging,
     check_key_vault_logging,
     check_alert_create_policy,
     check_alert_delete_policy,
     check_alert_create_nsg,
     check_diagnostic_setting_exists,
-    check_diagnostic_categories,
     check_alert_service_health,
 )
 from ada_cloud_audit.models import Verdict
@@ -26,24 +23,6 @@ def _mock_activity_alert(operation_name, enabled=True):
     cond.all_of = [field_cond]
     alert.condition = cond
     return alert
-
-
-def test_audit_log_retention_inconclusive(azure_session, mock_azure_modules):
-    result = check_audit_log_retention(azure_session)
-    assert result.spec_id == "3.10.7"
-    assert result.verdict == Verdict.INCONCLUSIVE
-
-
-def test_resource_logging_inconclusive(azure_session, mock_azure_modules):
-    result = check_resource_logging(azure_session)
-    assert result.spec_id == "3.11.3"
-    assert result.verdict == Verdict.INCONCLUSIVE
-
-
-def test_diagnostic_categories_inconclusive(azure_session, mock_azure_modules):
-    result = check_diagnostic_categories(azure_session)
-    assert result.spec_id == "3.11.16"
-    assert result.verdict == Verdict.INCONCLUSIVE
 
 
 def test_alert_create_policy_pass(azure_session, mock_azure_modules):

@@ -1,6 +1,6 @@
 """GCP IAM checks for ADA Cloud assessment.
 
-Covers 10 requirements:
+Covers 9 requirements:
 - 2.3.5: Essential Contacts configured for organization
 - 2.6.1: Secrets not stored in Cloud Functions env vars
 - 2.7.5: IAM users not assigned SA User/Token Creator roles at project level
@@ -10,7 +10,6 @@ Covers 10 requirements:
 - 2.10.3: User-managed SA keys rotated every 90 days
 - 2.11.5: Service accounts have no admin privileges
 - 2.12.1: Corporate login credentials used (no @gmail.com)
-- 2.14.7: MFA enabled for all non-service accounts (INCONCLUSIVE)
 """
 
 from __future__ import annotations
@@ -286,20 +285,6 @@ def check_corporate_credentials(session: GCPSession) -> RequirementResult:
                          f"Error checking IAM policy: {e}")
 
 
-def check_mfa_non_service(session: GCPSession) -> RequirementResult:
-    """ADA 2.14.7: Ensure MFA is enabled for all non-service accounts (INCONCLUSIVE)."""
-    return make_result(
-        "2.14.7",
-        "Ensure multi-factor authentication is enabled for all non-service accounts",
-        "GCP",
-        Verdict.INCONCLUSIVE,
-        "MFA enforcement for GCP users requires access to the Google Workspace Admin Console "
-        "or Cloud Identity Admin Console, which is outside the scope of project-level API access. "
-        "Manual verification required: check Admin Console > Security > 2-Step Verification "
-        "to confirm MFA is enforced for all non-service accounts.",
-    )
-
-
 def check_gcp_managed_sa_keys(session: GCPSession) -> RequirementResult:
     """ADA 2.8.6: Ensure only GCP-managed service account keys exist."""
     spec_id = "2.8.6"
@@ -339,7 +324,6 @@ def check_gcp_managed_sa_keys(session: GCPSession) -> RequirementResult:
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking service account keys: {e}")
-
 
 
 def check_sa_key_rotation(session: GCPSession) -> RequirementResult:

@@ -1,13 +1,12 @@
 """AWS Logging and Monitoring checks for ADA Cloud assessment.
 
-Covers 14 requirements:
+Covers 13 requirements:
 - 3.4.1: CloudTrail S3 bucket access logging
 - 3.9.1-3.9.9: CloudWatch metric filter monitoring (9 checks)
 - 3.9.12: Security group changes monitored
 - 3.9.13: NACL changes monitored
 - 3.10.6: Audit logs retained >= 90 days
 - 3.11.1: CloudTrail enabled in all regions
-- 3.11.2: CloudTrail integrated with CloudWatch Logs
 - 3.11.18: Web front-end access logging enabled
 """
 
@@ -452,17 +451,6 @@ def check_cloudtrail_all_regions(session: boto3.Session) -> "RequirementResult":
         )
 
 
-def check_cloudtrail_cloudwatch_integration(session: boto3.Session) -> "RequirementResult":
-    """ADA 3.11.2: REMOVED — Retired in CIS AWS Foundations v7.0.0 (was CIS v2.0.0 Section 3.4)."""
-    return make_result(
-        "3.11.2",
-        "Ensure CloudTrail trails are integrated with CloudWatch Logs",
-        "AWS",
-        Verdict.NOT_APPLICABLE,
-        "Removed — Retired in CIS AWS Foundations Benchmark v7.0.0",
-    )
-
-
 def check_web_frontend_logging(session: boto3.Session) -> "RequirementResult":
     """ADA 3.11.15: Ensure all AWS-managed web front-end services have access logging enabled."""
     findings = []
@@ -532,12 +520,3 @@ def check_web_frontend_logging(session: boto3.Session) -> "RequirementResult":
         )
 
 
-def check_s3_bucket_logging_removed(session: boto3.Session) -> "RequirementResult":
-    """ADA 3.5.1: REMOVED — Retired in CIS AWS Foundations v7.0.0 (was CIS v2.0.0 Section 3.3)."""
-    return make_result(
-        "3.5.1",
-        "Ensure the S3 bucket used to store CloudTrail logs is not publicly accessible",
-        "AWS",
-        Verdict.NOT_APPLICABLE,
-        "Removed — Retired in CIS AWS Foundations Benchmark v7.0.0",
-    )

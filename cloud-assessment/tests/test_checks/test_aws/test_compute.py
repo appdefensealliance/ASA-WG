@@ -9,19 +9,10 @@ from moto import mock_aws
 from ada_cloud_audit.checks.aws.compute import (
     check_lambda_runtimes,
     check_ec2_imdsv2,
-    check_nacl_admin_ports_withdrawn,
     check_sg_ipv4_admin_ports,
     check_sg_ipv6_admin_ports,
 )
 from ada_cloud_audit.models import Verdict
-
-
-@mock_aws
-def test_check_nacl_admin_ports_withdrawn():
-    session = boto3.Session(region_name="us-east-1")
-    result = check_nacl_admin_ports_withdrawn(session)
-    assert result.verdict == Verdict.NOT_APPLICABLE
-    assert "withdrawn" in result.evidence.lower()
 
 
 @mock_aws

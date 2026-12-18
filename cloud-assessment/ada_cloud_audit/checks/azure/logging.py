@@ -1,12 +1,9 @@
 """Azure Logging and Monitoring checks for ADA Cloud assessment.
 
-Covers 17 requirements:
-- 3.10.7: Audit logs retained 90 days (custom)
-- 3.11.3: Azure Monitor Resource Logging enabled
+Covers 14 requirements:
 - 3.11.4: Key Vault logging enabled
 - 3.11.5-3.11.14: Activity Log Alerts (10 checks)
 - 3.11.15: Diagnostic Setting for Subscription Activity Logs
-- 3.11.16: Diagnostic Setting captures appropriate categories
 - 3.11.17: Activity Log Alert for Service Health
 - 3.11.19: Batch account diagnostics enabled
 """
@@ -46,24 +43,6 @@ def _check_activity_log_alert(session: AzureSession, spec_id: str, title: str,
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE,
                          f"Error checking activity log alerts: {e}")
-
-
-def check_audit_log_retention(session: AzureSession) -> RequirementResult:
-    """ADA 3.10.7: Ensure audit logs are retained for a minimum of 90 days."""
-    return make_result("3.10.7",
-        "Ensure That Audit Logs are retained for a Minimum of 90 Days",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Log retention configuration varies by destination (Log Analytics, Storage Account, Event Hub). "
-        "Manual verification required: check retention settings for each diagnostic setting destination.")
-
-
-def check_resource_logging(session: AzureSession) -> RequirementResult:
-    """ADA 3.11.3: Ensure Azure Monitor Resource Logging is enabled for all services."""
-    return make_result("3.11.3",
-        "Ensure that Azure Monitor Resource Logging is Enabled for All Services that Support it",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Resource-level diagnostic settings must be checked per-resource. "
-        "Manual verification required: audit diagnostic settings across all resource types.")
 
 
 def check_key_vault_logging(session: AzureSession) -> RequirementResult:
@@ -176,15 +155,6 @@ def check_diagnostic_setting_exists(session: AzureSession) -> RequirementResult:
         return make_result("3.11.15",
             "Ensure that a 'Diagnostic Setting' exists for Subscription Activity Logs",
             "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
-
-
-def check_diagnostic_categories(session: AzureSession) -> RequirementResult:
-    """ADA 3.11.16: Ensure Diagnostic Setting captures appropriate categories."""
-    return make_result("3.11.16",
-        "Ensure Diagnostic Setting captures appropriate categories",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Diagnostic setting category verification requires checking each setting's log categories. "
-        "Manual verification required: ensure Administrative, Security, Alert, and Policy categories are captured.")
 
 
 def check_alert_service_health(session: AzureSession) -> RequirementResult:

@@ -11,15 +11,8 @@ from ada_cloud_audit.checks.gcp.iam import (
     check_kms_public_access,
     check_sa_admin_privileges,
     check_corporate_credentials,
-    check_mfa_non_service,
 )
 from ada_cloud_audit.models import Verdict
-
-
-def test_check_mfa_non_service_inconclusive(gcp_session):
-    result = check_mfa_non_service(gcp_session)
-    assert result.spec_id == "2.14.7"
-    assert result.verdict == Verdict.INCONCLUSIVE
 
 
 @patch("ada_cloud_audit.checks.gcp.iam._get_project_iam_policy")

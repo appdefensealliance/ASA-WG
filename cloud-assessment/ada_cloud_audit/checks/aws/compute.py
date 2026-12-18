@@ -1,9 +1,8 @@
 """AWS Compute and Networking checks for ADA Cloud assessment.
 
-Covers 6 requirements:
+Covers 5 requirements:
 - 1.2.1: Lambda functions use current runtimes
 - 4.2.5: EC2 Metadata Service only allows IMDSv2
-- 4.3.5: WITHDRAWN (auto NA)
 - 4.3.6: No security groups allow 0.0.0.0/0 ingress to admin ports
 - 4.3.7: No security groups allow ::/0 ingress to admin ports
 - 4.3.8: CIFS access restricted to trusted networks
@@ -111,17 +110,6 @@ def check_ec2_imdsv2(session: boto3.Session) -> "RequirementResult":
         "Ensure that EC2 Metadata Service only allows IMDSv2",
         "AWS",
         _check_region,
-    )
-
-
-def check_nacl_admin_ports_withdrawn(session: boto3.Session) -> "RequirementResult":
-    """ADA 4.3.5: WITHDRAWN in favor of 4.3.6 and 4.3.7."""
-    return make_result(
-        "4.3.5",
-        "Ensure no Network ACLs allow ingress from 0.0.0.0/0 to remote server administration ports",
-        "AWS",
-        Verdict.NOT_APPLICABLE,
-        "Requirement withdrawn in favor of 4.3.6 and 4.3.7",
     )
 
 

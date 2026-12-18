@@ -46,15 +46,14 @@ def _fixture_list():
     return RequirementList(1, "x", "0", providers, {}, reqs)
 
 
-def test_counts_before_cleanup():
+def test_counts_after_cleanup():
     req_list = load_requirement_list()
     regs, parked, available = current_registries()
     report = build_coverage(req_list, regs, parked, available)
     assert _tuple(_row(report, "aws")) == (45, 45, 0, 5, 0)
-    assert _tuple(_row(report, "gcp")) == (59, 59, 0, 3, 0)
-    assert _tuple(_row(report, "azure")) == (171, 146, 25, 10, 0)
-    assert len(report.warnings) == 18
-    assert all("check registered on a retired requirement" in w for w in report.warnings)
+    assert _tuple(_row(report, "gcp")) == (59, 54, 5, 3, 1)
+    assert _tuple(_row(report, "azure")) == (171, 130, 41, 10, 0)
+    assert report.warnings == []
 
 
 def test_unavailable_registry_label():

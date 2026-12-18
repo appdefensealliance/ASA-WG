@@ -8,9 +8,6 @@ from ada_cloud_audit.checks.azure.security import (
     check_notify_severity_high,
     check_owner_role_notifications,
     check_additional_email,
-    check_cert_validity,
-    check_notify_attack_paths,
-    check_security_benchmark_policies,
 )
 from ada_cloud_audit.models import Verdict
 
@@ -79,24 +76,6 @@ def test_key_vault_public_access_fail(azure_session, mock_azure_modules):
 
     result = check_key_vault_public_access(azure_session)
     assert result.verdict == Verdict.FAIL
-
-
-def test_cert_validity_inconclusive(azure_session, mock_azure_modules):
-    result = check_cert_validity(azure_session)
-    assert result.spec_id == "2.5.5"
-    assert result.verdict == Verdict.INCONCLUSIVE
-
-
-def test_notify_attack_paths_inconclusive(azure_session, mock_azure_modules):
-    result = check_notify_attack_paths(azure_session)
-    assert result.spec_id == "3.2.2"
-    assert result.verdict == Verdict.INCONCLUSIVE
-
-
-def test_security_benchmark_policies_inconclusive(azure_session, mock_azure_modules):
-    result = check_security_benchmark_policies(azure_session)
-    assert result.spec_id == "3.6.1"
-    assert result.verdict == Verdict.INCONCLUSIVE
 
 
 def test_additional_email_pass(azure_session, mock_azure_modules):

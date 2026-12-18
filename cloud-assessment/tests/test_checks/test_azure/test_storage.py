@@ -12,9 +12,7 @@ from ada_cloud_audit.checks.azure.storage import (
     check_min_tls_version,
     check_blob_public_access_disabled,
     check_key_rotation_reminders,
-    check_access_keys_regenerated,
     check_storage_key_access_disabled,
-    check_sas_expiry,
 )
 from ada_cloud_audit.models import Verdict
 
@@ -154,18 +152,6 @@ def test_public_network_access_fail(azure_session, mock_azure_modules, mock_stor
 
     result = check_public_network_access_disabled(azure_session)
     assert result.verdict == Verdict.FAIL
-
-
-def test_sas_expiry_inconclusive(azure_session, mock_azure_modules):
-    result = check_sas_expiry(azure_session)
-    assert result.spec_id == "5.8.1"
-    assert result.verdict == Verdict.INCONCLUSIVE
-
-
-def test_access_keys_regenerated_inconclusive(azure_session, mock_azure_modules):
-    result = check_access_keys_regenerated(azure_session)
-    assert result.spec_id == "5.7.1"
-    assert result.verdict == Verdict.INCONCLUSIVE
 
 
 def test_blob_soft_delete_pass(azure_session, mock_azure_modules, mock_storage_account):

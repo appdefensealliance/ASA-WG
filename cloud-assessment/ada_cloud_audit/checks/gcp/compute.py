@@ -1,9 +1,8 @@
 """GCP Compute checks for ADA Cloud assessment.
 
-Covers 11 requirements:
+Covers 9 requirements:
 - 1.2.7: Cloud Functions use current runtimes
 - 1.3.4: Block Project-Wide SSH Keys enabled for VM instances
-- 1.3.17: App Engine applications enforce HTTPS connections
 - 1.5.1: IP Forwarding not enabled on instances
 - 1.5.20: Compute instances do not have public IP addresses
 - 1.6.1: Instances not using default service account
@@ -11,7 +10,6 @@ Covers 11 requirements:
 - 1.7.1: Serial port connection not enabled for VM instances
 - 1.8.2: OS Login enabled for the project
 - 1.8.3: Compute instances launched with Shielded VM enabled
-- 3.7.2: Latest OS updates installed on virtual machines
 """
 
 from __future__ import annotations
@@ -360,30 +358,3 @@ def check_no_public_ip(session: GCPSession) -> RequirementResult:
                          f"Error checking VM instances: {e}")
 
 
-def check_app_engine_https(session: GCPSession) -> RequirementResult:
-    """ADA 1.3.17: Ensure App Engine applications enforce HTTPS connections."""
-    return make_result(
-        "1.3.17",
-        "Ensure App Engine Applications Enforce HTTPS Connections",
-        "Google",
-        Verdict.INCONCLUSIVE,
-        "App Engine HTTPS enforcement depends on app.yaml configuration "
-        "(secure: always for handlers). This requires application-level "
-        "configuration review that cannot be verified via API alone. "
-        "Manual verification required: inspect each App Engine service's "
-        "app.yaml to confirm all handlers specify 'secure: always'.",
-    )
-
-
-def check_vm_os_updates(session: GCPSession) -> RequirementResult:
-    """ADA 3.7.2: Ensure the latest OS updates are installed on virtual machines."""
-    return make_result(
-        "3.7.2",
-        "Ensure the Latest Operating System Updates Are Installed On Your Virtual Machines in All Projects",
-        "Google",
-        Verdict.INCONCLUSIVE,
-        "OS patch status requires the OS Config agent and patch compliance "
-        "reporting to be enabled. This cannot be fully verified via API alone. "
-        "Manual verification required: check VM Manager patch compliance in "
-        "the Google Cloud Console under Compute Engine > VM Manager > Patch.",
-    )

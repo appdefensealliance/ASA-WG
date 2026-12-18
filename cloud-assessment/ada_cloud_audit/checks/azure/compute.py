@@ -1,9 +1,8 @@
 """Azure Compute checks for ADA Cloud assessment.
 
-Covers 34 requirements (maps to CIS Azure Compute Services Benchmark v2.0.0):
+Covers 27 requirements (maps to CIS Azure Compute Services Benchmark v2.0.0):
 
 App Service (original):
-- 1.2.2: Azure Functions current runtime
 - 1.2.3: PHP version latest
 - 1.2.4: Python version latest
 - 1.2.5: Java version latest
@@ -24,13 +23,10 @@ App Service (new):
 
 App Service Environment:
 - 1.4.2: ASE v3+ deployed
-- 1.4.3: ASE TLS 1.0/1.1 disabled
-- 1.4.4: ASE custom cipher suite ordering
 
 Container Instances:
 - 1.5.2: Container groups in private VNets
 - 1.5.3: Container group managed identity
-- 1.5.4: Container least privilege capabilities
 
 Batch:
 - 1.6.3: Batch disk encryption
@@ -39,7 +35,6 @@ Batch:
 - 1.6.6: Batch diagnostics enabled
 
 Virtual Machines:
-- 1.4.1: VMs use managed disks (identity, removed stub)
 - 1.10.1: VM managed disks check
 - 1.10.2: VM disk network access restricted
 - 1.10.3: VM disk data access auth mode
@@ -103,15 +98,6 @@ def _check_web_app_property(session: AzureSession, spec_id: str, title: str,
                          "Non-compliant apps:\n" + "\n".join(non_compliant))
     return make_result(spec_id, title, "Azure", Verdict.PASS,
                      f"All {len(compliant)} web apps are compliant")
-
-
-def check_functions_runtime(session: AzureSession) -> RequirementResult:
-    """ADA 1.2.2: Ensure Azure Functions use a current runtime."""
-    return make_result("1.2.2",
-        "Ensure that all Azure Functions are configured to use a current (not deprecated) runtime",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Function app runtime version checking requires inspecting each function app's "
-        "configuration. Manual verification recommended via Azure Portal or CLI.")
 
 
 def check_php_version(session: AzureSession) -> RequirementResult:
@@ -402,26 +388,6 @@ def check_ase_version(session: AzureSession) -> RequirementResult:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 
 
-def check_ase_tls_disabled(session: AzureSession) -> RequirementResult:
-    """ADA 1.4.3: Ensure TLS 1.0 and 1.1 are disabled in ASE."""
-    return make_result("1.3.14",
-        "Ensure App Service Environment Has TLS 1.0 and 1.1 Disabled",
-        "Azure", Verdict.INCONCLUSIVE,
-        "ASE TLS settings require checking cluster settings via the ASE API. "
-        "Manual verification required: check that InternalEncryption and "
-        "FrontEndSSLCipherSuiteOrder settings disable TLS 1.0/1.1.")
-
-
-def check_ase_cipher_suite(session: AzureSession) -> RequirementResult:
-    """ADA 1.4.4: Ensure custom cipher suite ordering is configured for ASE."""
-    return make_result("1.3.15",
-        "Ensure App Service Environment Has Cipher Suite Ordering Configured",
-        "Azure", Verdict.INCONCLUSIVE,
-        "ASE cipher suite ordering requires checking cluster settings. "
-        "Manual verification required: check FrontEndSSLCipherSuiteOrder in "
-        "ASE configuration to ensure strong cipher suites are prioritized.")
-
-
 # --- Container Instances checks ---
 
 def check_container_private_vnet(session: AzureSession) -> RequirementResult:
@@ -485,16 +451,6 @@ def check_container_managed_identity(session: AzureSession) -> RequirementResult
                          f"All {len(groups)} container groups have managed identities")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
-
-
-def check_container_least_privilege(session: AzureSession) -> RequirementResult:
-    """ADA 1.5.4: Ensure containers run with least privilege capabilities."""
-    return make_result("1.5.16",
-        "Ensure Least Privilege for Container Instance Managed Identity",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Container capability restrictions must be verified by examining each "
-        "container's security context configuration. Manual verification required: "
-        "ensure containers do not run as privileged and drop unnecessary capabilities.")
 
 
 # --- Batch checks ---

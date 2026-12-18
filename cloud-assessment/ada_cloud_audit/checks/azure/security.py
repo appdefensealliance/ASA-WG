@@ -1,17 +1,14 @@
 """Azure Security checks for ADA Cloud assessment.
 
-Covers 13 requirements:
+Covers 10 requirements:
 Key Vault:
 - 2.1.1: Key Vault recoverable (purge protection)
 - 2.1.2: Key Vault Public Network Access disabled
 - 2.5.1-2.5.4: Key/Secret expiration for RBAC/Non-RBAC vaults
-- 2.5.5: Certificate validity <= 12 months
 Defender:
 - 3.2.1: Notify severity High
-- 3.2.2: Notify attack paths risk level
 - 3.3.1: All users with Owner role
 - 3.3.2: Additional email addresses
-- 3.6.1: Cloud Security Benchmark policies not disabled
 - 3.7.1: Defender VM updates check
 """
 
@@ -159,15 +156,6 @@ def check_secret_expiry_non_rbac(session: AzureSession) -> RequirementResult:
         "Ensure that the Expiration Date is set for all Secrets in Non-RBAC Key Vaults", "secret")
 
 
-def check_cert_validity(session: AzureSession) -> RequirementResult:
-    """ADA 2.5.5: Ensure certificate validity <= 12 months."""
-    return make_result("2.5.5",
-        "Ensure certificate Validity Period is less than or equal to 12 months",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Certificate validity period checking requires enumerating certificates across all "
-        "Key Vaults and checking issuance policies. Manual verification recommended.")
-
-
 # --- Defender checks ---
 
 def check_notify_severity_high(session: AzureSession) -> RequirementResult:
@@ -201,15 +189,6 @@ def check_notify_severity_high(session: AzureSession) -> RequirementResult:
         return make_result("3.2.1",
             "Ensure 'Notify about alerts with the following severity' is Set to 'High'",
             "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
-
-
-def check_notify_attack_paths(session: AzureSession) -> RequirementResult:
-    """ADA 3.2.2: Ensure notify about attack paths risk level is enabled."""
-    return make_result("3.2.2",
-        "Ensure 'Notify about attack paths with the following risk level or higher' is enabled",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Attack path notification settings require Microsoft Defender for Cloud CSPM. "
-        "Manual verification required via Azure Portal > Defender for Cloud > Environment settings.")
 
 
 def check_owner_role_notifications(session: AzureSession) -> RequirementResult:
@@ -261,16 +240,6 @@ def check_additional_email(session: AzureSession) -> RequirementResult:
         return make_result("3.3.2",
             "Ensure 'Additional email addresses' is Configured with a Security Contact Email",
             "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
-
-
-def check_security_benchmark_policies(session: AzureSession) -> RequirementResult:
-    """ADA 3.6.1: Ensure Cloud Security Benchmark policies are not disabled."""
-    return make_result("3.6.1",
-        "Ensure Microsoft Cloud Security Benchmark policies are not set to 'Disabled'",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Checking all Microsoft Cloud Security Benchmark policy assignments requires "
-        "enumerating Azure Policy assignments. Manual verification recommended via "
-        "Azure Portal > Defender for Cloud > Environment settings > Security policy.")
 
 
 def check_defender_vm_updates(session: AzureSession) -> RequirementResult:
