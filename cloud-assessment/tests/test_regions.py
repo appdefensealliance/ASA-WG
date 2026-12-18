@@ -487,15 +487,62 @@ def test_global_check_entry():
     assert GLOBAL not in current_ledger(PLAIN).outcomes
 
 
-def test_global_check_counts_when_every_region_skipped(aws_session):
+DISTRIBUTION = "arn:aws:cloudfront::111122223333:distribution/E1"
+
+
+def _cloudfront_global_check(session):
+    items = session.client("cloudfront").list_distributions()["DistributionList"].get("Items", [])
+    return region_result(f"{len(items)} distributions", len(items), [], [])
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        client_error("AccessDenied", scp_denied("cloudfront:ListDistributions")),
+        client_error("OptInRequired", "The AWS Access Key Id needs a subscription"),
+    ],
+    ids=["scp-denied", "opt-in-required"],
+)
+def test_global_check_denied_gives_inc(aws_session, error):
+    # Only regions may be skipped: a global part that cannot be read is INC.
+    # The global client uses the session's region (us-east-1), which is denied;
+    # the enabled regions are not.
+    session = DenyingSession(aws_session, {"us-east-1": error})
+    result = _run(
+        session, _rds_region_check, {"eu-west-1": True, "sa-east-1": True},
+        global_check=_cloudfront_global_check,
+    )
+    code = error.response["Error"]["Code"]
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region[GLOBAL] == {
+        "verdict": "INC", "resources_checked": 0,
+        "unread": [f"cloudfront:ListDistributions: {code}"],
+    }
+    assert result.by_region["eu-west-1"] == {"verdict": "P", "resources_checked": 0}
+    assert set(current_ledger(session).outcomes) == {"eu-west-1", "sa-east-1"}
+
+
+def test_global_pass_with_every_region_skipped_gives_inc(aws_session):
     denied = client_error("AccessDenied", scp_denied(ACTION))
     session = DenyingSession(aws_session, {"us-east-1": denied, "sa-east-1": denied})
     result = _run(
         session, _rds_region_check, {"us-east-1": True, "sa-east-1": True},
         global_check=lambda s: region_result("0 distributions", 0, [], []),
     )
-    assert result.verdict == Verdict.PASS
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert "no region could be assessed" in result.evidence
     assert result.by_region[GLOBAL] == {"verdict": "P", "resources_checked": 0}
+
+
+def test_global_fail_with_every_region_skipped_gives_f(aws_session):
+    denied = client_error("AccessDenied", scp_denied(ACTION))
+    session = DenyingSession(aws_session, {"us-east-1": denied, "sa-east-1": denied})
+    result = _run(
+        session, _rds_region_check, {"us-east-1": True, "sa-east-1": True},
+        global_check=lambda s: region_result("1 distribution without logging", 1, [DISTRIBUTION], []),
+    )
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region[GLOBAL]["failing"] == [DISTRIBUTION]
 
 
 def test_multi_region_returned_verdict_used_as_given():
@@ -508,6 +555,36 @@ def test_multi_region_returned_verdict_used_as_given():
     result = _run(PLAIN, check, TWO_ENABLED)
     assert result.verdict == Verdict.INCONCLUSIVE
     assert result.by_region["us-east-1"] == {"verdict": "INC", "resources_checked": 3}
+
+
+def test_multi_region_returned_fail_used_as_given():
+    # A per-region setting that is off is F with no resource to list.
+    check = _fixed({
+        "us-east-1": RegionResult(Verdict.FAIL, "EBS default encryption is off", 0),
+        "eu-west-1": region_result("ok", 1, [], []),
+    })
+    result = _run(PLAIN, check, TWO_ENABLED)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["us-east-1"] == {"verdict": "F", "resources_checked": 0}
+
+
+@pytest.mark.parametrize(
+    "returned, problem",
+    [
+        (RegionResult(Verdict.PASS, "ok", 2, unread=["rds:ListTagsForResource: Throttling"]),
+         "region check returned P with unread data"),
+        (RegionResult(Verdict.PASS, "ok", 2, failing=[DB_ARN]),
+         "region check returned P with failing resources"),
+    ],
+    ids=["unread", "failing"],
+)
+def test_multi_region_returned_pass_with_unread_or_failing_rejected(returned, problem):
+    check = _fixed({"us-east-1": returned, "eu-west-1": region_result("ok", 1, [], [])})
+    result = _run(PLAIN, check, TWO_ENABLED)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region["us-east-1"] == {
+        "verdict": "INC", "resources_checked": 0, "unread": [problem],
+    }
 
 
 def test_multi_region_entry_details_only_when_present():
