@@ -18,6 +18,20 @@ from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
 
+def _port_spec_hits(spec: str, ports: set[int]) -> bool:
+    """True if an NSG port spec ("*", "443" or "80-443") covers any of ``ports``.
+
+    Raises ValueError for a value that is none of those, so the caller can
+    report it as unread rather than ignore it.
+    """
+    if spec == "*":
+        return True
+    if "-" in spec:
+        lo, hi = spec.split("-")
+        return any(int(lo) <= p <= int(hi) for p in ports)
+    return int(spec) in ports
+
+
 def _check_nsg_port(session: AzureSession, spec_id: str, title: str,
                     port: int, protocol_name: str) -> RequirementResult:
     """Common helper for NSG port restriction checks."""
@@ -46,16 +60,14 @@ def _check_nsg_port(session: AzureSession, spec_id: str, title: str,
                 dst_ports = rule.destination_port_ranges or []
                 port_match = False
                 for p in [dst_port] + list(dst_ports):
-                    if p == "*" or p == str(port):
-                        port_match = True
-                    elif "-" in p:
-                        try:
-                            lo, hi = p.split("-")
-                            if int(lo) <= port <= int(hi):
-                                port_match = True
-                        except ValueError:
-                            unread.append(f"NSG '{nsg.name}' rule '{rule.name}': "
-                                          f"unparsable port range '{p}'")
+                    if not p:
+                        continue  # the unused one of destination_port_range / _ranges
+                    try:
+                        if _port_spec_hits(p, {port}):
+                            port_match = True
+                    except ValueError:
+                        unread.append(f"NSG '{nsg.name}' rule '{rule.name}': "
+                                      f"unparsable port '{p}'")
 
                 if port_match:
                     non_compliant.append(
@@ -151,12 +163,12 @@ def check_https_restricted(session: AzureSession) -> RequirementResult:
                             f"NSG '{nsg.name}' rule '{rule.name}' allows all ports from {src}")
                         break
                     try:
-                        if int(p) in http_ports:
+                        if _port_spec_hits(p, http_ports):
                             non_compliant.append(
                                 f"NSG '{nsg.name}' rule '{rule.name}' allows port {p} from {src}")
                     except ValueError:
                         unread.append(f"NSG '{nsg.name}' rule '{rule.name}': "
-                                      f"non-numeric port '{p}'")
+                                      f"unparsable port '{p}'")
 
         return finding_result(
             "4.3.10",

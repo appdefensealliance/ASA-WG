@@ -194,7 +194,7 @@ def check_kms_public_access(session: GCPSession) -> RequirementResult:
                 for crypto_key in client.list_crypto_keys(parent=key_ring.name):
                     total_keys += 1
                     try:
-                        policy = client.get_iam_policy(resource=crypto_key.name)
+                        policy = client.get_iam_policy(request={"resource": crypto_key.name})
                         for binding in policy.bindings:
                             for member in binding.members:
                                 if member in ("allUsers", "allAuthenticatedUsers"):

@@ -63,8 +63,8 @@ def kms(mock_google_modules):
     client.list_key_rings.return_value = [ring]
 
     def policies(by_name):
-        def get(resource):
-            value = by_name[resource]
+        def get(request):
+            value = by_name[request["resource"]]
             if isinstance(value, Exception):
                 raise value
             return value
@@ -94,6 +94,13 @@ def test_kms_readable_private_keys_still_pass(gcp_session, kms):
     kms.list_crypto_keys.return_value = [_key("keys/ok")]
     kms.policies({"keys/ok": _policy("user:a@example.com")})
     assert check_kms_public_access(gcp_session).verdict == Verdict.PASS
+
+
+def test_kms_calls_get_iam_policy_with_request_dict(gcp_session, kms):
+    kms.list_crypto_keys.return_value = [_key("keys/ok")]
+    kms.policies({"keys/ok": _policy("user:a@example.com")})
+    check_kms_public_access(gcp_session)
+    kms.get_iam_policy.assert_called_once_with(request={"resource": "keys/ok"})
 
 
 # --- 2.10.3 service account key rotation ---

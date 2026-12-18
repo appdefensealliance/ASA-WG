@@ -293,20 +293,36 @@ def check_disabled_accounts_permissions(session: AzureSession) -> RequirementRes
         client = _graph_client(session)
         adapter = client.request_adapter
 
-        # Get disabled users
-        request_info = RequestInformation()
-        request_info.http_method = Method.GET
-        request_info.url = (
+        def get_pages(url):
+            """All values from a Graph collection, following @odata.nextLink.
+
+            Returns (values, error): error is the exception that stopped paging, if any.
+            """
+            values = []
+            while url:
+                req = RequestInformation()
+                req.http_method = Method.GET
+                req.url = url
+                req.headers = HeadersCollection()
+                req.headers.try_add("Accept", "application/json")
+                try:
+                    page = json.loads(adapter.send_primitive_async(req, "bytes").result())
+                except Exception as e:
+                    return values, e
+                values.extend(page.get("value", []))
+                url = page.get("@odata.nextLink")
+            return values, None
+
+        unread = []
+        disabled_list, error = get_pages(
             "https://graph.microsoft.com/v1.0/users"
             "?$filter=accountEnabled eq false"
             "&$select=id,displayName,userPrincipalName"
         )
-        request_info.headers = HeadersCollection()
-        request_info.headers.try_add("Accept", "application/json")
-
-        response = adapter.send_primitive_async(request_info, "bytes").result()
-        data = json.loads(response)
-        disabled_list = data.get("value", [])
+        if error is not None:
+            if not disabled_list:
+                raise error
+            unread.append(unread_label(error, "further pages of disabled users"))
 
         if not disabled_list:
             return make_result(spec_id, title, "Azure", Verdict.PASS,
@@ -314,31 +330,19 @@ def check_disabled_accounts_permissions(session: AzureSession) -> RequirementRes
 
         # Check which disabled users still have directory role assignments
         disabled_with_roles = []
-        unread = []
-        for user in disabled_list[:100]:  # Limit to avoid throttling
-            try:
-                req = RequestInformation()
-                req.http_method = Method.GET
-                req.url = (
-                    f"https://graph.microsoft.com/v1.0/users/{user['id']}/memberOf"
+        for user in disabled_list:
+            who = user.get("userPrincipalName") or user.get("id")
+            members, error = get_pages(
+                f"https://graph.microsoft.com/v1.0/users/{user['id']}/memberOf")
+            if error is not None:
+                unread.append(unread_label(error, f"{who}: memberOf"))
+            role_names = [r.get("displayName", "Unknown") for r in members
+                          if "directoryRole" in r.get("@odata.type", "")]
+            if role_names:
+                disabled_with_roles.append(
+                    f"  - {user['displayName']} ({user['userPrincipalName']}): "
+                    f"{', '.join(role_names)}"
                 )
-                req.headers = HeadersCollection()
-                req.headers.try_add("Accept", "application/json")
-
-                resp = adapter.send_primitive_async(req, "bytes").result()
-                member_data = json.loads(resp)
-                role_names = []
-                for r in member_data.get("value", []):
-                    odata_type = r.get("@odata.type", "")
-                    if "directoryRole" in odata_type:
-                        role_names.append(r.get("displayName", "Unknown"))
-                if role_names:
-                    disabled_with_roles.append(
-                        f"  - {user['displayName']} ({user['userPrincipalName']}): "
-                        f"{', '.join(role_names)}"
-                    )
-            except Exception as e:
-                unread.append(unread_label(e, f"{user.get('userPrincipalName') or user.get('id')}: memberOf"))
 
         return finding_result(
             spec_id, title, "Azure", disabled_with_roles, unread,
