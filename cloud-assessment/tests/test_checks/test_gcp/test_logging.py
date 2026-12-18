@@ -4,6 +4,8 @@ import sys
 from unittest.mock import patch, MagicMock
 
 import pytest
+from google.auth.credentials import AnonymousCredentials
+from google.cloud import asset_v1 as real_asset_v1
 from google.iam.v1 import iam_policy_pb2 as real_iam_policy_pb2
 from google.iam.v1 import options_pb2 as real_options_pb2
 
@@ -28,6 +30,28 @@ def test_check_cloud_asset_inventory_pass(gcp_session, mock_google_modules):
     result = check_cloud_asset_inventory(gcp_session)
     assert result.spec_id == "3.1.1"
     assert result.verdict == Verdict.PASS
+
+
+def test_cloud_asset_inventory_makes_one_page_request(gcp_session, mock_google_modules):
+    """3.1.1 needs one successful SearchAllResources call, not every page of the project's resources."""
+    from types import SimpleNamespace
+
+    client = real_asset_v1.AssetServiceClient(credentials=AnonymousCredentials())
+    mock_google_modules["google.cloud"].asset_v1 = SimpleNamespace(
+        AssetServiceClient=lambda credentials: client,
+        SearchAllResourcesRequest=real_asset_v1.SearchAllResourcesRequest,
+    )
+    pages = [
+        real_asset_v1.SearchAllResourcesResponse(
+            results=[real_asset_v1.ResourceSearchResult(name=f"//compute.googleapis.com/vm{n}")],
+            next_page_token=f"p{n + 1}")
+        for n in range(5)
+    ]
+    with patch.object(type(client.transport.search_all_resources), "__call__") as rpc:
+        rpc.side_effect = pages
+        result = check_cloud_asset_inventory(gcp_session)
+    assert result.verdict == Verdict.PASS, result.evidence
+    assert rpc.call_count == 1
 
 
 def test_check_audit_logging_pass(gcp_session, mock_google_modules):

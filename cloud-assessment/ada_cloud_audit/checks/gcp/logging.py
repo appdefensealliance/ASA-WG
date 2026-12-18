@@ -30,12 +30,13 @@ def check_cloud_asset_inventory(session: GCPSession) -> RequirementResult:
         client = asset_v1.AssetServiceClient(credentials=session.credentials)
         parent = f"projects/{session.project_id}"
 
-        # Try to search resources -- if the API is enabled, this will succeed
+        # One page is enough: the call succeeds only if the API is enabled. Reading
+        # every page would make one request per resource in the project.
         request = asset_v1.SearchAllResourcesRequest(
             scope=parent,
             page_size=1,
         )
-        results = list(client.search_all_resources(request=request))
+        next(iter(client.search_all_resources(request=request)), None)
 
         return make_result(spec_id, title, "GCP", Verdict.PASS,
                          "Cloud Asset Inventory API is enabled and accessible",

@@ -23,7 +23,13 @@ import pytest
 from tests.paging_scanner import AwsScan, scan_aws_checks, scan_source
 
 # Reads that are allowed to stop at the first page, each with the reason.
-SINGLE_PAGE_READS: dict[str, str] = {}
+SINGLE_PAGE_READS: dict[str, str] = {
+    "gcp/logging.py::check_cloud_asset_inventory::next(SearchAllResourcesPager)": (
+        "3.1.1 only needs a SearchAllResources call to succeed (the API is enabled); "
+        "reading every page of the project's resources would add one request per "
+        "resource and could run into the quota"
+    ),
+}
 
 AWS = scan_aws_checks()
 
