@@ -203,3 +203,46 @@ def test_overall_no_failures_found():
         _result("2.1.3", None, Status.RETIRED),
     ]))
     assert data["summary"]["overall"] == "no_failures_found"
+
+
+def test_json_region_metadata():
+    report = _make_sample_report()
+    report.start_region = "eu-west-1"
+    report.regions = {
+        "eu-west-1": "checked",
+        "ap-east-1": "not_enabled",
+        "sa-east-1": "blocked_by_org_policy",
+    }
+    data = report_to_dict(report)
+    assert data["metadata"]["start_region"] == "eu-west-1"
+    assert data["metadata"]["regions"] == report.regions
+    assert data["format_version"] == 2
+    json.dumps(data)
+
+    azure = _make_sample_report()
+    azure.provider = Provider.AZURE
+    azure.provider_key = "azure"
+    meta = report_to_dict(azure)["metadata"]
+    assert "start_region" not in meta
+    assert "regions" not in meta
+
+
+def test_json_result_region_keys_only_when_set():
+    regional = _result("6.4.1", Verdict.FAIL)
+    regional.by_region = {
+        "eu-west-1": {"verdict": "P", "resources_checked": 4},
+        "us-east-1": {"verdict": "F", "resources_checked": 2,
+                      "failing": ["arn:aws:rds:us-east-1:111122223333:db:orders"]},
+        "sa-east-1": {"skipped": "blocked_by_org_policy"},
+    }
+    account_wide = _result("2.8.2", Verdict.PASS)
+    account_wide.data_region = "eu-west-1"
+    manual = _result("2.1.1", None, Status.MANUAL)
+    data = report_to_dict(_report_with([regional, account_wide, manual]))
+    r_regional, r_account, r_manual = data["results"]
+    assert r_regional["by_region"] == regional.by_region
+    assert "data_region" not in r_regional
+    assert r_account["data_region"] == "eu-west-1"
+    assert "by_region" not in r_account
+    assert "by_region" not in r_manual and "data_region" not in r_manual
+    json.dumps(data)

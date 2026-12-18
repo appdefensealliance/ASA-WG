@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from ada_cloud_audit.models import (
@@ -23,6 +24,8 @@ def make_result(
     verdict: Verdict,
     evidence: str,
     details: dict | None = None,
+    by_region: dict | None = None,
+    data_region: str | None = None,
 ) -> RequirementResult:
     """Convenience factory for RequirementResult with auto-populated section/domain."""
     return RequirementResult(
@@ -35,6 +38,8 @@ def make_result(
         verdict=verdict,
         evidence=evidence,
         details=details or {},
+        by_region=by_region,
+        data_region=data_region,
     )
 
 
@@ -47,56 +52,150 @@ def get_enabled_regions(session: Any) -> list[str]:
     return [r["RegionName"] for r in response["Regions"]]
 
 
+GLOBAL = "global"  # by_region key for a requirement's global-service part
+
+_REGION_VERDICTS = (Verdict.PASS, Verdict.FAIL, Verdict.INCONCLUSIVE)
+_MAX_MESSAGE = 300  # evidence keeps the start of an error message (EC2's can be long)
+
+
+@dataclass
+class RegionResult:
+    """What a region check found in one region (or in the global part)."""
+
+    verdict: Verdict
+    evidence: str
+    resources_checked: int = 0
+    failing: list[str] = field(default_factory=list)  # IDs (ARNs) of failing resources
+    unread: list[str] = field(default_factory=list)  # what could not be read
+    details: dict = field(default_factory=dict)
+
+
+def region_result(
+    evidence: str,
+    resources_checked: int,
+    failing: list[str],
+    unread: list[str],
+    details: dict | None = None,
+) -> RegionResult:
+    """RegionResult with the verdict derived: F if failing, else INC if unread, else P."""
+    if failing:
+        verdict = Verdict.FAIL
+    elif unread:
+        verdict = Verdict.INCONCLUSIVE
+    else:
+        verdict = Verdict.PASS
+    return RegionResult(verdict, evidence, resources_checked, list(failing), list(unread), dict(details or {}))
+
+
+def _shorten(text: str) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= _MAX_MESSAGE else text[: _MAX_MESSAGE - 3] + "..."
+
+
+def _unread_entry(what: str) -> dict:
+    return {"verdict": Verdict.INCONCLUSIVE.value, "resources_checked": 0, "unread": [what]}
+
+
+def _assess(call: Callable[[], Any], calls: Any) -> tuple[dict, str | None, str]:
+    """Run one region's (or the global) check: (by_region entry, ledger outcome, evidence)."""
+    from botocore.exceptions import ClientError
+
+    from ada_cloud_audit.checks.aws.regions import denied_by_org_policy, error_code
+
+    try:
+        result = call()
+    except ClientError as err:
+        what = calls.label(err)
+        message = _shorten(err.response.get("Error", {}).get("Message") or "")
+        if denied_by_org_policy(err):
+            return (
+                {"skipped": "blocked_by_org_policy"},
+                "org_denied",
+                f"Skipped: blocked by an organization policy ({what})",
+            )
+        if error_code(err) == "OptInRequired":
+            return {"skipped": "not_enabled"}, None, f"Skipped: region not enabled ({what})"
+        detail = f": {message}" if message else ""
+        return _unread_entry(what), "error", f"Could not read {what}{detail}"
+    except Exception as exc:  # any other error makes the region inconclusive, never a pass
+        what = _shorten(f"{type(exc).__name__}: {exc}")
+        return _unread_entry(what), "error", f"Could not read: {what}"
+
+    if not isinstance(result, RegionResult) or result.verdict not in _REGION_VERDICTS:
+        got = type(result).__name__ if not isinstance(result, RegionResult) else repr(result.verdict)
+        what = f"region check returned {got}, not a RegionResult with verdict P, F or INC"
+        return _unread_entry(what), "error", f"Could not read: {what}"
+
+    entry: dict = {"verdict": result.verdict.value, "resources_checked": result.resources_checked}
+    if result.failing:
+        entry["failing"] = list(result.failing)
+    if result.unread:
+        entry["unread"] = list(result.unread)
+    if result.details:
+        entry["details"] = result.details
+    return entry, "read", result.evidence
+
+
 def run_multi_region(
     session: Any,
     spec_id: str,
     title: str,
     platform: str,
-    region_check: Callable,
-    regions: list[str] | None = None,
+    region_check: Callable[[Any, str], RegionResult],
+    global_check: Callable[[Any], RegionResult] | None = None,
 ) -> RequirementResult:
-    """Run a check across all enabled regions and aggregate results.
+    """Run region_check in every enabled region (and global_check once) and combine them.
 
-    region_check receives (session, region_name) and returns (pass_bool, evidence_str, details_dict).
-    The check passes only if all regions pass.
+    Regions come from the run's region ledger; regions that are not enabled are
+    never called. A region whose call is denied by a service control policy is
+    skipped (blocked_by_org_policy); OptInRequired skips it as not_enabled; any
+    other error makes that region INC. The requirement is F if any entry is F,
+    else INC if any entry is INC or the regions could not be listed, else P;
+    it is INC when no entry has a verdict (no region could be assessed).
     """
-    from botocore.exceptions import ClientError
+    from ada_cloud_audit.checks.aws.regions import FailedCalls, current_ledger
 
-    if regions is None:
-        regions = get_enabled_regions(session)
+    ledger = current_ledger(session)
+    by_region: dict[str, dict] = {}
+    lines: list[str] = []
+    unread: list[str] = []
+    if ledger.enumeration_error:
+        unread.append(ledger.enumeration_error)
+        lines.append(
+            f"Regions could not be listed ({ledger.enumeration_error}); "
+            "no regional data was read"
+        )
 
-    all_evidence = []
-    all_details = {}
-    overall_pass = True
+    with FailedCalls(session) as calls:
+        for region in ledger.enabled_regions():
+            entry, outcome, evidence = _assess(lambda: region_check(session, region), calls)
+            by_region[region] = entry
+            if outcome is not None:
+                ledger.record(region, outcome)
+            lines.append(f"[{region}] {evidence}")
+        if global_check is not None:
+            entry, _, evidence = _assess(lambda: global_check(session), calls)
+            by_region[GLOBAL] = entry
+            lines.append(f"[{GLOBAL}] {evidence}")
 
-    for region in regions:
-        try:
-            passed, evidence, details = region_check(session, region)
-            all_evidence.append(f"[{region}] {evidence}")
-            all_details[region] = details
-            if not passed:
-                overall_pass = False
-        except ClientError as e:
-            error_code = e.response["Error"]["Code"]
-            error_msg = e.response["Error"]["Message"]
-            all_evidence.append(f"[{region}] Error: {error_code} - {error_msg}")
-            all_details[region] = {"error": str(e)}
-            # Don't fail on access denied in regions where service isn't available
-            if error_code not in ("OptInRequired", "AuthFailure"):
-                overall_pass = False
-        except Exception as e:
-            all_evidence.append(f"[{region}] Error: {e}")
-            all_details[region] = {"error": str(e)}
-            overall_pass = False
+    verdicts = {entry["verdict"] for entry in by_region.values() if "verdict" in entry}
+    if not verdicts:
+        lines.append("Inconclusive: no region could be assessed")
+    if Verdict.FAIL.value in verdicts:
+        verdict = Verdict.FAIL
+    elif verdicts == {Verdict.PASS.value} and not unread:
+        verdict = Verdict.PASS
+    else:
+        verdict = Verdict.INCONCLUSIVE
 
-    verdict = Verdict.PASS if overall_pass else Verdict.FAIL
     return make_result(
         spec_id=spec_id,
         title=title,
         platform=platform,
         verdict=verdict,
-        evidence="\n".join(all_evidence),
-        details=all_details,
+        evidence="\n".join(lines),
+        details={"unread": unread} if unread else {},
+        by_region=by_region,
     )
 
 

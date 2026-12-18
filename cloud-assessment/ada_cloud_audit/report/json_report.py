@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 
 from ada_cloud_audit.models import (
     AssessmentReport,
+    Provider,
+    RequirementResult,
     Status,
     Verdict,
     overall_value,
@@ -32,41 +34,51 @@ def _summary(report: AssessmentReport) -> dict:
     }
 
 
+def _result_to_dict(r: RequirementResult) -> dict:
+    data = {
+        "spec_id": r.spec_id,
+        "title": r.title,
+        "check_title": r.check_title,
+        "platform": r.platform,
+        "domain": r.domain,
+        "section_id": r.section_id,
+        "section_name": r.section_name,
+        "status": r.status.value,
+        "verdict": r.verdict.value if r.verdict is not None else None,
+        "evidence": r.evidence,
+        "details": r.details,
+    }
+    if r.by_region is not None:
+        data["by_region"] = r.by_region
+    if r.data_region is not None:
+        data["data_region"] = r.data_region
+    return data
+
+
 def report_to_dict(report: AssessmentReport) -> dict:
     """Convert an AssessmentReport to a JSON-serializable dictionary."""
+    metadata = {
+        "provider": report.provider.value,
+        "provider_key": report.provider_key,
+        "lab_name": report.lab_name,
+        "app_name": report.app_name,
+        "app_version": report.app_version,
+        "company": report.company,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "total_requirements": len(report.results),
+        "tool_version": report.tool_version,
+        "list_schema_version": report.list_schema_version,
+        "profile_version": report.profile_version,
+        "list_sha256": report.list_sha256,
+    }
+    if report.provider == Provider.AWS:
+        metadata["start_region"] = report.start_region
+        metadata["regions"] = report.regions
     return {
         "format_version": FORMAT_VERSION,
-        "metadata": {
-            "provider": report.provider.value,
-            "provider_key": report.provider_key,
-            "lab_name": report.lab_name,
-            "app_name": report.app_name,
-            "app_version": report.app_version,
-            "company": report.company,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
-            "total_requirements": len(report.results),
-            "tool_version": report.tool_version,
-            "list_schema_version": report.list_schema_version,
-            "profile_version": report.profile_version,
-            "list_sha256": report.list_sha256,
-        },
+        "metadata": metadata,
         "summary": _summary(report),
-        "results": [
-            {
-                "spec_id": r.spec_id,
-                "title": r.title,
-                "check_title": r.check_title,
-                "platform": r.platform,
-                "domain": r.domain,
-                "section_id": r.section_id,
-                "section_name": r.section_name,
-                "status": r.status.value,
-                "verdict": r.verdict.value if r.verdict is not None else None,
-                "evidence": r.evidence,
-                "details": r.details,
-            }
-            for r in report.results
-        ],
+        "results": [_result_to_dict(r) for r in report.results],
     }
 
 

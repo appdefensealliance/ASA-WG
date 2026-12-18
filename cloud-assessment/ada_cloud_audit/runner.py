@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 from ada_cloud_audit import __version__
 from ada_cloud_audit.checks.registry import (
@@ -30,6 +30,9 @@ from ada_cloud_audit.requirements_list import (
     load_requirement_list,
 )
 
+if TYPE_CHECKING:
+    from ada_cloud_audit.checks.aws.regions import RegionLedger
+
 logger = logging.getLogger("ada_cloud_audit")
 
 _EXTRAS = {Provider.AZURE: "ada-cloud-audit[azure]", Provider.GCP: "ada-cloud-audit[gcp]"}
@@ -46,6 +49,7 @@ class RunPlan:
     req_list: RequirementList
     requirements: list[ListedRequirement]
     checks: dict[str, Callable]
+    ledger: RegionLedger | None = None  # AWS: set by run_checks
 
 
 def prepare_run(provider: Provider, list_path: Path | None = None) -> RunPlan:
@@ -93,6 +97,8 @@ def run_checks(
     display = plan.req_list.display_name(plan.provider_key)
     total = len(plan.requirements)
     results: list[RequirementResult] = []
+    is_aws = plan.provider == Provider.AWS
+    start_region = None
 
     def emit(msg: str) -> None:
         # Progress output must never change a result or abort the run.
@@ -103,10 +109,22 @@ def run_checks(
         except Exception as exc:
             logger.warning("Progress output failed (ignored): %s: %s", type(exc).__name__, exc)
 
+    if is_aws:
+        from ada_cloud_audit.checks.aws.regions import start_ledger
+
+        plan.ledger = start_ledger(session)
+        start_region = plan.ledger.start_region
+        if plan.ledger.enumeration_error:
+            emit(
+                f"WARNING: AWS regions could not be listed ({plan.ledger.enumeration_error}); "
+                "regional requirements will be INC"
+            )
+
     for i, req in enumerate(plan.requirements, 1):
         section_name = plan.req_list.sections.get(req.section_id, "Unknown")
 
-        def make(verdict, evidence, status, details=None, check_title=None):
+        def make(verdict, evidence, status, details=None, check_title=None,
+                 by_region=None, data_region=None):
             return RequirementResult(
                 spec_id=req.id,
                 title=req.title,
@@ -119,6 +137,8 @@ def run_checks(
                 details=details if details is not None else {},
                 status=status,
                 check_title=check_title,
+                by_region=by_region,
+                data_region=data_region,
             )
 
         if req.status == "retired":
@@ -130,6 +150,8 @@ def run_checks(
         else:
             emit(f"[{i}/{total}] Running check {req.id} ...")
             result = _run_one(req, plan.checks[req.id], session, make)
+            if is_aws and result.by_region is None and result.data_region is None:
+                result.data_region = start_region  # account-wide: data came from here
             if result.evidence.startswith("Unexpected error running check"):
                 emit(f"  ERROR {req.id}: {result.evidence}")
             else:
@@ -180,10 +202,12 @@ def _run_one(req, check, session, make) -> RequirementResult:
     return make(
         raw.verdict, raw.evidence, Status.AUTOMATED,
         details=raw.details, check_title=raw.title,
+        by_region=raw.by_region, data_region=raw.data_region,
     )
 
 
 def build_report(plan: RunPlan, results: list[RequirementResult], args) -> AssessmentReport:
+    ledger = plan.ledger if plan.provider == Provider.AWS else None
     return AssessmentReport(
         provider=plan.provider,
         results=list(results),
@@ -196,4 +220,6 @@ def build_report(plan: RunPlan, results: list[RequirementResult], args) -> Asses
         list_schema_version=plan.req_list.schema_version,
         profile_version=plan.req_list.profile_version,
         list_sha256=plan.req_list.sha256,
+        start_region=ledger.start_region if ledger else None,
+        regions=ledger.states() if ledger else None,
     )
