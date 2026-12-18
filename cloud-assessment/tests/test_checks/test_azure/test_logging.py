@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from ada_cloud_audit.checks.azure.logging import (
     check_key_vault_logging,
     check_alert_create_policy,
@@ -132,15 +134,28 @@ def _vault(name):
             "name": name, "type": "Microsoft.KeyVault/vaults", "location": "eastus"}
 
 
-def _settings(vault, *, logs=None, metrics=None):
-    properties = {"storageAccountId": "/subscriptions/x/resourceGroups/rg/providers/"
-                                      "Microsoft.Storage/storageAccounts/audit"}
+def _setting(vault, name="diag", *, logs=None, metrics=None, storage=True, workspace=False):
+    """One diagnostic setting as Azure Monitor returns it (archive to storage unless storage=False)."""
+    properties = {}
+    if storage:
+        properties["storageAccountId"] = ("/subscriptions/x/resourceGroups/rg/providers/"
+                                          "Microsoft.Storage/storageAccounts/audit")
+    if workspace:
+        properties["workspaceId"] = ("/subscriptions/x/resourceGroups/rg/providers/"
+                                     "Microsoft.OperationalInsights/workspaces/logs")
     if logs is not None:
         properties["logs"] = logs
     if metrics is not None:
         properties["metrics"] = metrics
-    return {"value": [{"id": vault["id"] + "/providers/microsoft.insights/diagnosticSettings/diag",
-                       "name": "diag", "properties": properties}]}
+    return {"id": vault["id"] + f"/providers/microsoft.insights/diagnosticSettings/{name}",
+            "name": name, "properties": properties}
+
+
+def _settings(vault, **kw):
+    return {"value": [_setting(vault, **kw)]}
+
+
+AUDIT_EVENT = [{"category": "AuditEvent", "enabled": True}]
 
 
 def _install_kv(mock_azure_modules, vaults, settings):
@@ -179,4 +194,78 @@ def test_key_vault_logging_unreadable_vault_is_named_and_failure_elsewhere_stand
     result = check_key_vault_logging(azure_session)
     assert result.verdict == Verdict.FAIL, result.evidence
     assert "plain" in result.evidence
+    assert any("locked" in entry for entry in result.details["unread"])
+
+
+# --- 3.11.4: archive to a storage account and the AuditEvent category ------------------
+
+def test_key_vault_logging_fakes_return_real_monitor_models(mock_azure_modules):
+    from azure.mgmt.monitor.v2021_05_01_preview.models import DiagnosticSettingsResource, LogSettings
+
+    vault = _vault("kv1")
+    transport = azure_fakes.FakeTransport(
+        [(vault["id"] + "/providers/Microsoft.Insights/diagnosticSettings", _settings(vault, logs=AUDIT_EVENT))])
+    [setting] = list(azure_fakes.client(RealMonitorClient, transport).diagnostic_settings.list(vault["id"]))
+    assert isinstance(setting, DiagnosticSettingsResource)
+    assert all(isinstance(log, LogSettings) for log in setting.logs)
+    assert setting.storage_account_id and setting.logs[0].category == "AuditEvent"
+
+
+@pytest.mark.parametrize("logs", [
+    AUDIT_EVENT,
+    [{"categoryGroup": "audit", "enabled": True}],
+    [{"categoryGroup": "allLogs", "enabled": True}],
+], ids=["AuditEvent", "audit-group", "allLogs-group"])
+def test_key_vault_logging_storage_and_audit_events_pass(azure_session, mock_azure_modules, logs):
+    vault = _vault("kv1")
+    _install_kv(mock_azure_modules, [vault], [_settings(vault, logs=logs)])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.PASS, result.evidence
+
+
+def test_key_vault_logging_audit_events_only_to_log_analytics_fails(azure_session, mock_azure_modules):
+    vault = _vault("kv1")
+    _install_kv(mock_azure_modules, [vault], [_settings(vault, logs=AUDIT_EVENT, storage=False, workspace=True)])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert "kv1 (no diagnostic setting archives to a storage account)" in result.evidence
+
+
+@pytest.mark.parametrize("setting", [
+    {"metrics": [{"category": "AllMetrics", "enabled": True}]},
+    {"logs": [{"category": "AzurePolicyEvaluationDetails", "enabled": True}]},
+    {"logs": [{"category": "AuditEvent", "enabled": False}]},
+], ids=["metrics-only", "other-category", "AuditEvent-disabled"])
+def test_key_vault_logging_storage_without_audit_events_fails(azure_session, mock_azure_modules, setting):
+    vault = _vault("kv1")
+    _install_kv(mock_azure_modules, [vault], [_settings(vault, **setting)])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert "kv1 (no diagnostic setting to a storage account enables AuditEvent)" in result.evidence
+
+
+def test_key_vault_logging_needs_both_in_one_setting(azure_session, mock_azure_modules):
+    """Storage on one setting and AuditEvent on another (to Log Analytics) is not compliant."""
+    vault = _vault("kv1")
+    _install_kv(mock_azure_modules, [vault], [{"value": [
+        _setting(vault, "to-storage", logs=[{"category": "AzurePolicyEvaluationDetails", "enabled": True}]),
+        _setting(vault, "to-workspace", logs=AUDIT_EVENT, storage=False, workspace=True),
+    ]}])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+
+
+def test_key_vault_logging_no_diagnostic_setting_fails(azure_session, mock_azure_modules):
+    vault = _vault("kv1")
+    _install_kv(mock_azure_modules, [vault], [{"value": []}])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert "kv1 (no diagnostic settings)" in result.evidence
+
+
+def test_key_vault_logging_unread_settings_is_inconclusive(azure_session, mock_azure_modules):
+    vault = _vault("locked")
+    _install_kv(mock_azure_modules, [vault], [403])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.INCONCLUSIVE, result.evidence
     assert any("locked" in entry for entry in result.details["unread"])
