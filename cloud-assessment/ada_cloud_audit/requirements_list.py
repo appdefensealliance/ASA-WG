@@ -11,6 +11,7 @@ from pathlib import Path
 from .models import Provider
 
 SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
+VALID_STATUSES = frozenset({"active", "retired"})
 
 PROVIDER_KEYS: dict[Provider, str] = {
     Provider.AWS: "aws",
@@ -59,6 +60,14 @@ def _id_key(spec_id: str) -> tuple[int, ...]:
     return tuple(int(part) for part in spec_id.split("."))
 
 
+def _normalised_sha256(raw: bytes) -> str:
+    """SHA-256 over the bytes with CRLF and lone CR turned into LF.
+
+    A checkout that converts line endings must record the same hash.
+    """
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")).hexdigest()
+
+
 def load_requirement_list(path: Path | None = None) -> RequirementList:
     path = Path(path) if path is not None else DEFAULT_LIST_PATH
     try:
@@ -89,10 +98,20 @@ def load_requirement_list(path: Path | None = None) -> RequirementList:
             )
             for r in doc["requirements"]
         )
+        seen: set[tuple[str, str]] = set()
+        for r in requirements:
+            if r.status not in VALID_STATUSES:
+                raise ListError(
+                    f"Requirement list {path}: {r.provider} {r.id} has unknown status "
+                    f"{r.status!r}; expected one of {sorted(VALID_STATUSES)}"
+                )
+            if (r.provider, r.id) in seen:
+                raise ListError(f"Requirement list {path}: duplicate requirement {r.provider} {r.id}")
+            seen.add((r.provider, r.id))
         return RequirementList(
             schema_version=version,
             profile_version=doc["profile_version"],
-            sha256=hashlib.sha256(raw).hexdigest(),
+            sha256=_normalised_sha256(raw),
             providers=doc["providers"],
             sections=doc["sections"],
             requirements=requirements,

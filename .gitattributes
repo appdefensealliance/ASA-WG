@@ -1,0 +1,2 @@
+# Keep the packaged requirement list byte-identical on every platform.
+cloud-assessment/ada_cloud_audit/data/*.json text eol=lf
