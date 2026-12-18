@@ -22,10 +22,12 @@ def _scoped(scope, **lists):
     return scope, response
 
 
-def _policy(name, scope, min_tls):
+def _policy(name, scope, min_tls, profile="MODERN", features=()):
     policy = MagicMock()
     policy.name = name
     policy.min_tls_version = min_tls
+    policy.profile = profile
+    policy.enabled_features = list(features)
     policy.self_link = f"https://compute/projects/p/{scope}/sslPolicies/{name}"
     return policy
 
@@ -211,3 +213,85 @@ def test_check_dnssec_zone_signing_pass(mock_zones, gcp_session):
     assert result.verdict == Verdict.PASS
 
 
+
+
+# --- round 1: the guide's accepted SSL policy profiles ---
+
+WEAK_SUITES = [
+    "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_AES_256_GCM_SHA384",
+    "TLS_RSA_WITH_AES_128_CBC_SHA", "TLS_RSA_WITH_AES_256_CBC_SHA",
+    "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+]
+
+
+def _one_proxy_result(gcp_session, mock_google_modules, policy):
+    proxy = _proxy("the-proxy", policy)
+    _wire(
+        mock_google_modules,
+        policies=[_scoped("global", ssl_policies=[policy])],
+        https=[_scoped("global", target_https_proxies=[proxy])],
+    )
+    return check_ssl_policies(gcp_session)
+
+
+@pytest.mark.parametrize("profile,min_tls,features,verdict", [
+    ("MODERN", "TLS_1_2", [], Verdict.PASS),
+    ("MODERN", "TLS_1_3", [], Verdict.PASS),
+    ("MODERN", "TLS_1_0", [], Verdict.FAIL),
+    ("MODERN", "TLS_1_1", [], Verdict.FAIL),
+    ("COMPATIBLE", "TLS_1_2", [], Verdict.FAIL),
+    ("RESTRICTED", "TLS_1_0", [], Verdict.PASS),
+    ("RESTRICTED", "TLS_1_2", [], Verdict.PASS),
+    ("CUSTOM", "TLS_1_2", ["TLS_RSA_WITH_AES_128_GCM_SHA256"], Verdict.FAIL),
+    ("CUSTOM", "TLS_1_0", ["TLS_RSA_WITH_3DES_EDE_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"], Verdict.FAIL),
+    ("CUSTOM", "TLS_1_0", ["TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"], Verdict.PASS),
+    ("CUSTOM", "TLS_1_2", [], Verdict.PASS),
+])
+def test_gcp_411_accepted_profiles(gcp_session, mock_google_modules, profile, min_tls, features, verdict):
+    policy = _policy("p1", "global", min_tls, profile, features)
+    result = _one_proxy_result(gcp_session, mock_google_modules, policy)
+    assert result.verdict == verdict, result.evidence
+    if verdict == Verdict.FAIL:
+        assert "the-proxy" in result.evidence and "p1" in result.evidence
+
+
+@pytest.mark.parametrize("suite", WEAK_SUITES)
+def test_gcp_411_each_weak_suite_fails_custom(gcp_session, mock_google_modules, suite):
+    policy = _policy("p1", "global", "TLS_1_2", "CUSTOM", [suite])
+    result = _one_proxy_result(gcp_session, mock_google_modules, policy)
+    assert result.verdict == Verdict.FAIL and suite in result.evidence
+
+
+def test_gcp_411_unresolved_policy_is_inconclusive(gcp_session, mock_google_modules):
+    other = _policy("other", "global", "TLS_1_2")
+    missing = _policy("missing-policy", "regions/europe-west1", "TLS_1_2")
+    proxy = _proxy("the-proxy", missing)
+    _wire(
+        mock_google_modules,
+        policies=[_scoped("global", ssl_policies=[other])],
+        https=[_scoped("global", target_https_proxies=[proxy])],
+    )
+    result = check_ssl_policies(gcp_session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert "the-proxy" in result.evidence and "missing-policy" in result.evidence
+    assert result.details["unread"]
+
+
+def test_gcp_411_unresolved_policy_with_failure_elsewhere_is_fail(gcp_session, mock_google_modules):
+    missing = _policy("missing-policy", "global", "TLS_1_2")
+    bare = _proxy("bare-proxy")
+    _wire(
+        mock_google_modules,
+        https=[_scoped("global", target_https_proxies=[_proxy("the-proxy", missing), bare])],
+    )
+    result = check_ssl_policies(gcp_session)
+    assert result.verdict == Verdict.FAIL
+    assert "bare-proxy" in result.evidence and "the-proxy" in result.evidence
+
+
+def test_gcp_411_ssl_proxy_uses_same_rule(gcp_session, mock_google_modules):
+    policy = _policy("p1", "global", "TLS_1_2", "COMPATIBLE")
+    _wire(mock_google_modules, policies=[_scoped("global", ssl_policies=[policy])],
+          ssl=[_proxy("ssl-proxy", policy)])
+    result = check_ssl_policies(gcp_session)
+    assert result.verdict == Verdict.FAIL and "ssl-proxy" in result.evidence

@@ -10,9 +10,46 @@ Covers 5 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result
 from ada_cloud_audit.checks.gcp.base import GCPSession
 from ada_cloud_audit.models import RequirementResult, Verdict
+
+
+_WEAK_SUITES = frozenset({
+    "TLS_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_RSA_WITH_AES_256_GCM_SHA384",
+    "TLS_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_RSA_WITH_AES_256_CBC_SHA",
+    "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+})
+_TLS_12_OR_HIGHER = frozenset({"TLS_1_2", "TLS_1_3"})
+
+
+def _policy_key(url: str) -> str:
+    """An SSL policy URL or self link reduced to its ``projects/...`` path, so
+    the same policy compares equal across API versions and hosts."""
+    return url.split("/projects/", 1)[-1] if "/projects/" in url else url
+
+
+def _policy_problem(policy) -> str | None:
+    """Why an SSL policy is not one the guide accepts (None when it is).
+
+    Accepted: MODERN with minimum TLS 1.2 or higher; RESTRICTED; CUSTOM with
+    none of the weak RSA suites enabled.
+    """
+    profile = str(policy.profile)
+    if profile == "RESTRICTED":
+        return None
+    if profile == "MODERN":
+        if str(policy.min_tls_version) in _TLS_12_OR_HIGHER:
+            return None
+        return f"profile MODERN with min TLS version {policy.min_tls_version} (needs TLS_1_2 or higher)"
+    if profile == "CUSTOM":
+        weak = sorted(_WEAK_SUITES & {str(f) for f in policy.enabled_features})
+        if not weak:
+            return None
+        return "profile CUSTOM enables weak suites " + ", ".join(weak)
+    return f"profile {profile} (only MODERN with TLS_1_2 or higher, RESTRICTED, or CUSTOM without weak suites are accepted)"
 
 
 def check_ssl_policies(session: GCPSession) -> RequirementResult:
@@ -33,57 +70,42 @@ def check_ssl_policies(session: GCPSession) -> RequirementResult:
         ssl_policies = {}
         for _scope, scoped in ssl_client.aggregated_list(project=session.project_id):
             for policy in scoped.ssl_policies:
-                ssl_policies[policy.self_link] = policy
+                ssl_policies[_policy_key(policy.self_link)] = policy
 
-        weak_proxies = []
-        total_proxies = 0
-
-        # Check HTTPS proxies (global and regional)
-        https_proxies = [
-            proxy
+        proxies = [
+            ("HTTPS", proxy)
             for _scope, scoped in target_https_client.aggregated_list(project=session.project_id)
             for proxy in scoped.target_https_proxies
         ]
-        for proxy in https_proxies:
-            total_proxies += 1
-            if proxy.ssl_policy:
-                policy = ssl_policies.get(proxy.ssl_policy)
-                if policy and policy.min_tls_version != "TLS_1_2":
-                    weak_proxies.append(
-                        f"HTTPS proxy '{proxy.name}' uses SSL policy '{policy.name}' "
-                        f"with min TLS version {policy.min_tls_version}"
-                    )
-            else:
-                weak_proxies.append(
-                    f"HTTPS proxy '{proxy.name}' has no SSL policy (uses GCP default)"
-                )
+        # Target SSL proxies are global only.
+        proxies += [("SSL", proxy) for proxy in target_ssl_client.list(project=session.project_id)]
 
-        # Check SSL proxies (global only: there are no regional target SSL proxies)
-        for proxy in target_ssl_client.list(project=session.project_id):
-            total_proxies += 1
-            if proxy.ssl_policy:
-                policy = ssl_policies.get(proxy.ssl_policy)
-                if policy and policy.min_tls_version != "TLS_1_2":
-                    weak_proxies.append(
-                        f"SSL proxy '{proxy.name}' uses SSL policy '{policy.name}' "
-                        f"with min TLS version {policy.min_tls_version}"
-                    )
-            else:
-                weak_proxies.append(
-                    f"SSL proxy '{proxy.name}' has no SSL policy (uses GCP default)"
-                )
-
-        if total_proxies == 0:
+        if not proxies:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No HTTPS or SSL proxy load balancers found")
 
-        if weak_proxies:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "Proxies with weak SSL policies:\n" + "\n".join(weak_proxies),
-                             {"weak_proxies": weak_proxies, "total_proxies": total_proxies})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"All {total_proxies} proxies use SSL policies with TLS 1.2+",
-                         {"total_proxies": total_proxies})
+        weak_proxies: list[str] = []
+        unread: list[str] = []
+        for kind, proxy in proxies:
+            if not proxy.ssl_policy:
+                weak_proxies.append(f"{kind} proxy '{proxy.name}' has no SSL policy (uses GCP default)")
+                continue
+            policy = ssl_policies.get(_policy_key(proxy.ssl_policy))
+            if policy is None:
+                unread.append(
+                    f"{kind} proxy '{proxy.name}': SSL policy {proxy.ssl_policy} was not in the policy list"
+                )
+                continue
+            problem = _policy_problem(policy)
+            if problem:
+                weak_proxies.append(f"{kind} proxy '{proxy.name}' uses SSL policy '{policy.name}' with {problem}")
+
+        return finding_result(
+            spec_id, title, "GCP", weak_proxies, unread,
+            fail_evidence="Proxies with weak SSL policies:\n" + "\n".join(weak_proxies),
+            pass_evidence=f"All {len(proxies)} proxies use accepted SSL policies",
+            unread_what="the SSL policy of every HTTPS and SSL proxy",
+            details={"total_proxies": len(proxies)}, failing_key="weak_proxies")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking SSL policies: {e}")

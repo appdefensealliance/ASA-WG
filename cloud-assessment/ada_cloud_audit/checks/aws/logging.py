@@ -22,57 +22,52 @@ from ada_cloud_audit.checks.base import finding_result, make_result, unread_labe
 from ada_cloud_audit.models import Verdict
 
 
-def _find_multi_region_trail(
-    session: boto3.Session, unread: list[str] | None = None
-) -> dict | None:
-    """Find an active multi-region CloudTrail with management events.
+def _find_multi_region_trails(session: boto3.Session, unread: list[str]) -> list[dict]:
+    """Every active multi-region CloudTrail with management events (readable ones).
 
     A trail whose status or event selectors could not be read is not treated as
-    absent: ``unread`` (when given) gets a label naming it, so the caller can
-    report INC instead of "no trail". A readable trail that qualifies is
-    returned even when another trail could not be read.
+    absent: a label naming it is appended to ``unread``, so the caller can
+    report INC instead of "no trail". Each trail is read through a client in
+    its home region, so the answer does not depend on the session's region.
     """
     ct = session.client("cloudtrail")
-    trails = ct.describe_trails()["trailList"]
-
-    for trail in trails:
+    found = []
+    for trail in ct.describe_trails()["trailList"]:
         if not trail.get("IsMultiRegionTrail", False):
             continue
-        # Read the trail in its home region, so the answer does not depend on
-        # the region the session started in.
+        name = trail.get("TrailARN") or trail.get("Name")
         home = trail.get("HomeRegion")
         trail_ct = session.client("cloudtrail", region_name=home) if home else ct
-        name = trail.get("TrailARN") or trail.get("Name")
         try:
-            status = trail_ct.get_trail_status(Name=name)
-            if not status.get("IsLogging", False):
+            if not trail_ct.get_trail_status(Name=name).get("IsLogging", False):
                 continue
-        except ClientError as err:
-            if unread is not None:
-                unread.append(unread_label(err, name, "cloudtrail"))
-            continue
-
-        # Check event selectors
-        try:
             selectors = trail_ct.get_event_selectors(TrailName=name)
-            # Check standard event selectors
-            for sel in selectors.get("EventSelectors", []):
-                if (
-                    sel.get("IncludeManagementEvents", False)
-                    and sel.get("ReadWriteType") == "All"
-                ):
-                    return trail
-            # Check advanced event selectors
-            for sel in selectors.get("AdvancedEventSelectors", []):
-                # Advanced selectors with management events
-                for field_sel in sel.get("FieldSelectors", []):
-                    if field_sel.get("Field") == "eventCategory" and "Management" in field_sel.get("Equals", []):
-                        return trail
         except ClientError as err:
-            if unread is not None:
-                unread.append(unread_label(err, name, "cloudtrail"))
+            unread.append(unread_label(err, name, "cloudtrail"))
             continue
-    return None
+        if _captures_management_events(selectors):
+            found.append(trail)
+    return found
+
+
+def _captures_management_events(selectors: dict) -> bool:
+    for sel in selectors.get("EventSelectors", []):
+        if sel.get("IncludeManagementEvents", False) and sel.get("ReadWriteType") == "All":
+            return True
+    for sel in selectors.get("AdvancedEventSelectors", []):
+        for field_sel in sel.get("FieldSelectors", []):
+            if field_sel.get("Field") == "eventCategory" and "Management" in field_sel.get("Equals", []):
+                return True
+    return False
+
+
+def _find_multi_region_trail(session: boto3.Session, unread: list[str]) -> dict | None:
+    """The first active multi-region CloudTrail with management events, or None.
+
+    Unreadable trails are named in ``unread`` (see ``_find_multi_region_trails``).
+    """
+    trails = _find_multi_region_trails(session, unread)
+    return trails[0] if trails else None
 
 
 def _get_log_group_name(trail: dict) -> str | None:
@@ -91,11 +86,94 @@ def _log_group_region(trail: dict) -> str | None:
     return parts[3] if len(parts) > 3 and parts[3] else None
 
 
+def _trail_label(trail: dict) -> str:
+    return trail.get("Name") or trail.get("TrailARN") or "unknown"
+
+
+def _across_trails(
+    session: boto3.Session,
+    spec_id: str,
+    title: str,
+    assess,
+    what: str,
+    no_trail: tuple[Verdict, str],
+    no_log_group: str,
+) -> "RequirementResult":
+    """Assess every qualifying trail's log group; the requirement holds if any one does.
+
+    ``assess(trail, log_group_name, region)`` returns a RequirementResult for one
+    log group. ``no_trail`` is the (verdict, evidence) when there is no qualifying
+    trail and none was unreadable; ``no_log_group`` is the F evidence when trails
+    exist but none has a log group. The outcome is P if any passes; else INC if a trail or log group
+    could not be read (the unread one may be the monitored one), naming it; else
+    F. Trails that share a log group are assessed once.
+    """
+    unread: list[str] = []
+    trails = _find_multi_region_trails(session, unread)
+    results = []
+    lines = []
+    seen = set()
+    without_group = []
+    for trail in trails:
+        group = _get_log_group_name(trail)
+        if not group:
+            without_group.append(_trail_label(trail))
+            continue
+        region = _log_group_region(trail)
+        if (region, group) in seen:
+            continue
+        seen.add((region, group))
+        result = assess(trail, group, region)
+        if result.verdict == Verdict.PASS:
+            return result
+        results.append(result)
+        lines.append(f"[{_trail_label(trail)}] {result.evidence}")
+        unread.extend(result.details.get("unread", []))
+
+    if without_group:
+        lines.append("No CloudWatch Logs integration: " + ", ".join(without_group))
+    regions = {r.data_region for r in results}
+    data_region = regions.pop() if len(regions) == 1 else None
+    if unread:
+        verdict = Verdict.INCONCLUSIVE
+        evidence = f"Could not read {what} for every multi-region CloudTrail"
+        evidence += ("\n" + "\n".join(lines) if lines else "") + unread_note(unread)
+        return make_result(spec_id, title, "AWS", verdict, evidence, {"unread": unread}, data_region=data_region)
+    if not trails:
+        return make_result(spec_id, title, "AWS", no_trail[0], no_trail[1])
+    if not results:
+        return make_result(spec_id, title, "AWS", Verdict.FAIL, no_log_group)
+    details = results[0].details if len(results) == 1 else {"trails": [r.details for r in results]}
+    return make_result(spec_id, title, "AWS", Verdict.FAIL, "\n".join(lines), details, data_region=data_region)
+
+
+def _normalize_pattern(pattern: str) -> str:
+    """A metric filter pattern with the JSON-path prefix, quotes, brackets and
+    whitespace removed: ``{ ($.eventName = "X") }`` becomes ``eventName=X``."""
+    return re.sub(r"""\s+|["'(){}]""", "", pattern.replace("$.", ""))
+
+
+def _has_term(normalized: str, term: str) -> bool:
+    """The term as a whole token: ``eventName=CreateVpc`` is not found in
+    ``eventName=CreateVpcPeeringConnection``."""
+    return re.search(rf"(?<![A-Za-z0-9_]){re.escape(term)}(?![A-Za-z0-9_])", normalized) is not None
+
+
+def _missing_terms(pattern: str, terms: list[str]) -> list[str]:
+    normalized = _normalize_pattern(pattern)
+    return [t for t in terms if not _has_term(normalized, t)]
+
+
+def _display_term(term: str) -> str:
+    """A normalized term shown as the guide writes it (``eventName = X``)."""
+    return term.replace("!=", " != ").replace("=", " = ")
+
+
 def _check_metric_filter_and_alarm(
     session: boto3.Session,
     log_group_name: str,
     region: str | None,
-    filter_pattern_keywords: list[str],
+    terms: list[str],
     spec_id: str,
     title: str,
     description: str,
@@ -104,11 +182,12 @@ def _check_metric_filter_and_alarm(
 
     The log group, its metric filters and the alarm live in ``region`` (the
     log group's region); the SNS topic is read in the topic ARN's own region.
-    filter_pattern_keywords: list of event names or patterns that must appear in the filter.
+    ``terms`` are the normalized terms the guide's filter pattern requires; a
+    filter must contain every one. Any such filter, any alarm on its metric
+    (name and namespace) and any SNS action whose topic has a confirmed
+    subscriber satisfies the check.
     """
-    result = _assess_metric_filter(
-        session, log_group_name, region, filter_pattern_keywords, spec_id, title, description
-    )
+    result = _assess_metric_filter(session, log_group_name, region, terms, spec_id, title, description)
     result.data_region = region
     return result
 
@@ -117,7 +196,7 @@ def _assess_metric_filter(
     session: boto3.Session,
     log_group_name: str,
     region: str | None,
-    filter_pattern_keywords: list[str],
+    terms: list[str],
     spec_id: str,
     title: str,
     description: str,
@@ -126,110 +205,111 @@ def _assess_metric_filter(
     cloudwatch = session.client("cloudwatch", region_name=region)
 
     try:
-        # Get all metric filters for the log group
         filters = []
-        paginator = logs.get_paginator("describe_metric_filters")
-        for page in paginator.paginate(logGroupName=log_group_name):
+        for page in logs.get_paginator("describe_metric_filters").paginate(logGroupName=log_group_name):
             filters.extend(page["metricFilters"])
 
-        # Find a filter that matches the required pattern
-        matching_filter = None
-        for mf in filters:
-            fp = mf.get("filterPattern", "")
-            # Check if the filter pattern contains the required keywords
-            if all(kw.lower() in fp.lower() for kw in filter_pattern_keywords):
-                matching_filter = mf
-                break
-
-        if not matching_filter:
+        matching = [mf for mf in filters if not _missing_terms(mf.get("filterPattern", ""), terms)]
+        if not matching:
+            if filters:
+                # The closest filter is the one missing the fewest terms.
+                missing = min((_missing_terms(mf.get("filterPattern", ""), terms) for mf in filters), key=len)
+            else:
+                missing = list(terms)
+            shown = ", ".join(_display_term(t) for t in missing)
             return make_result(
                 spec_id, title, "AWS", Verdict.FAIL,
-                f"No metric filter found for {description}. "
-                f"Log group '{log_group_name}' does not have a filter matching required pattern.",
-                {"log_group": log_group_name, "filter_found": False},
+                f"No metric filter found for {description}. Log group '{log_group_name}' "
+                + ("has no metric filters." if not filters else
+                   f"has no filter containing every required term; missing: {shown}."),
+                {"log_group": log_group_name, "filter_found": False, "missing_terms": missing},
             )
 
-        # Check for CloudWatch alarm on this metric
-        metric_name = matching_filter["metricTransformations"][0]["metricName"]
-        metric_ns = matching_filter["metricTransformations"][0].get(
-            "metricNamespace", ""
-        )
-
+        alarms = []  # (alarm, metric name) pairs on the matching filters' metrics
+        wanted = {
+            (t["metricName"], t.get("metricNamespace", ""))
+            for mf in matching for t in mf.get("metricTransformations", [])
+        }
         # DescribeAlarms cannot filter by metric (the API has no such parameters):
-        # list the region's metric alarms and keep those on this metric.
-        alarms = []
+        # list the region's metric alarms and keep those on a wanted metric.
         for page in cloudwatch.get_paginator("describe_alarms").paginate(AlarmTypes=["MetricAlarm"]):
-            alarms.extend(
-                a for a in page["MetricAlarms"]
-                if a.get("MetricName") == metric_name
-                and (not metric_ns or a.get("Namespace") == metric_ns)
-            )
+            for alarm in page["MetricAlarms"]:
+                if (alarm.get("MetricName"), alarm.get("Namespace", "")) in wanted or (
+                    (alarm.get("MetricName"), "") in wanted
+                ):
+                    alarms.append(alarm)
+        metric_desc = ", ".join(sorted(name for name, _ in wanted))
 
         if not alarms:
             return make_result(
                 spec_id, title, "AWS", Verdict.FAIL,
-                f"Metric filter found for {description} (metric: {metric_name}), "
+                f"Metric filter found for {description} (metric: {metric_desc}), "
                 f"but no CloudWatch alarm is configured for this metric.",
-                {"metric_name": metric_name, "alarm_found": False},
+                {"metric_name": metric_desc, "alarm_found": False},
             )
 
-        # Check for SNS subscriber
-        alarm = alarms[0]
-        alarm_actions = alarm.get("AlarmActions", [])
-        sns_topics = [a for a in alarm_actions if ":sns:" in a]
-
-        if not sns_topics:
+        topics: list[tuple[dict, str]] = []
+        for alarm in alarms:
+            for action in alarm.get("AlarmActions", []):
+                if ":sns:" in action:
+                    topics.append((alarm, action))
+        if not topics:
             return make_result(
                 spec_id, title, "AWS", Verdict.FAIL,
                 f"Metric filter and alarm found for {description}, "
-                f"but alarm has no SNS topic action configured.",
-                {"metric_name": metric_name, "alarm_name": alarm["AlarmName"]},
+                f"but no alarm has an SNS topic action configured.",
+                {"metric_name": metric_desc, "alarm_name": alarms[0]["AlarmName"]},
             )
 
-        # Check at least one subscriber
-        topic_arn = sns_topics[0]
-        topic_region = topic_arn.split(":")[3] or region
-        try:
-            sns = session.client("sns", region_name=topic_region)
-            subs = sns.list_subscriptions_by_topic(TopicArn=topic_arn)
-            active_subs = [
-                s for s in subs["Subscriptions"]
-                if s["SubscriptionArn"] != "PendingConfirmation"
-                and "arn:aws:" in s.get("SubscriptionArn", "")
+        unread: list[str] = []
+        checked: set[str] = set()
+        for alarm, topic_arn in topics:
+            if topic_arn in checked:
+                continue
+            checked.add(topic_arn)
+            try:
+                sns = session.client("sns", region_name=topic_arn.split(":")[3] or region)
+                subs = sns.list_subscriptions_by_topic(TopicArn=topic_arn)["Subscriptions"]
+            except ClientError as err:
+                unread.append(unread_label(err, topic_arn, "sns"))
+                continue
+            active = [
+                s for s in subs
+                if s["SubscriptionArn"] != "PendingConfirmation" and "arn:aws:" in s.get("SubscriptionArn", "")
             ]
-            if active_subs:
+            if active:
                 return make_result(
                     spec_id, title, "AWS", Verdict.PASS,
                     f"Metric filter, alarm, and SNS subscriber configured for {description}. "
-                    f"Metric: {metric_name}, Alarm: {alarm['AlarmName']}, "
-                    f"SNS topic: {topic_arn} ({len(active_subs)} active subscriber(s)).",
+                    f"Metric: {alarm.get('MetricName')}, Alarm: {alarm['AlarmName']}, "
+                    f"SNS topic: {topic_arn} ({len(active)} active subscriber(s)).",
                     {
-                        "metric_name": metric_name,
+                        "metric_name": alarm.get("MetricName"),
                         "alarm_name": alarm["AlarmName"],
                         "sns_topic": topic_arn,
-                        "subscribers": len(active_subs),
+                        "subscribers": len(active),
                     },
                 )
-            else:
-                return make_result(
-                    spec_id, title, "AWS", Verdict.FAIL,
-                    f"Metric filter and alarm found for {description}, "
-                    f"but SNS topic {topic_arn} has no active subscribers.",
-                    {"metric_name": metric_name, "sns_topic": topic_arn},
-                )
-        except ClientError as err:
-            unread = [unread_label(err, topic_arn, "sns")]
+        if unread:
             return make_result(
                 spec_id, title, "AWS", Verdict.INCONCLUSIVE,
-                f"Could not read the SNS subscribers of the alarm topic for {description}"
+                f"Could not read the SNS subscribers of the alarm topics for {description}"
                 + unread_note(unread),
-                {"metric_name": metric_name, "sns_topic": topic_arn, "unread": unread},
+                {"metric_name": metric_desc, "unread": unread},
             )
+        return make_result(
+            spec_id, title, "AWS", Verdict.FAIL,
+            f"Metric filter and alarm found for {description}, but no alarm topic "
+            f"({', '.join(sorted(checked))}) has an active subscriber.",
+            {"metric_name": metric_desc, "sns_topics": sorted(checked)},
+        )
 
-    except ClientError as e:
+    except ClientError as err:
+        unread = [unread_label(err, log_group_name, "logs")]
         return make_result(
             spec_id, title, "AWS", Verdict.INCONCLUSIVE,
-            f"Error checking metric filters: {e}",
+            f"Could not read the metric filters, alarms or SNS topics for {description}" + unread_note(unread),
+            {"unread": unread},
         )
 
 
@@ -281,63 +361,97 @@ def check_cloudtrail_s3_access_logging(session: boto3.Session) -> "RequirementRe
         )
 
 
-# 3.9.x Metric filter checks - each uses the common helper
+# 3.9.x Metric filter checks - each uses the common helper.
+#
+# "terms" are what the guide's filter pattern for the requirement contains,
+# normalized (see _normalize_pattern): every eventName it lists, plus the
+# eventSource or other conditions it sets. A filter must contain every term.
+
+def _event_terms(*names: str, source: str | None = None) -> list[str]:
+    return ([f"eventSource={source}"] if source else []) + [f"eventName={n}" for n in names]
+
 
 _METRIC_FILTER_CHECKS = {
     "3.9.1": {
         "title": "Ensure management console sign-in without MFA is monitored",
         "description": "console sign-in without MFA",
-        "keywords": ["ConsoleLogin", "MFAUsed"],
+        "terms": ["eventName=ConsoleLogin", "additionalEventData.MFAUsed!=Yes"],
     },
     "3.9.2": {
         "title": "Ensure usage of 'root' account is monitored",
         "description": "root account usage",
-        "keywords": ["Root", "userIdentity.type"],
+        "terms": ["userIdentity.type=Root", "userIdentity.invokedByNOTEXISTS", "eventType!=AwsServiceEvent"],
     },
     "3.9.3": {
         "title": "Ensure IAM policy changes are monitored",
         "description": "IAM policy changes",
-        "keywords": ["DeleteGroupPolicy", "CreatePolicy"],
+        "terms": _event_terms(
+            "DeleteGroupPolicy", "DeleteRolePolicy", "DeleteUserPolicy", "PutGroupPolicy",
+            "PutRolePolicy", "PutUserPolicy", "CreatePolicy", "DeletePolicy",
+            "CreatePolicyVersion", "DeletePolicyVersion", "AttachRolePolicy", "DetachRolePolicy",
+            "AttachUserPolicy", "DetachUserPolicy", "AttachGroupPolicy", "DetachGroupPolicy"),
     },
     "3.9.4": {
         "title": "Ensure CloudTrail configuration changes are monitored",
         "description": "CloudTrail configuration changes",
-        "keywords": ["CreateTrail", "DeleteTrail"],
+        "terms": _event_terms("CreateTrail", "UpdateTrail", "DeleteTrail", "StartLogging", "StopLogging"),
     },
     "3.9.5": {
         "title": "Ensure S3 bucket policy changes are monitored",
         "description": "S3 bucket policy changes",
-        "keywords": ["PutBucketAcl", "PutBucketPolicy"],
+        "terms": _event_terms(
+            "PutBucketAcl", "PutBucketPolicy", "PutBucketCors", "PutBucketLifecycle",
+            "PutBucketReplication", "DeleteBucketPolicy", "DeleteBucketCors",
+            "DeleteBucketLifecycle", "DeleteBucketReplication", source="s3.amazonaws.com"),
     },
     "3.9.6": {
         "title": "Ensure changes to network gateways are monitored",
         "description": "network gateway changes",
-        "keywords": ["CreateCustomerGateway", "AttachInternetGateway"],
+        "terms": _event_terms(
+            "CreateCustomerGateway", "DeleteCustomerGateway", "AttachInternetGateway",
+            "CreateInternetGateway", "DeleteInternetGateway", "DetachInternetGateway"),
     },
     "3.9.7": {
         "title": "Ensure route table changes are monitored",
         "description": "route table changes",
-        "keywords": ["CreateRoute", "CreateRouteTable"],
+        "terms": _event_terms(
+            "CreateRoute", "CreateRouteTable", "ReplaceRoute", "ReplaceRouteTableAssociation",
+            "DeleteRouteTable", "DeleteRoute", "DisassociateRouteTable"),
     },
     "3.9.8": {
         "title": "Ensure VPC changes are monitored",
         "description": "VPC changes",
-        "keywords": ["CreateVpc", "DeleteVpc"],
+        "terms": _event_terms(
+            "CreateVpc", "DeleteVpc", "ModifyVpcAttribute", "AcceptVpcPeeringConnection",
+            "CreateVpcPeeringConnection", "DeleteVpcPeeringConnection", "RejectVpcPeeringConnection",
+            "AttachClassicLinkVpc", "DetachClassicLinkVpc", "DisableVpcClassicLink",
+            "EnableVpcClassicLink"),
     },
     "3.9.9": {
         "title": "Ensure AWS Organizations changes are monitored",
         "description": "AWS Organizations changes",
-        "keywords": ["organizations.amazonaws.com", "AcceptHandshake"],
+        "terms": _event_terms(
+            "AcceptHandshake", "AttachPolicy", "CreateAccount", "CreateOrganizationalUnit",
+            "CreatePolicy", "DeclineHandshake", "DeleteOrganization", "DeleteOrganizationalUnit",
+            "DeletePolicy", "DetachPolicy", "DisablePolicyType", "EnablePolicyType",
+            "InviteAccountToOrganization", "LeaveOrganization", "MoveAccount",
+            "RemoveAccountFromOrganization", "UpdatePolicy", "UpdateOrganizationalUnit",
+            source="organizations.amazonaws.com"),
     },
     "3.9.12": {
         "title": "Ensure security group changes are monitored",
         "description": "security group changes",
-        "keywords": ["AuthorizeSecurityGroupIngress", "CreateSecurityGroup"],
+        "terms": _event_terms(
+            "AuthorizeSecurityGroupIngress", "AuthorizeSecurityGroupEgress",
+            "RevokeSecurityGroupIngress", "RevokeSecurityGroupEgress",
+            "CreateSecurityGroup", "DeleteSecurityGroup"),
     },
     "3.9.13": {
         "title": "Ensure Network Access Control Lists (NACL) changes are monitored",
         "description": "NACL changes",
-        "keywords": ["CreateNetworkAcl", "DeleteNetworkAcl"],
+        "terms": _event_terms(
+            "CreateNetworkAcl", "CreateNetworkAclEntry", "DeleteNetworkAcl",
+            "DeleteNetworkAclEntry", "ReplaceNetworkAclEntry", "ReplaceNetworkAclAssociation"),
     },
 }
 
@@ -346,38 +460,18 @@ def _make_metric_filter_check(spec_id: str, config: dict):
     """Factory to create a check function for a specific 3.9.x requirement."""
 
     def check_fn(session: boto3.Session) -> "RequirementResult":
-        unread: list[str] = []
-        trail = _find_multi_region_trail(session, unread)
-        if not trail:
-            if unread:
-                return make_result(
-                    spec_id, config["title"], "AWS", Verdict.INCONCLUSIVE,
-                    f"Could not read every multi-region CloudTrail, so cannot verify "
-                    f"monitoring for {config['description']}" + unread_note(unread),
-                    {"unread": unread},
-                )
-            return make_result(
-                spec_id,
-                config["title"],
-                "AWS",
-                Verdict.FAIL,
-                f"No active multi-region CloudTrail found. Cannot verify monitoring for {config['description']}.",
+        def assess(trail: dict, log_group: str, region: str | None):
+            return _check_metric_filter_and_alarm(
+                session, log_group, region, config["terms"], spec_id, config["title"], config["description"]
             )
 
-        log_group = _get_log_group_name(trail)
-        if not log_group:
-            return make_result(
-                spec_id,
-                config["title"],
-                "AWS",
-                Verdict.FAIL,
-                f"Multi-region CloudTrail exists but has no CloudWatch Logs integration. "
-                f"Cannot verify monitoring for {config['description']}.",
-            )
-
-        return _check_metric_filter_and_alarm(
-            session, log_group, _log_group_region(trail), config["keywords"],
-            spec_id, config["title"], config["description"]
+        return _across_trails(
+            session, spec_id, config["title"], assess,
+            f"the monitoring of {config['description']}",
+            (Verdict.FAIL,
+             f"No active multi-region CloudTrail found. Cannot verify monitoring for {config['description']}."),
+            f"Multi-region CloudTrail exists but has no CloudWatch Logs integration. "
+            f"Cannot verify monitoring for {config['description']}.",
         )
 
     check_fn.__doc__ = f"ADA {spec_id}: {config['title']}"
@@ -401,76 +495,43 @@ check_nacl_changes = _make_metric_filter_check("3.9.13", _METRIC_FILTER_CHECKS["
 def check_audit_log_retention(session: boto3.Session) -> "RequirementResult":
     """ADA 3.10.6: Ensure that audit logs are retained for a minimum of 90 days.
 
-    The log group is read in its own region, which is recorded as ``data_region``.
+    Each active multi-region trail's log group is read in its own region, which
+    is recorded as ``data_region``. The requirement holds if any one meets it.
     """
     title = "Ensure That Audit Logs are retained for a Minimum of 90 Days"
-    try:
-        # Find CloudTrail log groups
-        unread: list[str] = []
-        trail = _find_multi_region_trail(session, unread)
-        if not trail and unread:
-            return make_result(
-                "3.10.6", title, "AWS", Verdict.INCONCLUSIVE,
-                "Could not read every multi-region CloudTrail, so cannot determine the audit log group"
-                + unread_note(unread),
-                {"unread": unread},
-            )
-        if not trail:
-            return make_result(
-                "3.10.6",
-                "Ensure That Audit Logs are retained for a Minimum of 90 Days",
-                "AWS",
-                Verdict.INCONCLUSIVE,
-                "No active multi-region CloudTrail found to determine audit log group.",
-            )
 
-        log_group_name = _get_log_group_name(trail)
-        if not log_group_name:
-            return make_result(
-                "3.10.6",
-                "Ensure That Audit Logs are retained for a Minimum of 90 Days",
-                "AWS",
-                Verdict.FAIL,
-                "CloudTrail is not integrated with CloudWatch Logs; no log group to check retention.",
-            )
-
-        region = _log_group_region(trail)
-
+    def assess(trail: dict, log_group_name: str, region: str | None):
         def result(verdict: Verdict, evidence: str, details: dict | None = None):
             return make_result("3.10.6", title, "AWS", verdict, evidence, details, data_region=region)
 
-        logs = session.client("logs", region_name=region)
-        groups = logs.describe_log_groups(logGroupNamePrefix=log_group_name)["logGroups"]
-        if not groups:
+        try:
+            logs = session.client("logs", region_name=region)
+            groups = logs.describe_log_groups(logGroupNamePrefix=log_group_name)["logGroups"]
+        except ClientError as err:
+            unread = [unread_label(err, log_group_name, "logs")]
+            return result(Verdict.INCONCLUSIVE,
+                          f"Could not read the retention of log group '{log_group_name}'" + unread_note(unread),
+                          {"unread": unread})
+        # the prefix match can return other groups: take the exact one
+        group = next((g for g in groups if g.get("logGroupName") == log_group_name), None)
+        if group is None:
             return result(Verdict.FAIL, f"Log group '{log_group_name}' not found in {region}.")
-
-        retention = groups[0].get("retentionInDays")
+        retention = group.get("retentionInDays")
         if retention is None:
             # None means "Never expire" which is valid
-            return result(
-                Verdict.PASS,
-                f"Log group '{log_group_name}' retention is set to 'Never expire'.",
-                {"retentionInDays": "Never expire"},
-            )
+            return result(Verdict.PASS, f"Log group '{log_group_name}' retention is set to 'Never expire'.",
+                          {"retentionInDays": "Never expire"})
         if retention >= 90:
-            return result(
-                Verdict.PASS,
-                f"Log group '{log_group_name}' retention is {retention} days (>= 90).",
-                {"retentionInDays": retention},
-            )
-        return result(
-            Verdict.FAIL,
-            f"Log group '{log_group_name}' retention is {retention} days (required >= 90).",
-            {"retentionInDays": retention},
-        )
-    except ClientError as e:
-        return make_result(
-            "3.10.6",
-            "Ensure That Audit Logs are retained for a Minimum of 90 Days",
-            "AWS",
-            Verdict.INCONCLUSIVE,
-            f"Error checking log retention: {e}",
-        )
+            return result(Verdict.PASS, f"Log group '{log_group_name}' retention is {retention} days (>= 90).",
+                          {"retentionInDays": retention})
+        return result(Verdict.FAIL, f"Log group '{log_group_name}' retention is {retention} days (required >= 90).",
+                      {"retentionInDays": retention})
+
+    return _across_trails(
+        session, "3.10.6", title, assess, "the audit log retention",
+        (Verdict.INCONCLUSIVE, "No active multi-region CloudTrail found to determine audit log group."),
+        "CloudTrail is not integrated with CloudWatch Logs; no log group to check retention.",
+    )
 
 
 def check_cloudtrail_all_regions(session: boto3.Session) -> "RequirementResult":

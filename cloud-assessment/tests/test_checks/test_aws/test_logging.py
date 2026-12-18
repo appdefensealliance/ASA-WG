@@ -234,3 +234,229 @@ def test_readable_trail_wins_over_unreadable_one():
 def test_no_trail_at_all_is_still_fail():
     session = boto3.Session(region_name="us-east-1")
     assert check_console_signin_no_mfa(session).verdict == Verdict.FAIL
+
+
+# --- round 1: assess every qualifying trail ---
+
+def _trail_with_logs(session, name, bucket, group, region=LOG_REGION):
+    """A multi-region trail whose log group `group` is in `region` (the group is created)."""
+    session.client("s3").create_bucket(Bucket=bucket)
+    ct = session.client("cloudtrail")
+    ct.create_trail(
+        Name=name, S3BucketName=bucket, IsMultiRegionTrail=True,
+        CloudWatchLogsLogGroupArn=f"arn:aws:logs:{region}:123456789012:log-group:{group}:*",
+        CloudWatchLogsRoleArn="arn:aws:iam::123456789012:role/trail-to-logs",
+    )
+    ct.start_logging(Name=name)
+    ct.put_event_selectors(
+        TrailName=name, EventSelectors=[{"ReadWriteType": "All", "IncludeManagementEvents": True}]
+    )
+    session.client("logs", region_name=region).create_log_group(logGroupName=group)
+
+
+def _monitor_group(session, group, pattern, subscribed=(True,), region=LOG_REGION, retention=365,
+                   metric="M1", extra_filter_first=None):
+    """Metric filter(s) on `group`, and one alarm per entry of `subscribed` (True: topic has a subscriber)."""
+    logs = session.client("logs", region_name=region)
+    if retention:
+        logs.put_retention_policy(logGroupName=group, retentionInDays=retention)
+    if extra_filter_first:
+        logs.put_metric_filter(
+            logGroupName=group, filterName="a-other", filterPattern=extra_filter_first,
+            metricTransformations=[{"metricName": "Other", "metricNamespace": "CIS", "metricValue": "1"}],
+        )
+    logs.put_metric_filter(
+        logGroupName=group, filterName="b-wanted", filterPattern=pattern,
+        metricTransformations=[{"metricName": metric, "metricNamespace": "CIS", "metricValue": "1"}],
+    )
+    sns = session.client("sns", region_name=region)
+    cw = session.client("cloudwatch", region_name=region)
+    for i, has_subscriber in enumerate(subscribed):
+        topic = sns.create_topic(Name=f"{group}-topic-{i}")["TopicArn"]
+        if has_subscriber:
+            sns.subscribe(TopicArn=topic, Protocol="email", Endpoint="sec@example.com")
+        cw.put_metric_alarm(
+            AlarmName=f"{group}-alarm-{i}", MetricName=metric, Namespace="CIS", Statistic="Sum",
+            Period=300, EvaluationPeriods=1, Threshold=1,
+            ComparisonOperator="GreaterThanOrEqualToThreshold", AlarmActions=[topic],
+        )
+
+
+def _deny_trail(name):
+    def rule(params):
+        if name in params.get("Name", ""):
+            return client_error("AccessDeniedException", "denied", "GetTrailStatus")
+    return rule
+
+
+@pytest.mark.parametrize("check", [check_audit_log_retention, check_console_signin_no_mfa])
+@mock_aws
+def test_unread_trail_beside_readable_unmonitored_trail_is_inconclusive(check):
+    session = boto3.Session(region_name="us-east-1")
+    _trail_with_logs(session, "monitored-trail", "bucket-monitored", "monitored-logs")
+    _monitor_group(session, "monitored-logs", _MFA_PATTERN)
+    _multi_region_trail(session, name="plain-trail", bucket="bucket-plain")  # no log group
+    with failing_calls({"GetTrailStatus": _deny_trail("monitored-trail")}):
+        result = check(session)
+    assert result.verdict == Verdict.INCONCLUSIVE, result.evidence
+    assert "monitored-trail" in result.evidence and "AccessDeniedException" in result.evidence
+    assert result.details["unread"]
+
+
+@pytest.mark.parametrize("check", [check_audit_log_retention, check_console_signin_no_mfa])
+@mock_aws
+def test_unmonitored_trail_listed_first_does_not_hide_monitored_one(check):
+    session = boto3.Session(region_name="us-east-1")
+    _trail_with_logs(session, "a-unmonitored", "bucket-a", "a-logs")
+    _monitor_group(session, "a-logs", '{ ($.eventName = Nothing) }', retention=30)
+    _trail_with_logs(session, "b-monitored", "bucket-b", "b-logs")
+    _monitor_group(session, "b-logs", _MFA_PATTERN, retention=365)
+    assert check(session).verdict == Verdict.PASS
+
+
+@mock_aws
+def test_all_trails_readable_and_none_monitored_is_fail():
+    session = boto3.Session(region_name="us-east-1")
+    _trail_with_logs(session, "a-unmonitored", "bucket-a", "a-logs")
+    _monitor_group(session, "a-logs", '{ ($.eventName = Nothing) }', retention=30)
+    assert check_console_signin_no_mfa(session).verdict == Verdict.FAIL
+    assert check_audit_log_retention(session).verdict == Verdict.FAIL
+
+
+# --- round 1: 3.9.x match the guide's filter patterns ---
+
+import ada_cloud_audit.checks.aws.logging as _L  # noqa: E402
+
+
+def _events(*names, source=None):
+    body = " || ".join(f"($.eventName = {n})" for n in names)
+    return f"{{ ($.eventSource = {source}) && ({body}) }}" if source else f"{{ {body} }}"
+
+
+GUIDE_PATTERNS = {
+    "3.9.1": _MFA_PATTERN,
+    "3.9.2": '{ $.userIdentity.type = "Root" && $.userIdentity.invokedBy NOT EXISTS && '
+             '$.eventType != "AwsServiceEvent" }',
+    "3.9.3": _events("DeleteGroupPolicy", "DeleteRolePolicy", "DeleteUserPolicy", "PutGroupPolicy",
+                     "PutRolePolicy", "PutUserPolicy", "CreatePolicy", "DeletePolicy",
+                     "CreatePolicyVersion", "DeletePolicyVersion", "AttachRolePolicy",
+                     "DetachRolePolicy", "AttachUserPolicy", "DetachUserPolicy",
+                     "AttachGroupPolicy", "DetachGroupPolicy"),
+    "3.9.4": _events("CreateTrail", "UpdateTrail", "DeleteTrail", "StartLogging", "StopLogging"),
+    "3.9.5": _events("PutBucketAcl", "PutBucketPolicy", "PutBucketCors", "PutBucketLifecycle",
+                     "PutBucketReplication", "DeleteBucketPolicy", "DeleteBucketCors",
+                     "DeleteBucketLifecycle", "DeleteBucketReplication", source="s3.amazonaws.com"),
+    "3.9.6": _events("CreateCustomerGateway", "DeleteCustomerGateway", "AttachInternetGateway",
+                     "CreateInternetGateway", "DeleteInternetGateway", "DetachInternetGateway"),
+    "3.9.7": _events("CreateRoute", "CreateRouteTable", "ReplaceRoute", "ReplaceRouteTableAssociation",
+                     "DeleteRouteTable", "DeleteRoute", "DisassociateRouteTable"),
+    "3.9.8": _events("CreateVpc", "DeleteVpc", "ModifyVpcAttribute", "AcceptVpcPeeringConnection",
+                     "CreateVpcPeeringConnection", "DeleteVpcPeeringConnection",
+                     "RejectVpcPeeringConnection", "AttachClassicLinkVpc", "DetachClassicLinkVpc",
+                     "DisableVpcClassicLink", "EnableVpcClassicLink"),
+    "3.9.9": _events("AcceptHandshake", "AttachPolicy", "CreateAccount", "CreateOrganizationalUnit",
+                     "CreatePolicy", "DeclineHandshake", "DeleteOrganization",
+                     "DeleteOrganizationalUnit", "DeletePolicy", "DetachPolicy", "DisablePolicyType",
+                     "EnablePolicyType", "InviteAccountToOrganization", "LeaveOrganization",
+                     "MoveAccount", "RemoveAccountFromOrganization", "UpdatePolicy",
+                     "UpdateOrganizationalUnit", source="organizations.amazonaws.com"),
+    "3.9.12": _events("AuthorizeSecurityGroupIngress", "AuthorizeSecurityGroupEgress",
+                      "RevokeSecurityGroupIngress", "RevokeSecurityGroupEgress",
+                      "CreateSecurityGroup", "DeleteSecurityGroup"),
+    "3.9.13": _events("CreateNetworkAcl", "CreateNetworkAclEntry", "DeleteNetworkAcl",
+                      "DeleteNetworkAclEntry", "ReplaceNetworkAclEntry", "ReplaceNetworkAclAssociation"),
+}
+GUIDE_PATTERNS["3.9.1b"] = (
+    '{ ($.eventName = "ConsoleLogin") && ($.additionalEventData.MFAUsed != "Yes") && '
+    '($.userIdentity.type = "IAMUser") && ($.responseElements.ConsoleLogin = "Success") }')
+
+
+def _check_for(spec_id):
+    return _L._make_metric_filter_check(spec_id.rstrip("b"), _L._METRIC_FILTER_CHECKS[spec_id.rstrip("b")])
+
+
+def _account_with_pattern(pattern, **kw):
+    session = boto3.Session(region_name="us-east-1")
+    _trail_with_logs(session, "trail-1", "bucket-trail-1", "trail-logs")
+    _monitor_group(session, "trail-logs", pattern, **kw)
+    return session
+
+
+@pytest.mark.parametrize("spec_id", sorted(GUIDE_PATTERNS))
+@mock_aws
+def test_guide_pattern_passes(spec_id):
+    session = _account_with_pattern(GUIDE_PATTERNS[spec_id])
+    result = _check_for(spec_id)(session)
+    assert result.verdict == Verdict.PASS, result.evidence
+
+
+@pytest.mark.parametrize("pattern", [
+    '{ ($.eventName = ConsoleLogin) && ($.additionalEventData.MFAUsed = "Yes") }',
+    '{ ($.eventName = ConsoleLogin) }',
+])
+@mock_aws
+def test_3_9_1_inverted_or_missing_mfa_condition_is_fail(pattern):
+    result = _check_for("3.9.1")(_account_with_pattern(pattern))
+    assert result.verdict == Verdict.FAIL
+    assert "MFAUsed" in result.evidence
+
+
+@mock_aws
+def test_3_9_2_needs_every_condition():
+    pattern = '{ $.userIdentity.type = "Root" }'
+    result = _check_for("3.9.2")(_account_with_pattern(pattern))
+    assert result.verdict == Verdict.FAIL
+    assert "invokedBy" in result.evidence and "AwsServiceEvent" in result.evidence
+
+
+@mock_aws
+def test_3_9_4_missing_events_are_named():
+    result = _check_for("3.9.4")(_account_with_pattern(_events("CreateTrail", "DeleteTrail")))
+    assert result.verdict == Verdict.FAIL
+    for name in ("UpdateTrail", "StartLogging", "StopLogging"):
+        assert name in result.evidence
+    assert all("CreateTrail" not in t for t in result.details["missing_terms"])
+
+
+@mock_aws
+def test_3_9_8_peering_events_do_not_stand_in_for_vpc_events():
+    pattern = _events("CreateVpcPeeringConnection", "DeleteVpcPeeringConnection")
+    result = _check_for("3.9.8")(_account_with_pattern(pattern))
+    assert result.verdict == Verdict.FAIL
+    assert "eventName = CreateVpc" in result.evidence
+
+
+@mock_aws
+def test_3_9_5_requires_event_source():
+    pattern = GUIDE_PATTERNS["3.9.5"].replace("($.eventSource = s3.amazonaws.com) && ", "")
+    result = _check_for("3.9.5")(_account_with_pattern(pattern))
+    assert result.verdict == Verdict.FAIL and "s3.amazonaws.com" in result.evidence
+
+
+@mock_aws
+def test_pattern_tolerates_spacing_quotes_and_prefix():
+    pattern = '{($.eventName="CreateTrail")||($.eventName = UpdateTrail)||( eventName=DeleteTrail )||' \
+              '($.eventName= "StartLogging")||($.eventName ="StopLogging")}'
+    assert _check_for("3.9.4")(_account_with_pattern(pattern)).verdict == Verdict.PASS
+
+
+@pytest.mark.parametrize("spec_id", ["3.9.1", "3.9.4", "3.9.13"])
+@mock_aws
+def test_second_alarm_with_subscribed_topic_passes(spec_id):
+    session = _account_with_pattern(GUIDE_PATTERNS[spec_id], subscribed=(False, True))
+    assert _check_for(spec_id)(session).verdict == Verdict.PASS
+
+
+@mock_aws
+def test_second_matching_filter_is_considered():
+    session = _account_with_pattern(
+        GUIDE_PATTERNS["3.9.4"], extra_filter_first=GUIDE_PATTERNS["3.9.4"], metric="M2")
+    # a-other (same pattern, metric "Other") has no alarm; b-wanted does
+    assert _check_for("3.9.4")(session).verdict == Verdict.PASS
+
+
+@mock_aws
+def test_no_subscribed_topic_is_fail():
+    session = _account_with_pattern(GUIDE_PATTERNS["3.9.4"], subscribed=(False, False))
+    result = _check_for("3.9.4")(session)
+    assert result.verdict == Verdict.FAIL and "subscriber" in result.evidence
