@@ -86,6 +86,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Skip .docx generation, produce only JSON",
     )
     parser.add_argument(
+        "--coverage",
+        action="store_true",
+        help="Print how many requirements each provider's checks automate, "
+        "and exit (reads only the packaged list; no cloud access)",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Detailed console output during assessment",
@@ -176,6 +182,19 @@ def main(argv: list[str] | None = None) -> None:
         level=log_level,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+
+    if args.coverage:
+        from ada_cloud_audit.coverage import build_coverage, current_registries, format_coverage
+        from ada_cloud_audit.requirements_list import ListError, load_requirement_list
+
+        try:
+            req_list = load_requirement_list()
+        except ListError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(2)
+        registries, parked, available = current_registries()
+        print(format_coverage(build_coverage(req_list, registries, parked, available)))
+        sys.exit(0)
 
     # Fail closed before touching the cloud or the output directory.
     try:
