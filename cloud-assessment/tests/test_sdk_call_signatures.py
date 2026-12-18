@@ -28,11 +28,9 @@ from tests.test_sdk_contracts import AZURE_CLIENT_GROUPS, _DummyCredential  # no
 RESULT = scan_checks(_DummyCredential)
 
 # Calls the installed SDKs reject.  Each is a strict xfail: fixing the call turns
-# its case into an XPASS failure until the entry is removed.
-KNOWN_MISMATCHES = {
-    "gcp/logging.py::check_audit_logging::iam_policy_pb2.GetPolicyOptions(...)": (
-        "3.9.10: GetPolicyOptions is in google.iam.v1.options_pb2, not iam_policy_pb2; "
-        "the AttributeError makes the check INC on every run"),
+# its case into an XPASS failure until the entry is removed.  Empty: every call
+# the checks make resolves against the installed SDKs.
+KNOWN_MISMATCHES: dict[str, str] = {
     "gcp/logging.py::check_dns_logging::dns_client.list_policies()": (
         "3.9.11: google.cloud.dns.Client has no list_policies (the library has no DNS "
         "server policies); the AttributeError makes the check INC on every run"),

@@ -60,12 +60,12 @@ def check_audit_logging(session: GCPSession) -> RequirementResult:
 
     try:
         from google.cloud import resourcemanager_v3
-        from google.iam.v1 import iam_policy_pb2
+        from google.iam.v1 import iam_policy_pb2, options_pb2
 
         client = resourcemanager_v3.ProjectsClient(credentials=session.credentials)
         request = iam_policy_pb2.GetIamPolicyRequest(
             resource=f"projects/{session.project_id}",
-            options=iam_policy_pb2.GetPolicyOptions(requested_policy_version=3),
+            options=options_pb2.GetPolicyOptions(requested_policy_version=3),
         )
         policy = client.get_iam_policy(request=request)
 
