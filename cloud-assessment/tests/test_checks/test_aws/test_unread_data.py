@@ -229,3 +229,21 @@ def test_5_5_1_failure_elsewhere_is_fail_with_unread_named():
     assert result.verdict == Verdict.FAIL
     assert "bucket-open" in result.evidence
     assert "bucket-opaque" in result.evidence and "AccessDenied" in result.evidence
+
+
+# --- timezone-naive timestamps are unread, not a crash ---
+
+@pytest.mark.parametrize("value", ["2024-01-01", "2024-01-01T00:00:00"])
+def test_2_8_4_naive_timestamp_is_unread(value):
+    rows = [_row(access_key_1_active="true", access_key_1_last_rotated=value)]
+    result = _run(check_access_keys_rotated, "iam", rows)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert "alice" in result.evidence and value in result.evidence
+
+
+@pytest.mark.parametrize("name", list(UNPARSABLE_ROWS))
+def test_2_10_1_naive_timestamp_is_unread(name):
+    row = {k: ("2024-01-01" if v == "garbage" else v) for k, v in UNPARSABLE_ROWS[name].items()}
+    result = _run(check_credentials_unused, "iam", [row])
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert "2024-01-01" in result.evidence

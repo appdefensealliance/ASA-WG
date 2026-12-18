@@ -68,6 +68,11 @@ def unread_label(err: BaseException, resource: str | None = None, service: str |
     return f"{label} ({resource})" if resource else label
 
 
+def unread_note(unread: list[str]) -> str:
+    """Evidence suffix naming what could not be read ("" when everything was read)."""
+    return ("\nCould not read:\n" + "\n".join(unread)) if unread else ""
+
+
 GLOBAL = "global"  # by_region key for a requirement's global-service part
 
 _REGION_VERDICTS = (Verdict.PASS, Verdict.FAIL, Verdict.INCONCLUSIVE)

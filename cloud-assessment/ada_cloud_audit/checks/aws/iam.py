@@ -25,22 +25,20 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import get_credential_report, make_result, unread_label, verdict_for
+from ada_cloud_audit.checks.base import get_credential_report, make_result, unread_label, unread_note, verdict_for
 from ada_cloud_audit.models import Verdict
-
-
-def _unread_note(unread: list[str]) -> str:
-    """Evidence suffix naming what could not be read ("" when everything was read)."""
-    return ("\nCould not read:\n" + "\n".join(unread)) if unread else ""
 
 
 def _parse_time(value: str, what: str, unread: list[str]):
     """Parse a credential-report timestamp; an unparsable one is recorded as unread."""
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except (ValueError, TypeError, AttributeError):
+        parsed = None
+    if parsed is None or parsed.tzinfo is None:  # a naive value can't be compared with now
         unread.append(f"{what}: unparsable timestamp {value!r}")
         return None
+    return parsed
 
 
 def check_support_role(session: boto3.Session) -> "RequirementResult":
@@ -158,7 +156,7 @@ def check_no_full_admin_policies(session: boto3.Session) -> "RequirementResult":
 
         verdict = verdict_for(violating_policies, unread)
         title = 'Ensure IAM policies that allow full "*:*" administrative privileges are not attached'
-        notes = _unread_note(unread)
+        notes = unread_note(unread)
         if verdict == Verdict.PASS:
             return make_result(
                 "2.7.3", title, "AWS", verdict,
@@ -265,13 +263,13 @@ def check_access_keys_rotated(session: boto3.Session) -> "RequirementResult":
             return make_result(
                 "2.8.4", title, "AWS", verdict,
                 "Access keys not rotated within 90 days:\n" + "\n".join(violating_users)
-                + _unread_note(unread),
+                + unread_note(unread),
                 {"violating_users": violating_users, "unread": unread},
             )
         return make_result(
             "2.8.4", title, "AWS", verdict,
             "Could not read every access key's rotation date; none of the keys read is older than 90 days"
-            + _unread_note(unread),
+            + unread_note(unread),
             {"violating_users": [], "unread": unread},
         )
     except ClientError as e:
@@ -393,13 +391,13 @@ def check_credentials_unused(session: boto3.Session) -> "RequirementResult":
             return make_result(
                 "2.10.1", title, "AWS", verdict,
                 "Credentials unused for 45+ days:\n" + "\n".join(violating_users)
-                + _unread_note(unread),
+                + unread_note(unread),
                 {"violating_users": violating_users, "unread": unread},
             )
         return make_result(
             "2.10.1", title, "AWS", verdict,
             "Could not read every credential's last-use date; none of the credentials read "
-            "is unused for 45+ days" + _unread_note(unread),
+            "is unused for 45+ days" + unread_note(unread),
             {"violating_users": [], "unread": unread},
         )
     except ClientError as e:

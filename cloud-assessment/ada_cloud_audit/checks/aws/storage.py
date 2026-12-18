@@ -17,6 +17,7 @@ from ada_cloud_audit.checks.base import (
     region_result,
     run_multi_region,
     unread_label,
+    unread_note,
     verdict_for,
 )
 from ada_cloud_audit.models import Verdict
@@ -126,7 +127,7 @@ def check_s3_block_public_access(session: boto3.Session) -> "RequirementResult":
 
         title = "Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'"
         verdict = verdict_for(non_compliant, unread)
-        unread_note = ("\nCould not read:\n" + "\n".join(unread)) if unread else ""
+        note = unread_note(unread)
         if verdict == Verdict.PASS:
             return make_result(
                 "5.5.1", title, "AWS", verdict,
@@ -137,12 +138,12 @@ def check_s3_block_public_access(session: boto3.Session) -> "RequirementResult":
             return make_result(
                 "5.5.1", title, "AWS", verdict,
                 "S3 buckets without full Block Public Access:\n" + "\n".join(non_compliant)
-                + unread_note,
+                + note,
                 {"non_compliant": non_compliant, "compliant_count": len(compliant), "unread": unread},
             )
         return make_result(
             "5.5.1", title, "AWS", verdict,
-            "Could not read the Block Public Access setting of every S3 bucket" + unread_note,
+            "Could not read the Block Public Access setting of every S3 bucket" + note,
             {"compliant_count": len(compliant), "unread": unread},
         )
     except ClientError as e:
