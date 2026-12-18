@@ -10,7 +10,7 @@ Covers 5 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -70,6 +70,7 @@ def check_nsg_on_subnets(session: AzureSession) -> RequirementResult:
 
         net_client = NetworkManagementClient(session.credential, session.subscription_id)
         non_compliant = []
+        unread = []
         checked = 0
 
         for ws in workspaces:
@@ -98,21 +99,19 @@ def check_nsg_on_subnets(session: AzureSession) -> RequirementResult:
                     if not subnet.network_security_group:
                         non_compliant.append(
                             f"{ws.name}/{subnet_name} (no NSG associated)")
-                except Exception:
-                    non_compliant.append(
-                        f"{ws.name}/{subnet_name} (unable to check)")
+                except Exception as e:
+                    unread.append(unread_label(e, f"{ws.name}/{subnet_name}"))
 
         if checked == 0:
             return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE,
                              "No Databricks subnets found to check. "
                              "Workspaces may not use custom VNets.")
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             "Databricks subnets without NSGs:\n" +
-                             "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {checked} Databricks subnets have NSGs associated")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence="Databricks subnets without NSGs:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {checked} Databricks subnets have NSGs associated",
+            unread_what="the NSG association of every Databricks subnet")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 

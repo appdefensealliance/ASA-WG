@@ -19,7 +19,7 @@ Covers 14 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -305,6 +305,7 @@ def check_arm_delete_lock(session: AzureSession) -> RequirementResult:
 
         lock_client = ManagementLockClient(session.credential, session.subscription_id)
         non_compliant = []
+        unread = []
 
         for acct in accounts:
             try:
@@ -322,14 +323,13 @@ def check_arm_delete_lock(session: AzureSession) -> RequirementResult:
                 if not has_delete_lock:
                     non_compliant.append(
                         f"{acct.name} (no CanNotDelete lock)")
-            except Exception:
-                non_compliant.append(f"{acct.name} (unable to check locks)")
+            except Exception as e:
+                unread.append(unread_label(e, f"{acct.name}: locks"))
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             "Storage accounts without delete locks:\n" +
-                             "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {len(accounts)} storage accounts have ARM delete locks")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence="Storage accounts without delete locks:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {len(accounts)} storage accounts have ARM delete locks",
+            unread_what="the locks of every storage account")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")

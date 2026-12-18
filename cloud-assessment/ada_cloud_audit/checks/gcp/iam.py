@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.gcp.base import GCPSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -186,6 +186,7 @@ def check_kms_public_access(session: GCPSession) -> RequirementResult:
         # List all key rings across all locations
         parent = f"projects/{session.project_id}/locations/-"
         public_keys = []
+        unread = []
         total_keys = 0
 
         try:
@@ -200,8 +201,8 @@ def check_kms_public_access(session: GCPSession) -> RequirementResult:
                                     public_keys.append(
                                         f"{crypto_key.name} ({member} has {binding.role})"
                                     )
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        unread.append(unread_label(e, f"{crypto_key.name}: IAM policy"))
         except Exception as e:
             if "PERMISSION_DENIED" in str(e) or "403" in str(e):
                 return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
@@ -212,13 +213,12 @@ def check_kms_public_access(session: GCPSession) -> RequirementResult:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No Cloud KMS cryptokeys found")
 
-        if public_keys:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "Publicly accessible KMS keys:\n" + "\n".join(public_keys),
-                             {"public_keys": public_keys, "total_keys": total_keys})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"All {total_keys} Cloud KMS cryptokeys are not publicly accessible",
-                         {"total_keys": total_keys})
+        return finding_result(
+            spec_id, title, "GCP", public_keys, unread,
+            fail_evidence="Publicly accessible KMS keys:\n" + "\n".join(public_keys),
+            pass_evidence=f"All {total_keys} Cloud KMS cryptokeys are not publicly accessible",
+            unread_what="the IAM policy of every Cloud KMS cryptokey",
+            details={"total_keys": total_keys}, failing_key="public_keys")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking KMS keys: {e}")
@@ -348,6 +348,7 @@ def check_sa_key_rotation(session: GCPSession) -> RequirementResult:
         now = datetime.now(timezone.utc)
         threshold = timedelta(days=90)
         violating = []
+        unread = []
 
         for sa in accounts:
             email = sa.get("email", "")
@@ -357,20 +358,23 @@ def check_sa_key_rotation(session: GCPSession) -> RequirementResult:
             ).execute()
             for key in keys_resp.get("keys", []):
                 valid_after = key.get("validAfterTime", "")
-                if valid_after:
-                    try:
-                        key_dt = datetime.fromisoformat(valid_after.replace("Z", "+00:00"))
-                        if (now - key_dt) > threshold:
-                            violating.append(f"{email} (key created {valid_after})")
-                    except (ValueError, TypeError):
-                        pass
+                try:
+                    key_dt = datetime.fromisoformat(valid_after.replace("Z", "+00:00"))
+                    if key_dt.tzinfo is None:
+                        raise ValueError("no time zone")
+                except (ValueError, TypeError, AttributeError):
+                    unread.append(f"{email}: key {key.get('name', '?')} has unreadable "
+                                  f"validAfterTime {valid_after!r}")
+                    continue
+                if (now - key_dt) > threshold:
+                    violating.append(f"{email} (key created {valid_after})")
 
-        if violating:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "SA keys older than 90 days:\n" + "\n".join(violating),
-                             {"violating": violating})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         "All user-managed SA keys are within the 90-day rotation window")
+        return finding_result(
+            spec_id, title, "GCP", violating, unread,
+            fail_evidence="SA keys older than 90 days:\n" + "\n".join(violating),
+            pass_evidence="All user-managed SA keys are within the 90-day rotation window",
+            unread_what="the creation time of every user-managed SA key",
+            failing_key="violating")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking SA key rotation: {e}")

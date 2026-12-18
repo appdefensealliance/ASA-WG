@@ -12,7 +12,7 @@ Covers 7 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import make_result, unread_label
 from ada_cloud_audit.checks.gcp.base import GCPSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -40,15 +40,17 @@ def check_cloud_asset_inventory(session: GCPSession) -> RequirementResult:
                          {"api_enabled": True})
     except Exception as e:
         error_str = str(e)
-        if "PERMISSION_DENIED" in error_str and "cloudasset.assets.searchAllResources" in error_str:
-            return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
-                             f"Insufficient permissions to verify Cloud Asset Inventory: {e}")
-        if "403" in error_str or "not been used" in error_str or "disabled" in error_str:
+        # The finding is the API being switched off for the project. Any other
+        # error, including a permission-type 403, means the state was not read.
+        if ("SERVICE_DISABLED" in error_str or "has not been used in project" in error_str
+                or "it is disabled" in error_str):
             return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             f"Cloud Asset Inventory API appears to be disabled: {e}",
+                             f"Cloud Asset Inventory API is disabled: {e}",
                              {"api_enabled": False})
+        what = unread_label(e, "Cloud Asset Inventory API")
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
-                         f"Error checking Cloud Asset Inventory: {e}")
+                         f"Could not read whether Cloud Asset Inventory is enabled\nCould not read:\n{what}",
+                         {"unread": [what]})
 
 
 def check_audit_logging(session: GCPSession) -> RequirementResult:

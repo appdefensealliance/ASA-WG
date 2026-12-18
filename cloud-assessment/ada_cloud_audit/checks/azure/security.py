@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone, timedelta
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -98,6 +98,7 @@ def _check_key_vault_expiry(session: AzureSession, spec_id: str, title: str,
         now = datetime.now(timezone.utc)
         threshold = timedelta(days=90)
         non_compliant = []
+        unread = []
 
         for vault in vaults:
             vault_url = vault.properties.vault_uri
@@ -120,14 +121,14 @@ def _check_key_vault_expiry(session: AzureSession, spec_id: str, title: str,
                         non_compliant.append(
                             f"{vault.name}/{item.name} (expires {expires.isoformat()}, "
                             f"more than 90 days away)")
-            except Exception:
-                pass  # Skip vaults we can't access
+            except Exception as e:
+                unread.append(unread_label(e, f"{vault.name}: {item_type}s"))
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             f"{item_type.title()}s with expiration issues:\n" + "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {item_type}s have expiration dates within 90 days")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence=f"{item_type.title()}s with expiration issues:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {item_type}s have expiration dates within 90 days",
+            unread_what=f"the {item_type}s of every Key Vault")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 

@@ -22,7 +22,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -314,6 +314,7 @@ def check_disabled_accounts_permissions(session: AzureSession) -> RequirementRes
 
         # Check which disabled users still have directory role assignments
         disabled_with_roles = []
+        unread = []
         for user in disabled_list[:100]:  # Limit to avoid throttling
             try:
                 req = RequestInformation()
@@ -336,16 +337,16 @@ def check_disabled_accounts_permissions(session: AzureSession) -> RequirementRes
                         f"  - {user['displayName']} ({user['userPrincipalName']}): "
                         f"{', '.join(role_names)}"
                     )
-            except Exception:
-                pass
+            except Exception as e:
+                unread.append(unread_label(e, f"{user.get('userPrincipalName') or user.get('id')}: memberOf"))
 
-        if disabled_with_roles:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                f"Found {len(disabled_with_roles)} disabled account(s) with active role "
-                f"assignments:\n" + "\n".join(disabled_with_roles))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-            f"Checked {len(disabled_list)} disabled account(s) -- none have active "
-            f"directory role assignments")
+        return finding_result(
+            spec_id, title, "Azure", disabled_with_roles, unread,
+            fail_evidence=f"Found {len(disabled_with_roles)} disabled account(s) with active role "
+                          f"assignments:\n" + "\n".join(disabled_with_roles),
+            pass_evidence=f"Checked {len(disabled_list)} disabled account(s) -- none have active "
+                          f"directory role assignments",
+            unread_what="the role memberships of every disabled account")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 

@@ -25,6 +25,17 @@ from ada_cloud_audit.checks.azure.database import (
     check_sql_auditing,
     check_sql_encryption,
 )
+from ada_cloud_audit.checks.azure import databricks as databricks_mod
+from ada_cloud_audit.checks.azure import identity as identity_mod
+from ada_cloud_audit.checks.azure import storage as storage_mod
+from ada_cloud_audit.checks.azure.databricks import check_nsg_on_subnets
+from ada_cloud_audit.checks.azure.identity import check_disabled_accounts_permissions
+from ada_cloud_audit.checks.azure.networking import check_https_restricted, check_rdp_restricted
+from ada_cloud_audit.checks.azure.security import (
+    check_key_expiry_rbac,
+    check_secret_expiry_non_rbac,
+)
+from ada_cloud_audit.checks.azure.storage import check_arm_delete_lock
 from ada_cloud_audit.models import Verdict
 
 RG = "/subscriptions/0/resourceGroups/rg/providers/Microsoft"
@@ -446,3 +457,263 @@ def test_6_3_8_failure_elsewhere_is_fail_with_unread_named(azure_session, mysql_
 def test_6_3_8_no_servers_is_pass(azure_session, mysql_admins):
     mysql_admins.servers.list.return_value = []
     assert check_mysql_entra_only_auth(azure_session).verdict == Verdict.PASS
+
+
+# --- remaining Azure modules ---
+
+def _nsg_rule(name, ports=None, port_ranges=None, src="*"):
+    rule = MagicMock()
+    rule.name = name
+    rule.direction = "Inbound"
+    rule.access = "Allow"
+    rule.source_address_prefix = src
+    rule.source_address_prefixes = []
+    rule.destination_port_range = ports or ""
+    rule.destination_port_ranges = port_ranges or []
+    return rule
+
+
+def _nsg(name, *rules):
+    nsg = MagicMock()
+    nsg.name = name
+    nsg.security_rules = list(rules)
+    return nsg
+
+
+@pytest.fixture
+def network(mock_azure_modules):
+    client = MagicMock()
+    mock_azure_modules["azure.mgmt.network"].NetworkManagementClient.return_value = client
+    return client
+
+
+# 4.3.1 / 4.3.2 helper: an unparsable port range
+
+def test_nsg_unparsable_port_range_is_inconclusive(azure_session, network):
+    network.network_security_groups.list_all.return_value = [_nsg("nsg1", _nsg_rule("odd", ports="3x-4y"))]
+    result = check_rdp_restricted(azure_session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "nsg1", "odd", "3x-4y")
+
+
+def test_nsg_unparsable_port_range_with_failure_elsewhere_is_fail(azure_session, network):
+    network.network_security_groups.list_all.return_value = [
+        _nsg("nsg1", _nsg_rule("odd", ports="3x-4y"), _nsg_rule("rdp", ports="3389"))]
+    result = check_rdp_restricted(azure_session)
+    assert result.verdict == Verdict.FAIL
+    assert "rdp" in result.evidence
+    _assert_named(result, "nsg1", "odd")
+
+
+def test_nsg_readable_range_still_passes(azure_session, network):
+    network.network_security_groups.list_all.return_value = [_nsg("nsg1", _nsg_rule("web", ports="80-90"))]
+    assert check_rdp_restricted(azure_session).verdict == Verdict.PASS
+
+
+# 4.3.10: a non-numeric port
+
+def test_4_3_10_non_numeric_port_is_inconclusive(azure_session, network):
+    network.network_security_groups.list_all.return_value = [_nsg("nsg1", _nsg_rule("odd", ports="http"))]
+    result = check_https_restricted(azure_session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "nsg1", "odd", "http")
+
+
+def test_4_3_10_non_numeric_port_with_failure_elsewhere_is_fail(azure_session, network):
+    network.network_security_groups.list_all.return_value = [
+        _nsg("nsg1", _nsg_rule("odd", ports="http"), _nsg_rule("web", port_ranges=["443"]))]
+    result = check_https_restricted(azure_session)
+    assert result.verdict == Verdict.FAIL
+    assert "web" in result.evidence
+    _assert_named(result, "nsg1", "odd")
+
+
+def test_4_3_10_readable_port_list_still_passes(azure_session, network):
+    network.network_security_groups.list_all.return_value = [_nsg("nsg1", _nsg_rule("db", port_ranges=["1433", "5432"]))]
+    assert check_https_restricted(azure_session).verdict == Verdict.PASS
+
+
+# 3.8.4 Databricks NSGs
+
+def _workspace(name, subnet="pub"):
+    ws = MagicMock()
+    ws.name = name
+    ws.parameters.custom_public_subnet_name.value = subnet
+    ws.parameters.custom_private_subnet_name.value = None
+    ws.parameters.custom_virtual_network_id.value = "/subscriptions/0/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/vnet"
+    return ws
+
+
+def _subnets(**by_name):
+    def get(rg, vnet, name):
+        value = by_name[name]
+        if isinstance(value, Exception):
+            raise value
+        return value
+    return get
+
+
+def test_databricks_unreadable_subnet_is_inconclusive(azure_session, network, monkeypatch):
+    monkeypatch.setattr(databricks_mod, "_list_databricks_workspaces", lambda s: [_workspace("ws1", "hidden")])
+    network.subnets.get.side_effect = _subnets(hidden=_http_error())
+    result = check_nsg_on_subnets(azure_session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "ws1/hidden", "AuthorizationFailed")
+
+
+def test_databricks_failure_elsewhere_is_fail_with_unread_named(azure_session, network, monkeypatch):
+    monkeypatch.setattr(databricks_mod, "_list_databricks_workspaces",
+                        lambda s: [_workspace("ws1", "hidden"), _workspace("ws2", "bare")])
+    bare = MagicMock()
+    bare.network_security_group = None
+    network.subnets.get.side_effect = _subnets(hidden=_http_error(), bare=bare)
+    result = check_nsg_on_subnets(azure_session)
+    assert result.verdict == Verdict.FAIL
+    assert "ws2/bare" in result.evidence
+    _assert_named(result, "ws1/hidden")
+
+
+# 2.10.4 disabled accounts with roles
+
+@pytest.fixture
+def graph(monkeypatch):
+    import json
+    for name in ("kiota_abstractions", "kiota_abstractions.request_information",
+                 "kiota_abstractions.method", "kiota_abstractions.headers_collection"):
+        monkeypatch.setitem(__import__("sys").modules, name, MagicMock())
+    adapter = MagicMock()
+    monkeypatch.setattr(identity_mod, "_graph_client", lambda s: MagicMock(request_adapter=adapter))
+
+    def respond(users, member_of):
+        def send(req, kind):
+            future = MagicMock()
+            if req.url.endswith("/memberOf"):
+                uid = req.url.split("/users/")[1].split("/")[0]
+                value = member_of[uid]
+                if isinstance(value, Exception):
+                    future.result.side_effect = value
+                else:
+                    future.result.return_value = json.dumps({"value": value}).encode()
+            else:
+                future.result.return_value = json.dumps({"value": users}).encode()
+            return future
+        adapter.send_primitive_async.side_effect = send
+    return respond
+
+
+def _user(uid):
+    return {"id": uid, "displayName": uid.title(), "userPrincipalName": f"{uid}@example.com"}
+
+
+def test_disabled_accounts_unreadable_memberof_is_inconclusive(azure_session, graph):
+    graph([_user("ann")], {"ann": _http_error()})
+    result = check_disabled_accounts_permissions(azure_session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "ann@example.com", "AuthorizationFailed")
+
+
+def test_disabled_accounts_failure_elsewhere_is_fail_with_unread_named(azure_session, graph):
+    role = [{"@odata.type": "#microsoft.graph.directoryRole", "displayName": "Global Administrator"}]
+    graph([_user("ann"), _user("bob")], {"ann": _http_error(), "bob": role})
+    result = check_disabled_accounts_permissions(azure_session)
+    assert result.verdict == Verdict.FAIL
+    assert "Global Administrator" in result.evidence
+    _assert_named(result, "ann@example.com")
+
+
+def test_disabled_accounts_readable_without_roles_still_passes(azure_session, graph):
+    graph([_user("ann")], {"ann": []})
+    assert check_disabled_accounts_permissions(azure_session).verdict == Verdict.PASS
+
+
+# 2.5.x Key Vault expiry
+
+def _vault(name):
+    vault = MagicMock()
+    vault.name = name
+    vault.properties.vault_uri = f"https://{name}.vault.azure.net/"
+    return vault
+
+
+@pytest.fixture
+def key_vault(mock_azure_modules, monkeypatch):
+    from ada_cloud_audit.checks.azure import security as security_mod
+
+    keys = mock_azure_modules["azure.keyvault.keys"]
+    secrets = mock_azure_modules["azure.keyvault.secrets"]
+
+    def install(vaults, items_by_url):
+        monkeypatch.setattr(security_mod, "_list_key_vaults", lambda s: vaults)
+
+        def factory(vault_url, credential):
+            client = MagicMock()
+            items = items_by_url[vault_url]
+            if isinstance(items, Exception):
+                client.list_properties_of_keys.side_effect = items
+                client.list_properties_of_secrets.side_effect = items
+            else:
+                client.list_properties_of_keys.return_value = items
+                client.list_properties_of_secrets.return_value = items
+            return client
+        keys.KeyClient.side_effect = factory
+        secrets.SecretClient.side_effect = factory
+    return install
+
+
+def _kv_item(name, expires=None):
+    item = MagicMock()
+    item.name = name
+    item.enabled = True
+    item.expires_on = expires
+    return item
+
+
+@pytest.mark.parametrize("check", [check_key_expiry_rbac, check_secret_expiry_non_rbac])
+def test_key_vault_unreadable_vault_is_inconclusive(azure_session, key_vault, check):
+    key_vault([_vault("locked")], {"https://locked.vault.azure.net/": _http_error()})
+    result = check(azure_session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "locked", "AuthorizationFailed")
+
+
+@pytest.mark.parametrize("check", [check_key_expiry_rbac, check_secret_expiry_non_rbac])
+def test_key_vault_failure_elsewhere_is_fail_with_unread_named(azure_session, key_vault, check):
+    key_vault([_vault("locked"), _vault("open")], {
+        "https://locked.vault.azure.net/": _http_error(),
+        "https://open.vault.azure.net/": [_kv_item("k1")],
+    })
+    result = check(azure_session)
+    assert result.verdict == Verdict.FAIL
+    assert "open/k1" in result.evidence
+    _assert_named(result, "locked")
+
+
+# 5.7.3 storage delete locks
+
+def test_delete_lock_unreadable_locks_is_inconclusive(azure_session, mock_azure_modules, monkeypatch):
+    locks_mod = MagicMock()
+    for name in ("azure.mgmt.resource", "azure.mgmt.resource.locks"):
+        monkeypatch.setitem(__import__("sys").modules, name, locks_mod)
+    monkeypatch.setattr(storage_mod, "_list_storage_accounts", lambda s: [_named("Storage/storageAccounts", "acct1")])
+    locks_mod.ManagementLockClient.return_value.management_locks.list_at_resource_level.side_effect = _http_error()
+    result = check_arm_delete_lock(azure_session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    _assert_named(result, "acct1", "AuthorizationFailed")
+
+
+def test_delete_lock_failure_elsewhere_is_fail_with_unread_named(azure_session, mock_azure_modules, monkeypatch):
+    locks_mod = MagicMock()
+    for name in ("azure.mgmt.resource", "azure.mgmt.resource.locks"):
+        monkeypatch.setitem(__import__("sys").modules, name, locks_mod)
+    monkeypatch.setattr(storage_mod, "_list_storage_accounts",
+                        lambda s: [_named("Storage/storageAccounts", "acct1"), _named("Storage/storageAccounts", "acct2")])
+
+    def list_locks(**kw):
+        if kw["resource_name"] == "acct1":
+            raise _http_error()
+        return []
+    locks_mod.ManagementLockClient.return_value.management_locks.list_at_resource_level.side_effect = list_locks
+    result = check_arm_delete_lock(azure_session)
+    assert result.verdict == Verdict.FAIL
+    assert "acct2" in result.evidence
+    _assert_named(result, "acct1")
