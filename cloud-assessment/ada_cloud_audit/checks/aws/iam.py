@@ -804,7 +804,7 @@ class _PolicyScan:
                             list(self.unread), details)
 
 
-def _own_account(session: boto3.Session) -> tuple[str | None, str | None]:
+def own_account(session: boto3.Session) -> tuple[str | None, str | None]:
     """(account ID, None), or (None, label of the failed call) if it can't be read."""
     try:
         return session.client("sts").get_caller_identity()["Account"], None
@@ -825,7 +825,7 @@ def check_resource_policy_principal(session: boto3.Session) -> "RequirementResul
     it fails; an Allow with NotPrincipal is listed in ``not_principal_grants``
     the same way.
     """
-    account, account_error = _own_account(session)
+    account, account_error = own_account(session)
 
     def _check_s3(session: boto3.Session) -> RegionResult:
         s3 = session.client("s3")

@@ -95,6 +95,12 @@ def _log_group_region(trail: dict) -> str | None:
     return parts[3] if len(parts) > 3 and parts[3] else None
 
 
+def _log_group_account(trail: dict) -> str | None:
+    """Account that owns a trail's CloudWatch Logs log group (from its ARN), or None."""
+    parts = trail.get("CloudWatchLogsLogGroupArn", "").split(":")
+    return parts[4] if len(parts) > 4 and parts[4] else None
+
+
 def _trail_label(trail: dict) -> str:
     return trail.get("Name") or trail.get("TrailARN") or "unknown"
 
@@ -116,22 +122,45 @@ def _across_trails(
     exist but none has a log group. The outcome is P if any passes; else INC if a trail or log group
     could not be read (the unread one may be the monitored one), naming it; else
     F. Trails that share a log group are assessed once.
+
+    A log group in another account (an organization trail seen from a member
+    account names the management account's group) can't be read from this
+    one, so it is unread, never looked up by name here. If the caller's
+    account can't be read, no log group can be placed, so each is unread.
     """
+    from ada_cloud_audit.checks.aws.iam import own_account
+
     unread: list[str] = []
     trails = _find_multi_region_trails(session, unread)
     results = []
     lines = []
     seen = set()
     without_group = []
+    caller: tuple[str | None, str | None] | None = None
     for trail in trails:
         group = _get_log_group_name(trail)
         if not group:
             without_group.append(_trail_label(trail))
             continue
+        arn = trail["CloudWatchLogsLogGroupArn"]
         region = _log_group_region(trail)
-        if (region, group) in seen:
+        owner = _log_group_account(trail)
+        if (owner, region, group) in seen:
             continue
-        seen.add((region, group))
+        seen.add((owner, region, group))
+        if caller is None:
+            caller = own_account(session)
+        account, account_error = caller
+        if account is None:
+            unread.append(f"{arn}: could not tell whether the log group is in this account ({account_error})")
+            lines.append(f"[{_trail_label(trail)}] Log group {arn} not read: the caller's account "
+                         f"could not be read ({account_error})")
+            continue
+        if owner != account:
+            unread.append(f"{arn} (log group in account {owner}, not in the account assessed, {account})")
+            lines.append(f"[{_trail_label(trail)}] Log group {arn} is in account {owner}; "
+                         f"it can't be read from account {account}")
+            continue
         result = assess(trail, group, region)
         if result.verdict == Verdict.PASS:
             return result

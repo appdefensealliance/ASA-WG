@@ -799,3 +799,67 @@ def test_web_frontend_endpoint_error_in_one_service_beside_unlogged_lb_is_fail()
     assert result.verdict == Verdict.FAIL
     assert result.by_region["sa-east-1"]["failing"] == [arn]
     assert result.by_region["sa-east-1"]["unread"][0].startswith("EndpointConnectionError: ")
+
+
+# --- organization trails seen from a member account (R37) ------------------------------
+# An organization trail's CloudWatchLogsLogGroupArn names the management account's log
+# group; a member account can't read it, and a same-named local group is not it.
+
+MANAGEMENT_ACCOUNT = "111122223333"
+
+
+def _org_trail(session, account=MANAGEMENT_ACCOUNT, region=LOG_REGION, group=LOG_GROUP):
+    session.client("s3").create_bucket(Bucket="org-trail-bucket")
+    ct = session.client("cloudtrail")
+    ct.create_trail(
+        Name="org-trail", S3BucketName="org-trail-bucket", IsMultiRegionTrail=True,
+        CloudWatchLogsLogGroupArn=f"arn:aws:logs:{region}:{account}:log-group:{group}:*",
+        CloudWatchLogsRoleArn=f"arn:aws:iam::{account}:role/trail-to-logs",
+    )
+    ct.start_logging(Name="org-trail")
+    ct.put_event_selectors(
+        TrailName="org-trail", EventSelectors=[{"ReadWriteType": "All", "IncludeManagementEvents": True}])
+    return f"arn:aws:logs:{region}:{account}:log-group:{group}:*"
+
+
+@pytest.mark.parametrize("check", [check_audit_log_retention, check_console_signin_no_mfa])
+@mock_aws
+def test_cross_account_log_group_is_inconclusive_naming_it(check):
+    session = boto3.Session(region_name="us-east-1")
+    arn = _org_trail(session)
+    result = check(session)
+    assert result.verdict == Verdict.INCONCLUSIVE, result.evidence
+    assert arn in result.evidence
+    assert any(arn in entry for entry in result.details["unread"])
+
+
+@pytest.mark.parametrize("check", [check_audit_log_retention, check_console_signin_no_mfa])
+@mock_aws
+def test_same_named_local_group_does_not_stand_in_for_the_cross_account_one(check):
+    session = boto3.Session(region_name="us-east-1")
+    arn = _org_trail(session)
+    _monitoring(session)  # a local group with the same name, 365-day retention and full monitoring
+    result = check(session)
+    assert result.verdict == Verdict.INCONCLUSIVE, result.evidence
+    assert arn in result.evidence
+
+
+@pytest.mark.parametrize("check", [check_audit_log_retention, check_console_signin_no_mfa])
+@mock_aws
+def test_same_account_log_group_is_assessed_as_before(check):
+    session = boto3.Session(region_name="us-east-1")
+    _org_trail(session, account="123456789012")  # moto's account: the caller's own
+    _monitoring(session)
+    assert check(session).verdict == Verdict.PASS
+
+
+@pytest.mark.parametrize("check", [check_audit_log_retention, check_console_signin_no_mfa])
+@mock_aws
+def test_unknown_caller_account_makes_the_log_group_unread(check):
+    session = boto3.Session(region_name="us-east-1")
+    _org_trail(session, account="123456789012")
+    _monitoring(session)
+    with failing_calls({"GetCallerIdentity": client_error("ExpiredToken", "expired", "GetCallerIdentity")}):
+        result = check(session)
+    assert result.verdict == Verdict.INCONCLUSIVE, result.evidence
+    assert "sts:GetCallerIdentity: ExpiredToken" in result.evidence
