@@ -72,26 +72,24 @@ def check_ec2_imdsv2(session: boto3.Session) -> "RequirementResult":
     def _check_region(session: boto3.Session, region: str) -> RegionResult:
         ec2 = session.client("ec2", region_name=region)
         failing = []
-        paginator = ec2.get_paginator("describe_instances")
-        for page in paginator.paginate(
-            Filters=[
-                {"Name": "metadata-options.http-tokens", "Values": ["optional"]},
-                {"Name": "metadata-options.state", "Values": ["applied"]},
-            ]
-        ):
+        total = 0
+        for page in ec2.get_paginator("describe_instances").paginate():
             for reservation in page["Reservations"]:
                 for instance in reservation["Instances"]:
                     if instance.get("State", {}).get("Name", "") == "terminated":
                         continue
-                    failing.append(instance["InstanceId"])
+                    total += 1
+                    options = instance.get("MetadataOptions", {})
+                    if options.get("HttpTokens") == "optional" and options.get("State") == "applied":
+                        failing.append(instance["InstanceId"])
 
-        # The filter returns only instances that do not require IMDSv2, so the
-        # number of instances examined is the number that failed.
         if failing:
             evidence = f"Instances not requiring IMDSv2: {', '.join(failing)}"
+        elif total:
+            evidence = f"All {total} instances require IMDSv2"
         else:
-            evidence = "All instances require IMDSv2 (or no instances found)"
-        return region_result(evidence, len(failing), failing, [])
+            evidence = "No instances found"
+        return region_result(evidence, total, failing, [])
 
     return run_multi_region(
         session,

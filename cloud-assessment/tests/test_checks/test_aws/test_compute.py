@@ -164,3 +164,33 @@ def test_check_cifs_restricted_pass():
     assert result.spec_id == "4.3.8"
     assert result.verdict == Verdict.PASS
     assert result.by_region["us-east-1"]["verdict"] == "P"
+
+
+def _run_instance(ec2, **kwargs):
+    ami = ec2.describe_images()["Images"][0]["ImageId"]
+    return ec2.run_instances(ImageId=ami, MinCount=1, MaxCount=1, **kwargs)["Instances"][0]["InstanceId"]
+
+
+@mock_aws
+def test_check_ec2_imdsv2_pass_counts_compliant_instances():
+    session = boto3.Session(region_name="us-east-1")
+    ec2 = session.client("ec2", region_name="us-east-1")
+    for _ in range(2):
+        _run_instance(ec2, MetadataOptions={"HttpTokens": "required"})
+    result = check_ec2_imdsv2(session)
+    assert result.verdict == Verdict.PASS
+    entry = result.by_region["us-east-1"]
+    assert entry["verdict"] == "P" and entry["resources_checked"] == 2
+
+
+@mock_aws
+def test_check_ec2_imdsv2_fail_names_instance():
+    session = boto3.Session(region_name="us-east-1")
+    ec2 = session.client("ec2", region_name="us-east-1")
+    good = _run_instance(ec2, MetadataOptions={"HttpTokens": "required"})
+    bad = _run_instance(ec2, MetadataOptions={"HttpTokens": "optional"})
+    result = check_ec2_imdsv2(session)
+    assert result.verdict == Verdict.FAIL
+    entry = result.by_region["us-east-1"]
+    assert entry["failing"] == [bad] and good not in entry["failing"]
+    assert entry["resources_checked"] == 2
