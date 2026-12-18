@@ -18,7 +18,7 @@ pytest.importorskip("azure.mgmt.core")
 # Derived by parsing checks/azure/*.py: for every function, map each variable
 # assigned from a *Client(...) / SecurityCenter(...) constructor to its class,
 # then collect <var>.<group>.<attr> accesses.  Keep in sync when a check starts
-# using a new client or operation group.
+# using a new client or operation group (test_sdk_call_signatures fails until it is).
 AZURE_CLIENT_GROUPS = {
     "AuthorizationManagementClient": (
         "azure.mgmt.authorization",
