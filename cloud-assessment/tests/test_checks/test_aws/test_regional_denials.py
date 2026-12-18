@@ -90,7 +90,7 @@ def test_scp_denial_in_one_region_is_skipped(aws_session, spec_id, check, action
     result = check(session)
     assert result.spec_id == spec_id
     assert result.verdict == Verdict.PASS
-    assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}
+    assert result.by_region["sa-east-1"]["skipped"] == "blocked_by_org_policy"
     assert result.by_region["us-east-1"]["verdict"] == "P"
 
 
@@ -121,7 +121,7 @@ def test_per_region_setting_ebs_region_blocked_passes():
     start_ledger(denying, offered=dict(OFFERED))
     result = check_ebs_encryption(denying)
     assert result.verdict == Verdict.PASS
-    assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}
+    assert result.by_region["sa-east-1"]["skipped"] == "blocked_by_org_policy"
 
 
 def test_per_region_setting_access_analyzer_off_in_empty_region_fails(aws_session):
@@ -140,4 +140,4 @@ def test_per_region_setting_access_analyzer_region_blocked_passes(aws_session):
     start_ledger(session, offered=dict(OFFERED))
     result = check_access_analyzer(session)
     assert result.verdict == Verdict.PASS
-    assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}
+    assert result.by_region["sa-east-1"]["skipped"] == "blocked_by_org_policy"

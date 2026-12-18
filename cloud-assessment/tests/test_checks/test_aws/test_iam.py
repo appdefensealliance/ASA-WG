@@ -672,7 +672,7 @@ def test_resource_policy_scp_denied_region_is_skipped(aws_session):
     session = _ledger(DenyingSession(aws_session, {"sa-east-1": error}))
     result = check_resource_policy_principal(session)
     assert result.verdict == Verdict.PASS
-    assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}
+    assert result.by_region["sa-east-1"]["skipped"] == "blocked_by_org_policy"
 
 
 # --- 2.7.8: a list error in one service leaves the region's other services assessed ---
@@ -714,7 +714,7 @@ def test_resource_policy_scp_on_every_service_list_skips_region(aws_session):
     }):
         result = check_resource_policy_principal(session)
     for region in OFFERED:
-        assert result.by_region[region] == {"skipped": "blocked_by_org_policy"}
+        assert result.by_region[region]["skipped"] == "blocked_by_org_policy"
     assert result.verdict == Verdict.INCONCLUSIVE  # no region could be assessed
     assert result.by_region[GLOBAL]["verdict"] == "P"
 
@@ -725,4 +725,4 @@ def test_resource_policy_opt_in_required_on_every_service_list_skips_region(aws_
                         for op in ("ListQueues", "ListTopics", "ListFunctions")}):
         result = check_resource_policy_principal(session)
     for region in OFFERED:
-        assert result.by_region[region] == {"skipped": "not_enabled"}
+        assert result.by_region[region]["skipped"] == "not_enabled"

@@ -16,6 +16,7 @@ from ada_cloud_audit.checks.aws.regions import (
 )
 from ada_cloud_audit.checks.base import (
     GLOBAL,
+    SCP_SKIP_NOTE,
     RegionResult,
     make_result,
     region_result,
@@ -131,12 +132,13 @@ class _RegionsStub:
 
 
 def test_region_state_values():
-    assert [s.value for s in RegionState] == ["checked", "not_enabled", "blocked_by_org_policy"]
+    assert [s.value for s in RegionState] == ["checked", "not_enabled", "blocked_by_org_policy", "not_read"]
 
 
 def test_ledger_states():
     ledger = RegionLedger("us-east-1", dict(OFFERED))
     ledger.record("sa-east-1", "org_denied")
+    ledger.record("us-east-1", "read")
     assert ledger.enabled_regions() == ["sa-east-1", "us-east-1"]
     assert ledger.states() == {
         "us-east-1": "checked",
@@ -145,13 +147,18 @@ def test_ledger_states():
     }
 
 
+def test_ledger_region_nothing_recorded_is_not_read():
+    ledger = RegionLedger("us-east-1", dict(OFFERED))
+    assert ledger.states()["us-east-1"] == "not_read"
+
+
 def test_ledger_region_read_by_any_requirement_is_checked():
     ledger = RegionLedger("us-east-1", dict(OFFERED))
     ledger.record("sa-east-1", "org_denied")
     ledger.record("sa-east-1", "read")
     ledger.record("us-east-1", "error")
     assert ledger.states()["sa-east-1"] == "checked"
-    assert ledger.states()["us-east-1"] == "checked"
+    assert ledger.states()["us-east-1"] == "not_read"  # only errors: nothing was read
 
 
 def test_ledger_record_rejects_unknown_outcome():
@@ -355,7 +362,8 @@ def test_multi_region_scp_region_skipped(aws_session):
     result = _run(session, _rds_region_check, {"us-east-1": True, "sa-east-1": True})
     assert result.verdict == Verdict.PASS
     assert result.by_region == {
-        "sa-east-1": {"skipped": "blocked_by_org_policy"},
+        "sa-east-1": {"skipped": "blocked_by_org_policy", "call": "rds:DescribeDBInstances: AccessDenied",
+                      "note": SCP_SKIP_NOTE},
         "us-east-1": {"verdict": "P", "resources_checked": 0},
     }
     assert current_ledger(session).states()["sa-east-1"] == "blocked_by_org_policy"
@@ -371,7 +379,7 @@ def test_multi_region_identity_denied_gives_inc(aws_session):
         "verdict": "INC", "resources_checked": 0,
         "unread": ["rds:DescribeDBInstances: AccessDenied"],
     }
-    assert current_ledger(session).states()["sa-east-1"] == "checked"
+    assert current_ledger(session).states()["sa-east-1"] == "not_read"
 
 
 def test_multi_region_unknown_origin_gives_inc(aws_session):
@@ -412,7 +420,8 @@ def test_multi_region_opt_in_required_skipped(aws_session):
     )
     result = _run(session, _rds_region_check, {"us-east-1": True, "sa-east-1": True})
     assert result.verdict == Verdict.PASS
-    assert result.by_region["sa-east-1"] == {"skipped": "not_enabled"}
+    assert result.by_region["sa-east-1"] == {"skipped": "not_enabled",
+                                             "call": "rds:DescribeDBInstances: OptInRequired"}
 
 
 def test_multi_region_no_region_assessed_gives_inc(aws_session):
@@ -421,9 +430,9 @@ def test_multi_region_no_region_assessed_gives_inc(aws_session):
     result = _run(session, _rds_region_check, {"us-east-1": True, "sa-east-1": True})
     assert result.verdict == Verdict.INCONCLUSIVE
     assert "no region could be assessed" in result.evidence
-    assert result.by_region == {
-        "sa-east-1": {"skipped": "blocked_by_org_policy"},
-        "us-east-1": {"skipped": "blocked_by_org_policy"},
+    assert {region: entry["skipped"] for region, entry in result.by_region.items()} == {
+        "sa-east-1": "blocked_by_org_policy",
+        "us-east-1": "blocked_by_org_policy",
     }
 
 
@@ -731,3 +740,118 @@ def test_runner_azure_has_no_region_fields(tmp_path, patch_registry):
     assert report.start_region is None and report.regions is None
     meta = report_to_dict(report)["metadata"]
     assert "start_region" not in meta and "regions" not in meta
+
+
+# --- R38: a requirement's region skip stands only if the region as a whole is skipped --
+
+import ada_cloud_audit.checks.aws.regions as regions_mod  # noqa: E402
+
+RDS_SCP = client_error("AccessDenied", scp_denied(ACTION))
+EC2_SCP = client_error("UnauthorizedOperation", scp_denied("ec2:DescribeInstances"))
+EC2_IDENTITY = client_error("UnauthorizedOperation", identity_denied("ec2:DescribeInstances"))
+
+
+def _run_two(tmp_path, patch_registry, monkeypatch, session, offered):
+    """6.4.1 reads RDS and 5.4.1 reads EC2 in every region; returns (results, report)."""
+    path = _list_file(tmp_path, [("5.4.1", "active"), ("6.4.1", "active")])
+
+    def regional(spec_id, region_check):
+        return lambda s: run_multi_region(s, spec_id, "t", "AWS", region_check)
+
+    patch_registry({"5.4.1": regional("5.4.1", _ec2_region_check),
+                    "6.4.1": regional("6.4.1", _rds_region_check)})
+    real_start = regions_mod.start_ledger
+    monkeypatch.setattr(regions_mod, "start_ledger", lambda s: real_start(s, offered=dict(offered)))
+    plan = prepare_run(Provider.AWS, path)
+    results = run_checks(plan, session)
+    return {r.spec_id: r for r in results}, build_report(plan, results, ARGS)
+
+
+def test_service_scp_denial_in_a_region_read_elsewhere_is_inc(tmp_path, aws_session, patch_registry,
+                                                                monkeypatch):
+    session = DenyingSession(aws_session, {("sa-east-1", "rds"): RDS_SCP})
+    results, report = _run_two(tmp_path, patch_registry, monkeypatch, session,
+                               {"us-east-1": True, "sa-east-1": True})
+    rds = results["6.4.1"]
+    assert rds.verdict == Verdict.INCONCLUSIVE, rds.evidence
+    entry = rds.by_region["sa-east-1"]
+    assert entry["verdict"] == "INC" and entry["resources_checked"] == 0
+    assert entry["unread"] and "rds:DescribeDBInstances: AccessDenied" in entry["unread"][0]
+    assert "[sa-east-1] Skipped" not in rds.evidence
+    assert "rds:DescribeDBInstances: AccessDenied" in rds.evidence
+    assert results["5.4.1"].verdict == Verdict.PASS
+    assert report.regions == {"sa-east-1": "checked", "us-east-1": "checked"}
+    as_json = {r["spec_id"]: r for r in report_to_dict(report)["results"]}
+    assert as_json["6.4.1"]["verdict"] == "INC"
+    assert as_json["6.4.1"]["by_region"]["sa-east-1"]["verdict"] == "INC"
+    assert report_to_dict(report)["metadata"]["regions"]["sa-east-1"] == "checked"
+
+
+def test_region_denied_for_every_requirement_stays_skipped(tmp_path, aws_session, patch_registry,
+                                                           monkeypatch):
+    session = DenyingSession(aws_session, {("sa-east-1", "rds"): RDS_SCP, ("sa-east-1", "ec2"): EC2_SCP})
+    results, report = _run_two(tmp_path, patch_registry, monkeypatch, session,
+                               {"us-east-1": True, "sa-east-1": True})
+    for spec_id in ("5.4.1", "6.4.1"):
+        assert results[spec_id].verdict == Verdict.PASS, results[spec_id].evidence
+        assert results[spec_id].by_region["sa-east-1"]["skipped"] == "blocked_by_org_policy"
+    assert report.regions["sa-east-1"] == "blocked_by_org_policy"
+    as_json = {r["spec_id"]: r for r in report_to_dict(report)["results"]}
+    assert as_json["6.4.1"]["by_region"]["sa-east-1"]["skipped"] == "blocked_by_org_policy"
+
+
+def test_scp_skip_beside_an_identity_denial_is_inc(tmp_path, aws_session, patch_registry, monkeypatch):
+    """Nothing was read in the region, but not every outcome was an organization-policy denial."""
+    session = DenyingSession(aws_session, {("sa-east-1", "rds"): RDS_SCP, ("sa-east-1", "ec2"): EC2_IDENTITY})
+    results, report = _run_two(tmp_path, patch_registry, monkeypatch, session,
+                               {"us-east-1": True, "sa-east-1": True})
+    assert results["6.4.1"].verdict == Verdict.INCONCLUSIVE
+    assert results["6.4.1"].by_region["sa-east-1"]["verdict"] == "INC"
+    assert report.regions["sa-east-1"] == "not_read"
+
+
+def test_scp_skip_note_travels_with_the_json(aws_session):
+    session = DenyingSession(aws_session, {"sa-east-1": RDS_SCP})
+    result = _run(session, _rds_region_check, {"us-east-1": True, "sa-east-1": True})
+    entry = result.by_region["sa-east-1"]
+    assert entry["skipped"] == "blocked_by_org_policy"
+    assert entry["call"] == "rds:DescribeDBInstances: AccessDenied"
+    assert "service control policy" in entry["note"] and "developer" in entry["note"]
+
+
+def test_opt_in_required_only_region_is_not_checked(aws_session):
+    session = DenyingSession(aws_session, {"sa-east-1": client_error("OptInRequired", "needs a subscription")})
+    _run(session, _rds_region_check, {"us-east-1": True, "sa-east-1": True})
+    states = current_ledger(session).states()
+    assert states["sa-east-1"] == "not_enabled"
+    assert states["us-east-1"] == "checked"
+
+
+def test_org_denied_and_error_only_region_is_not_checked():
+    ledger = RegionLedger("us-east-1", {"us-east-1": True, "sa-east-1": True})
+    ledger.record("sa-east-1", "org_denied")
+    ledger.record("sa-east-1", "error")
+    ledger.record("us-east-1", "read")
+    assert ledger.states() == {"sa-east-1": "not_read", "us-east-1": "checked"}
+
+
+def test_region_where_every_service_of_a_check_failed_is_not_read(aws_session):
+    """A multi-service region check that returns with every service unread read nothing."""
+    from ada_cloud_audit.checks.base import assess_services
+
+    def check(session, region):
+        unread = []
+
+        def rds():
+            session.client("rds", region_name=region).describe_db_instances()
+
+        def ec2():
+            session.client("ec2", region_name=region).describe_instances()
+
+        assess_services([("rds", rds), ("ec2", ec2)], unread)
+        return region_result("nothing", 0, [], unread)
+
+    session = DenyingSession(aws_session, {("sa-east-1", "rds"): RDS_SCP, ("sa-east-1", "ec2"): EC2_IDENTITY})
+    result = _run(session, check, {"us-east-1": True, "sa-east-1": True})
+    assert result.by_region["sa-east-1"]["verdict"] == "INC"
+    assert current_ledger(session).states()["sa-east-1"] == "not_read"

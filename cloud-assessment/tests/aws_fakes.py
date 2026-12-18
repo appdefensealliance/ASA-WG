@@ -74,17 +74,19 @@ class DenyingSession:
     the calls a paginator makes while it is iterated) returns that region's
     error through botocore's normal response handling, so the raised
     exception and botocore's events are the ones a real denial produces.
-    Everything else (``region_name``, ``events`` ...) comes from the wrapped
-    session.
+    A ``(region, service)`` key denies only that service in the region, and
+    comes before a plain region key. Everything else (``region_name``,
+    ``events`` ...) comes from the wrapped session.
     """
 
-    def __init__(self, real_session: Any, denied: dict[str, ClientError]):
+    def __init__(self, real_session: Any, denied: dict[Any, ClientError]):
         self._real = real_session
         self._denied = dict(denied)
 
     def client(self, service: str, region_name: str | None = None, **kwargs: Any) -> Any:
         client = self._real.client(service, region_name=region_name, **kwargs)
-        error = self._denied.get(region_name or self._real.region_name)
+        region = region_name or self._real.region_name
+        error = self._denied.get((region, service), self._denied.get(region))
         if error is not None:
             response = dict(error.response)
             response.setdefault("ResponseMetadata", {"HTTPStatusCode": 403})

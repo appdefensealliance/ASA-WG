@@ -2,7 +2,9 @@
 
 Every region the account has enabled is assessed. A region is skipped only if
 it is not enabled or an organization policy (a service control policy) blocks
-it; any other denial or error makes that region inconclusive.
+it; any other denial or error makes that region inconclusive. Whether a
+region is blocked is settled after every check has run, from what all of
+them recorded (see ``RegionLedger.states`` and ``reconcile_region_skips``).
 """
 
 from __future__ import annotations
@@ -15,9 +17,10 @@ from botocore.exceptions import ClientError
 
 
 class RegionState(str, Enum):
-    CHECKED = "checked"
-    NOT_ENABLED = "not_enabled"
-    BLOCKED_BY_ORG_POLICY = "blocked_by_org_policy"
+    CHECKED = "checked"  # some regional read succeeded
+    NOT_ENABLED = "not_enabled"  # not enabled for the account (or every call said OptInRequired)
+    BLOCKED_BY_ORG_POLICY = "blocked_by_org_policy"  # every call was denied by a service control policy
+    NOT_READ = "not_read"  # attempted, nothing read, and not wholly blocked or not enabled
 
 
 ACCESS_DENIED_CODES = frozenset({
@@ -41,7 +44,11 @@ _ORG_POLICY_PHRASES = (
 
 _ENABLED_OPT_IN = frozenset({"opt-in-not-required", "opted-in"})
 
-OUTCOMES = frozenset({"read", "org_denied", "error"})
+# What one regional requirement recorded for a region: its region check returned
+# having read something ("read"), was denied by a service control policy
+# ("org_denied"), got OptInRequired ("not_enabled"), or read nothing for any
+# other reason ("error").
+OUTCOMES = frozenset({"read", "org_denied", "not_enabled", "error"})
 
 
 def error_code(err: BaseException) -> str:
@@ -77,16 +84,27 @@ class RegionLedger:
         self.outcomes.setdefault(region, set()).add(outcome)
 
     def states(self) -> dict[str, str]:
-        """Each offered region's state. A region any requirement could read is checked."""
+        """Each offered region's state, from what every requirement recorded there.
+
+        A region any requirement read is checked. A region where nothing was
+        read is blocked_by_org_policy only if every outcome was a service
+        control policy denial, and not_enabled if every outcome was
+        OptInRequired; otherwise (errors, mixed outcomes, or no regional
+        requirement ran) it is not_read.
+        """
         states = {}
         for region in sorted(self.offered):
             recorded = self.outcomes.get(region, set())
             if not self.offered[region]:
                 state = RegionState.NOT_ENABLED
+            elif "read" in recorded:
+                state = RegionState.CHECKED
             elif recorded and recorded <= {"org_denied"}:
                 state = RegionState.BLOCKED_BY_ORG_POLICY
+            elif recorded and recorded <= {"not_enabled"}:
+                state = RegionState.NOT_ENABLED
             else:
-                state = RegionState.CHECKED
+                state = RegionState.NOT_READ
             states[region] = state.value
         return states
 

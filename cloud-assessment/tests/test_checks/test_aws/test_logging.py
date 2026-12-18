@@ -727,7 +727,7 @@ def test_web_frontend_scp_denied_region_is_skipped(aws_session):
     start_ledger(session, offered=dict(FRONTEND_REGIONS))
     result = check_web_frontend_logging(session)
     assert result.verdict == Verdict.PASS
-    assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}
+    assert result.by_region["sa-east-1"]["skipped"] == "blocked_by_org_policy"
 
 
 # --- 3.11.18: a list error in one service leaves the region's other services assessed ---
@@ -783,7 +783,7 @@ def test_web_frontend_scp_on_every_service_list_skips_region():
     }):
         result = check_web_frontend_logging(session)
     for region in FRONTEND_REGIONS:
-        assert result.by_region[region] == {"skipped": "blocked_by_org_policy"}
+        assert result.by_region[region]["skipped"] == "blocked_by_org_policy"
     assert result.verdict == Verdict.INCONCLUSIVE  # no region could be assessed
 
 

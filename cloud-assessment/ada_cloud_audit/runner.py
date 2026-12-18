@@ -157,7 +157,24 @@ def run_checks(
             else:
                 emit(f"  {_SYMBOLS.get(result.verdict, 'INC')} {req.id}: {req.title}")
         results.append(result)
+
+    if is_aws and plan.ledger is not None:
+        _reconcile_region_skips(plan.ledger, results, emit)
     return results
+
+
+def _reconcile_region_skips(ledger: RegionLedger, results: list[RequirementResult], emit) -> None:
+    """A requirement's region skip stands only if the run found the whole region skipped (R38)."""
+    from ada_cloud_audit.checks.base import reconcile_region_skips
+
+    states = ledger.states()
+    for result in results:
+        if not result.by_region or result.status != Status.AUTOMATED:
+            continue
+        before = result.verdict
+        if reconcile_region_skips(result, states):
+            emit(f"  {result.spec_id}: a region skip was not confirmed by the other requirements' reads; "
+                 f"verdict {_SYMBOLS.get(before, 'INC')} -> {_SYMBOLS.get(result.verdict, 'INC')}")
 
 
 def _run_one(req, check, session, make) -> RequirementResult:

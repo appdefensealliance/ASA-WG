@@ -144,6 +144,14 @@ def region_result(
     return RegionResult(verdict, evidence, resources_checked, list(failing), list(unread), dict(details or {}))
 
 
+class NothingRead(Exception):
+    """Every service part of a region check failed: the region was attempted and nothing was read."""
+
+    def __init__(self, unread: list[str]):
+        super().__init__("; ".join(unread))
+        self.unread = list(unread)
+
+
 def assess_services(parts: list[tuple[str, Callable[[], None]]], unread: list[str]) -> None:
     """Run each service's part of one region check; a failing part makes only that service unread.
 
@@ -151,9 +159,11 @@ def assess_services(parts: list[tuple[str, Callable[[], None]]], unread: list[st
     service's resources in the region and records what it finds in the
     caller's state. A botocore error from a part is added to ``unread``
     (``sqs:ListQueues: AccessDenied``) and the next part still runs, so data
-    read from the other services keeps its verdict. Only when every part was
-    denied by an organization policy or got OptInRequired is the first error
-    re-raised, so that ``run_multi_region`` skips the region.
+    read from the other services keeps its verdict. When every part was
+    denied by an organization policy or got OptInRequired, the first error is
+    re-raised, so that ``run_multi_region`` skips the region; when every part
+    failed otherwise, ``NothingRead`` is raised, so the region is INC naming
+    them and is not counted as read.
     """
     from botocore.exceptions import BotoCoreError, ClientError
 
@@ -171,7 +181,10 @@ def assess_services(parts: list[tuple[str, Callable[[], None]]], unread: list[st
     ]
     if parts and len(skippable) == len(parts):
         raise skippable[0]
-    unread.extend(unread_label(err, service=service) for service, err in errors)
+    labels = [unread_label(err, service=service) for service, err in errors]
+    if parts and len(errors) == len(parts):
+        raise NothingRead(unread + labels)
+    unread.extend(labels)
 
 
 def _shorten(text: str) -> str:
@@ -179,15 +192,26 @@ def _shorten(text: str) -> str:
     return text if len(text) <= _MAX_MESSAGE else text[: _MAX_MESSAGE - 3] + "..."
 
 
-def _unread_entry(what: str) -> dict:
-    return {"verdict": Verdict.INCONCLUSIVE.value, "resources_checked": 0, "unread": [what]}
+def _unread_entry(*what: str) -> dict:
+    return {"verdict": Verdict.INCONCLUSIVE.value, "resources_checked": 0, "unread": list(what)}
+
+
+# Travels with every region entry skipped as blocked_by_org_policy (F7).
+SCP_SKIP_NOTE = (
+    "Skipped because AWS's denial message says a service control policy denied this call; the "
+    "tool cannot see the policy (one that denies only read actions, or targets the lab's role, "
+    "gives the same message), so get the policy text from the developer and confirm this region "
+    "holds no in-scope workloads"
+)
 
 
 def _assess(call: Callable[[], Any], calls: Any, may_skip: bool) -> tuple[dict, str | None, str]:
     """Run one region's (or the global) check: (by_region entry, ledger outcome, evidence).
 
     Only a region may be skipped (may_skip); for the global part a service
-    control policy denial or OptInRequired is an error like any other.
+    control policy denial or OptInRequired is an error like any other. A skip
+    entry names the refused call; whether the skip stands is settled after
+    every check has run (``reconcile_region_skips``).
     """
     from botocore.exceptions import ClientError
 
@@ -200,14 +224,17 @@ def _assess(call: Callable[[], Any], calls: Any, may_skip: bool) -> tuple[dict, 
         message = _shorten(err.response.get("Error", {}).get("Message") or "")
         if may_skip and denied_by_org_policy(err):
             return (
-                {"skipped": "blocked_by_org_policy"},
+                {"skipped": "blocked_by_org_policy", "call": what, "note": SCP_SKIP_NOTE},
                 "org_denied",
                 f"Skipped: blocked by an organization policy ({what})",
             )
         if may_skip and error_code(err) == "OptInRequired":
-            return {"skipped": "not_enabled"}, None, f"Skipped: region not enabled ({what})"
+            return ({"skipped": "not_enabled", "call": what}, "not_enabled",
+                    f"Skipped: region not enabled ({what})")
         detail = f": {message}" if message else ""
         return _unread_entry(what), "error", f"Could not read {what}{detail}"
+    except NothingRead as err:
+        return _unread_entry(*err.unread), "error", "Could not read: " + "; ".join(err.unread)
     except Exception as exc:  # any other error makes the region inconclusive, never a pass
         what = _shorten(f"{type(exc).__name__}: {exc}")
         return _unread_entry(what), "error", f"Could not read: {what}"
@@ -235,6 +262,62 @@ def _assess(call: Callable[[], Any], calls: Any, may_skip: bool) -> tuple[dict, 
     return entry, "read", result.evidence
 
 
+_NO_REGION_ASSESSED = "Inconclusive: no region could be assessed"
+
+
+def _combine_regions(by_region: dict[str, dict], unread: list[str]) -> tuple[Verdict, bool]:
+    """(requirement verdict, whether any region has a verdict) from the per-region entries.
+
+    F if any entry is F; else P only if some region was assessed, every entry
+    with a verdict is P and nothing else was unread; else INC.
+    """
+    verdicts = {entry["verdict"] for entry in by_region.values() if "verdict" in entry}
+    region_assessed = any("verdict" in entry for key, entry in by_region.items() if key != GLOBAL)
+    if Verdict.FAIL.value in verdicts:
+        return Verdict.FAIL, region_assessed
+    if region_assessed and verdicts == {Verdict.PASS.value} and not unread:
+        return Verdict.PASS, region_assessed
+    return Verdict.INCONCLUSIVE, region_assessed
+
+
+def reconcile_region_skips(result: RequirementResult, states: dict[str, str]) -> bool:
+    """After every check has run: keep a region skip only if the whole region is in that state.
+
+    A requirement's ``blocked_by_org_policy`` (or ``not_enabled``) entry for a
+    region where the run read something, or where other outcomes were not the
+    same kind of skip, becomes INC naming the refused call; the requirement's
+    verdict is derived again by the ``run_multi_region`` rules and the
+    region's evidence line is rewritten. Returns True if anything changed.
+    """
+    import re
+
+    changed = False
+    lines = result.evidence.split("\n")
+    for region, entry in (result.by_region or {}).items():
+        reason = entry.get("skipped")
+        if reason is None or states.get(region) == reason:
+            continue
+        call = entry.get("call", "the call")
+        if reason == "blocked_by_org_policy":
+            why = (f"{call} (denied by a service control policy, but {region} is not blocked as "
+                   f"a whole: region state {states.get(region, 'unknown')})")
+        else:
+            why = (f"{call} (OptInRequired, but {region} is not disabled as a whole: "
+                   f"region state {states.get(region, 'unknown')})")
+        result.by_region[region] = _unread_entry(why)
+        prefix = re.compile(rf"^\[{re.escape(region)}\] Skipped: ")
+        lines = [f"[{region}] Could not read {why}" if prefix.match(line) else line for line in lines]
+        changed = True
+    if not changed:
+        return False
+    verdict, region_assessed = _combine_regions(result.by_region, list(result.details.get("unread", [])))
+    if region_assessed:
+        lines = [line for line in lines if line != _NO_REGION_ASSESSED]
+    result.verdict = verdict
+    result.evidence = "\n".join(lines)
+    return True
+
+
 def run_multi_region(
     session: Any,
     spec_id: str,
@@ -248,7 +331,9 @@ def run_multi_region(
     Regions come from the run's region ledger; regions that are not enabled are
     never called. A region whose call is denied by a service control policy is
     skipped (blocked_by_org_policy); OptInRequired skips it as not_enabled; any
-    other error makes that region INC. The global part is never skipped. A
+    other error makes that region INC. A skip stands only if the run finds the
+    whole region in that state, which the runner settles after every check
+    (``reconcile_region_skips``). The global part is never skipped. A
     returned INC or F is used as given; a returned P with failing or unread
     data is INC. The requirement is F if any entry is F; else INC when no
     region entry has a verdict (no region could be assessed); else INC if any
@@ -279,18 +364,9 @@ def run_multi_region(
             by_region[GLOBAL] = entry
             lines.append(f"[{GLOBAL}] {evidence}")
 
-    verdicts = {entry["verdict"] for entry in by_region.values() if "verdict" in entry}
-    region_assessed = any(
-        "verdict" in entry for key, entry in by_region.items() if key != GLOBAL
-    )
+    verdict, region_assessed = _combine_regions(by_region, unread)
     if not region_assessed:
-        lines.append("Inconclusive: no region could be assessed")
-    if Verdict.FAIL.value in verdicts:
-        verdict = Verdict.FAIL
-    elif region_assessed and verdicts == {Verdict.PASS.value} and not unread:
-        verdict = Verdict.PASS
-    else:
-        verdict = Verdict.INCONCLUSIVE
+        lines.append(_NO_REGION_ASSESSED)
 
     return make_result(
         spec_id=spec_id,
