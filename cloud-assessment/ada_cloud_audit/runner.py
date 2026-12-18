@@ -8,7 +8,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ada_cloud_audit import __version__
-from ada_cloud_audit.checks.registry import get_checks_for_provider, registry_available
+from ada_cloud_audit.checks.registry import (
+    get_checks_for_provider,
+    registry_available,
+    registry_import_error,
+)
 from ada_cloud_audit.models import (
     AssessmentReport,
     Provider,
@@ -28,7 +32,7 @@ from ada_cloud_audit.requirements_list import (
 
 logger = logging.getLogger("ada_cloud_audit")
 
-_EXTRAS = {Provider.AWS: "boto3", Provider.AZURE: "ada-cloud-audit[azure]", Provider.GCP: "ada-cloud-audit[gcp]"}
+_EXTRAS = {Provider.AZURE: "ada-cloud-audit[azure]", Provider.GCP: "ada-cloud-audit[gcp]"}
 
 
 class RunnerError(Exception):
@@ -59,9 +63,12 @@ def prepare_run(provider: Provider, list_path: Path | None = None) -> RunPlan:
         raise RunnerError(f"[{key}] the requirement list has no active requirements for provider {key}")
 
     if not registry_available(provider):
+        cause = registry_import_error(provider) or "import error not recorded"
+        extra = _EXTRAS.get(provider)
+        hint = f" (if the SDK is missing, install {extra})" if extra else ""
         raise RunnerError(
-            f"[{key}] no checks are registered for provider {key}: the {key} SDK is not "
-            f"installed (install {_EXTRAS[provider]})"
+            f"[{key}] no checks are registered for provider {key}: "
+            f"the check modules failed to import: {cause}{hint}"
         )
     checks = get_checks_for_provider(provider)
     if not checks:
@@ -88,9 +95,13 @@ def run_checks(
     results: list[RequirementResult] = []
 
     def emit(msg: str) -> None:
-        logger.info(msg)
-        if progress:
-            progress(msg)
+        # Progress output must never change a result or abort the run.
+        try:
+            logger.info(msg)
+            if progress:
+                progress(msg)
+        except Exception as exc:
+            logger.warning("Progress output failed (ignored): %s: %s", type(exc).__name__, exc)
 
     for i, req in enumerate(plan.requirements, 1):
         section_name = plan.req_list.sections.get(req.section_id, "Unknown")
@@ -118,26 +129,58 @@ def run_checks(
             emit(f"[{i}/{total}] {req.id} MANUAL")
         else:
             emit(f"[{i}/{total}] Running check {req.id} ...")
-            try:
-                raw = plan.checks[req.id](session)
-                evidence = raw.evidence
-                if raw.spec_id != req.id:
-                    evidence = f"{evidence} (check reported {raw.spec_id})"
-                result = make(
-                    raw.verdict, evidence, Status.AUTOMATED,
-                    details=raw.details, check_title=raw.title,
-                )
-                emit(f"  {_SYMBOLS.get(raw.verdict, '???')} {req.id}: {req.title}")
-            except Exception as e:  # a failing check must not stop the run
-                logger.error("  ERROR running check %s: %s", req.id, e)
-                result = make(
-                    Verdict.INCONCLUSIVE,
-                    f"Unexpected error running check: {e}",
-                    Status.AUTOMATED,
-                )
-                emit(f"  ERROR {req.id}: {e}")
+            result = _run_one(req, plan.checks[req.id], session, make)
+            if result.evidence.startswith("Unexpected error running check"):
+                emit(f"  ERROR {req.id}: {result.evidence}")
+            else:
+                emit(f"  {_SYMBOLS.get(result.verdict, 'INC')} {req.id}: {req.title}")
         results.append(result)
     return results
+
+
+def _run_one(req, check, session, make) -> RequirementResult:
+    """Run one check; always return exactly one result under the listed ID."""
+    try:
+        raw = check(session)
+    except Exception as e:  # a failing check must not stop the run
+        logger.error("  ERROR running check %s: %s: %s", req.id, type(e).__name__, e)
+        return make(
+            Verdict.INCONCLUSIVE,
+            f"Unexpected error running check: {type(e).__name__}: {e}",
+            Status.AUTOMATED,
+        )
+    if not isinstance(raw, RequirementResult):
+        return make(
+            Verdict.INCONCLUSIVE,
+            f"Check registered for {req.id} returned {type(raw).__name__}, "
+            "not a RequirementResult; no verdict recorded",
+            Status.AUTOMATED,
+        )
+    if not isinstance(raw.verdict, Verdict):
+        return make(
+            Verdict.INCONCLUSIVE,
+            f"Check registered for {req.id} returned an invalid verdict "
+            f"({raw.verdict!r}); no verdict recorded: {raw.evidence}",
+            Status.AUTOMATED,
+            details=raw.details,
+            check_title=raw.title,
+        )
+    if raw.spec_id != req.id:
+        details = dict(raw.details)
+        details["reported_spec_id"] = raw.spec_id
+        details["reported_verdict"] = raw.verdict.value  # JSON-safe
+        return make(
+            Verdict.INCONCLUSIVE,
+            f"Check registered for {req.id} reported {raw.spec_id}; "
+            f"verdict not attributable: {raw.evidence}",
+            Status.AUTOMATED,
+            details=details,
+            check_title=raw.title,
+        )
+    return make(
+        raw.verdict, raw.evidence, Status.AUTOMATED,
+        details=raw.details, check_title=raw.title,
+    )
 
 
 def build_report(plan: RunPlan, results: list[RequirementResult], args) -> AssessmentReport:
