@@ -26,10 +26,8 @@ from ada_cloud_audit.checks.azure.database import (
     check_sql_encryption,
 )
 from ada_cloud_audit.checks.azure import databricks as databricks_mod
-from ada_cloud_audit.checks.azure import identity as identity_mod
 from ada_cloud_audit.checks.azure import storage as storage_mod
 from ada_cloud_audit.checks.azure.databricks import check_nsg_on_subnets
-from ada_cloud_audit.checks.azure.identity import check_disabled_accounts_permissions
 from ada_cloud_audit.checks.azure.networking import check_https_restricted, check_rdp_restricted
 from ada_cloud_audit.checks.azure.security import (
     check_key_expiry_rbac,
@@ -589,78 +587,6 @@ def test_databricks_failure_elsewhere_is_fail_with_unread_named(azure_session, n
     _assert_named(result, "ws1/hidden")
 
 
-# 2.10.4 disabled accounts with roles
-
-@pytest.fixture
-def graph(monkeypatch):
-    import json
-    for name in ("kiota_abstractions", "kiota_abstractions.request_information",
-                 "kiota_abstractions.method", "kiota_abstractions.headers_collection"):
-        monkeypatch.setitem(__import__("sys").modules, name, MagicMock())
-    adapter = MagicMock()
-    monkeypatch.setattr(identity_mod, "_graph_client", lambda s: MagicMock(request_adapter=adapter))
-
-    def respond(users, member_of, user_pages=(), member_pages=None):
-        """user_pages / member_pages: further pages (a list of values, or an Exception to raise)."""
-        member_pages = member_pages or {}
-        user_queue = list(user_pages)
-        member_queue = {k: list(v) for k, v in member_pages.items()}
-
-        def reply(value, next_link=None):
-            future = MagicMock()
-            if isinstance(value, Exception):
-                future.result.side_effect = value
-            else:
-                body = {"value": value}
-                if next_link:
-                    body["@odata.nextLink"] = next_link
-                future.result.return_value = json.dumps(body).encode()
-            return future
-
-        def send(req, kind):
-            url = req.url
-            if "/memberOf" in url:
-                uid = url.split("/users/")[1].split("/")[0]
-                if "page=2" in url:
-                    return reply(member_queue[uid].pop(0))
-                value = member_of[uid]
-                link = f"https://graph.microsoft.com/v1.0/users/{uid}/memberOf?page=2" if member_queue.get(uid) else None
-                return reply(value, link)
-            if "page=2" in url:
-                value = user_queue.pop(0)
-                link = "https://graph.microsoft.com/v1.0/users?page=2" if user_queue else None
-                return reply(value, link)
-            link = "https://graph.microsoft.com/v1.0/users?page=2" if user_queue else None
-            return reply(users, link)
-        adapter.send_primitive_async.side_effect = send
-    return respond
-
-
-def _user(uid):
-    return {"id": uid, "displayName": uid.title(), "userPrincipalName": f"{uid}@example.com"}
-
-
-def test_disabled_accounts_unreadable_memberof_is_inconclusive(azure_session, graph):
-    graph([_user("ann")], {"ann": _http_error()})
-    result = check_disabled_accounts_permissions(azure_session)
-    assert result.verdict == Verdict.INCONCLUSIVE
-    _assert_named(result, "ann@example.com", "AuthorizationFailed")
-
-
-def test_disabled_accounts_failure_elsewhere_is_fail_with_unread_named(azure_session, graph):
-    role = [{"@odata.type": "#microsoft.graph.directoryRole", "displayName": "Global Administrator"}]
-    graph([_user("ann"), _user("bob")], {"ann": _http_error(), "bob": role})
-    result = check_disabled_accounts_permissions(azure_session)
-    assert result.verdict == Verdict.FAIL
-    assert "Global Administrator" in result.evidence
-    _assert_named(result, "ann@example.com")
-
-
-def test_disabled_accounts_readable_without_roles_still_passes(azure_session, graph):
-    graph([_user("ann")], {"ann": []})
-    assert check_disabled_accounts_permissions(azure_session).verdict == Verdict.PASS
-
-
 # 2.5.x Key Vault expiry
 
 def _vault(name):
@@ -752,43 +678,3 @@ def test_delete_lock_failure_elsewhere_is_fail_with_unread_named(azure_session, 
     assert result.verdict == Verdict.FAIL
     assert "acct2" in result.evidence
     _assert_named(result, "acct1")
-
-
-# 2.10.4 paging
-
-def test_disabled_accounts_follow_next_link_for_users(azure_session, graph):
-    role = [{"@odata.type": "#microsoft.graph.directoryRole", "displayName": "Global Administrator"}]
-    graph([_user("ann")], {"ann": [], "bob": role},
-          user_pages=[[_user("bob")]])
-    result = check_disabled_accounts_permissions(azure_session)
-    assert result.verdict == Verdict.FAIL
-    assert "bob@example.com" in result.evidence
-
-
-def test_disabled_accounts_follow_next_link_for_memberof(azure_session, graph):
-    role = [{"@odata.type": "#microsoft.graph.directoryRole", "displayName": "Global Administrator"}]
-    graph([_user("ann")], {"ann": []}, member_pages={"ann": [role]})
-    result = check_disabled_accounts_permissions(azure_session)
-    assert result.verdict == Verdict.FAIL
-    assert "Global Administrator" in result.evidence
-
-
-def test_disabled_accounts_failing_next_page_is_inconclusive(azure_session, graph):
-    graph([_user("ann")], {"ann": []}, user_pages=[_http_error()])
-    result = check_disabled_accounts_permissions(azure_session)
-    assert result.verdict == Verdict.INCONCLUSIVE
-    _assert_named(result, "disabled users", "AuthorizationFailed")
-
-
-def test_disabled_accounts_failing_memberof_next_page_is_inconclusive(azure_session, graph):
-    graph([_user("ann")], {"ann": []}, member_pages={"ann": [_http_error()]})
-    result = check_disabled_accounts_permissions(azure_session)
-    assert result.verdict == Verdict.INCONCLUSIVE
-    _assert_named(result, "ann@example.com", "AuthorizationFailed")
-
-
-def test_disabled_accounts_beyond_one_hundred_are_all_checked(azure_session, graph):
-    role = [{"@odata.type": "#microsoft.graph.directoryRole", "displayName": "Global Administrator"}]
-    users = [_user(f"u{i}") for i in range(101)]
-    graph(users, {**{u["id"]: [] for u in users[:100]}, "u100": role})
-    assert check_disabled_accounts_permissions(azure_session).verdict == Verdict.FAIL

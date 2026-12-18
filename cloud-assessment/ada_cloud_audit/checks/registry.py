@@ -163,32 +163,11 @@ def _register_azure_checks() -> None:
         # Compute / App Service — managed identity (1 check)
         "1.6.3": az_compute.check_app_managed_identity,
 
-        # Identity / Entra ID — Microsoft Graph API checks
-        "2.4.1": az_identity.check_user_consent,
-        "2.4.3": az_identity.check_register_apps,
-        "2.4.4": az_identity.check_restrict_tenant_creation,
-        "2.7.4": az_identity.check_guest_access_restrictions,
-        "2.8.1": az_identity.check_security_defaults,
+        # Identity — Azure Resource Manager role checks (Graph-based Entra checks are manual)
         "2.8.9": az_compute.check_basic_auth_disabled,
-        "2.9.2": az_identity.check_bad_password_list,
-        "2.10.2": az_identity.check_guest_users_reviewed,
-        "2.10.4": az_identity.check_disabled_accounts_permissions,
-        "2.10.5": az_identity.check_tenant_creator_role,
-        "2.11.2": az_identity.check_notify_admin_password_reset,
-        "2.11.3": az_identity.check_restrict_admin_portal,
         "2.11.4": az_identity.check_no_custom_sub_admin_roles,
-        "2.11.6": az_identity.check_admin_accounts_cloud_only,
         "2.11.7": az_identity.check_user_access_admin_restricted,
-        "2.11.8": az_identity.check_privileged_role_assignments_reviewed,
-        "2.11.9": az_identity.check_fewer_than_five_global_admins,
         "2.11.10": az_identity.check_subscription_owners_count,
-        "2.13.1": az_identity.check_reconfirm_auth_info,
-        "2.14.1": az_identity.check_reset_methods,
-        "2.14.2": az_identity.check_mfa_register_devices,
-        "2.14.3": az_identity.check_mfa_privileged,
-        "2.14.4": az_identity.check_mfa_remember_disabled,
-        "2.14.8": az_identity.check_mfa_non_privileged,
-        "2.17.1": az_identity.check_notify_password_resets,
         "2.18.2": az_identity.check_non_privileged_role_assignments,
 
         # Security - Key Vault (7 checks)

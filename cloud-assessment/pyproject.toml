@@ -37,7 +37,6 @@ azure = [
     "azure-mgmt-web>=7.0",
     "azure-keyvault-keys>=4.8",
     "azure-keyvault-secrets>=4.7",
-    "msgraph-sdk>=1.0",
 ]
 gcp = [
     "google-cloud-compute>=1.0",

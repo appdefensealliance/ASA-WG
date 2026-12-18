@@ -19,7 +19,6 @@ from collections import Counter
 import pytest
 
 pytest.importorskip("azure.mgmt.core")
-pytest.importorskip("msgraph")
 pytest.importorskip("google.cloud.kms_v1")
 pytest.importorskip("googleapiclient.discovery")
 
@@ -30,16 +29,6 @@ RESULT = scan_checks(_DummyCredential)
 
 # Calls the installed SDKs reject.  Each is a strict xfail: fixing the call turns
 # its case into an XPASS failure until the entry is removed.
-_GRAPH_GET = (
-    "msgraph request builders are async: get() returns a coroutine, which has no "
-    "result(); the AttributeError makes the check INC on every run")
-_ADAPTER_CALL = (
-    "kiota send_primitive_async(request_info, response_type, error_map) requires "
-    "error_map; called with two arguments it raises TypeError, so the check is INC on every run")
-_ADAPTER_RESULT = (
-    "send_primitive_async is async: its coroutine has no result() (not reached today, "
-    "because the call itself raises TypeError)")
-
 KNOWN_MISMATCHES = {
     "gcp/logging.py::check_audit_logging::iam_policy_pb2.GetPolicyOptions(...)": (
         "3.9.10: GetPolicyOptions is in google.iam.v1.options_pb2, not iam_policy_pb2; "
@@ -47,78 +36,6 @@ KNOWN_MISMATCHES = {
     "gcp/logging.py::check_dns_logging::dns_client.list_policies()": (
         "3.9.11: google.cloud.dns.Client has no list_policies (the library has no DNS "
         "server policies); the AttributeError makes the check INC on every run"),
-    # Azure identity checks that use Microsoft Graph
-    "azure/identity.py::check_user_consent::"
-    "client.policies.authorization_policy.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_register_apps::"
-    "client.policies.authorization_policy.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_restrict_tenant_creation::"
-    "client.policies.authorization_policy.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_guest_access_restrictions::"
-    "client.policies.authorization_policy.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_security_defaults::"
-    "client.policies.identity_security_defaults_enforcement_policy.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_bad_password_list::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_bad_password_list::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_guest_users_reviewed::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_guest_users_reviewed::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_disabled_accounts_permissions.get_pages::"
-    "adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_disabled_accounts_permissions.get_pages::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_tenant_creator_role::client.directory_roles.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_tenant_creator_role::"
-    "client.directory_roles.by_directory_role_id(...).members.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_notify_admin_password_reset::"
-    "adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_notify_admin_password_reset::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_notify_admin_password_reset::"
-    "adapter.send_primitive_async(...)#2": _ADAPTER_CALL,
-    "azure/identity.py::check_notify_admin_password_reset::"
-    "adapter.send_primitive_async(...).result()#2": _ADAPTER_RESULT,
-    "azure/identity.py::check_restrict_admin_portal::"
-    "client.policies.authorization_policy.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_restrict_admin_portal::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_restrict_admin_portal::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_admin_accounts_cloud_only::"
-    "client.directory_roles.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_admin_accounts_cloud_only::"
-    "client.directory_roles.by_directory_role_id(...).members.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_privileged_role_assignments_reviewed::"
-    "client.directory_roles.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_privileged_role_assignments_reviewed::"
-    "client.directory_roles.by_directory_role_id(...).members.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_fewer_than_five_global_admins::"
-    "client.directory_roles.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_fewer_than_five_global_admins::"
-    "client.directory_roles.by_directory_role_id(...).members.get().result()": _GRAPH_GET,
-    "azure/identity.py::check_reconfirm_auth_info::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_reconfirm_auth_info::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_reconfirm_auth_info::adapter.send_primitive_async(...)#2": _ADAPTER_CALL,
-    "azure/identity.py::check_reconfirm_auth_info::"
-    "adapter.send_primitive_async(...).result()#2": _ADAPTER_RESULT,
-    "azure/identity.py::check_reset_methods::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_reset_methods::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_mfa_register_devices::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_mfa_register_devices::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    # _get_conditional_access_policies serves 2.14.3, 2.14.4 and 2.14.8
-    "azure/identity.py::_get_conditional_access_policies::"
-    "adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::_get_conditional_access_policies::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_mfa_remember_disabled::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_mfa_remember_disabled::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
-    "azure/identity.py::check_notify_password_resets::adapter.send_primitive_async(...)": _ADAPTER_CALL,
-    "azure/identity.py::check_notify_password_resets::"
-    "adapter.send_primitive_async(...).result()": _ADAPTER_RESULT,
 }
 
 # Calls on SDK values the scanner can't type, each with the reason it was accepted.
@@ -193,8 +110,6 @@ def test_azure_client_groups_table_matches_checks():
     "googleapiclient sqladmin v1beta4.instances: list_next",  # discovery paging
     "ConfigurationsOperations.get",  # Azure operation group method
     "KeyClient.list_properties_of_keys",  # Azure data-plane client
-    "MembersRequestBuilder.get",  # Graph request-builder chain
-    "GraphRequestAdapter.send_primitive_async",  # Graph request adapter
 ])
 def test_scanner_resolves_each_receiver_pattern(target):
     """The checks' own calls exercise every resolution path, so none can pass vacuously."""
@@ -219,12 +134,6 @@ _PG = """
 from azure.mgmt.rdbms.postgresql_flexibleservers import PostgreSQLManagementClient
 def check(session):
     client = PostgreSQLManagementClient(session.credential, session.subscription_id)
-    {call}
-"""
-_GRAPH = """
-from msgraph import GraphServiceClient
-def check(session):
-    client = GraphServiceClient(session.credential)
     {call}
 """
 _STORAGE = """
@@ -254,8 +163,6 @@ def check(session):
     (_PG, "client.configurations.get(rg, server)", "client.configurations.get(...)", "mismatch"),
     (_PG, "client.servers.list_everything()", "client.servers.list_everything()", "mismatch"),
     (_PG, "client.no_such_group.list()", "client.no_such_group.list()", "mismatch"),
-    (_GRAPH, "client.directory_roles.get()", "client.directory_roles.get()", "ok"),
-    (_GRAPH, "client.directory_roles.get().result()", "client.directory_roles.get().result()", "mismatch"),
     (_STORAGE, "bucket.get_iam_policy(requested_policy_version=3)", "bucket.get_iam_policy(...)", "ok"),
     (_STORAGE, "bucket.get_iam_policy(version=3)", "bucket.get_iam_policy(...)", "mismatch"),
     (_STORAGE, "bucket.no_such_method()", "bucket.no_such_method()", "mismatch"),
