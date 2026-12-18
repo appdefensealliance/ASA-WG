@@ -20,6 +20,7 @@ from botocore.exceptions import ClientError
 
 from ada_cloud_audit.checks.base import (
     RegionResult,
+    assess_services,
     finding_result,
     make_result,
     region_result,
@@ -586,7 +587,8 @@ def check_web_frontend_logging(session: boto3.Session) -> "RequirementResult":
     are skipped), REST API stages (``accessLogSettings.destinationArn``) and
     HTTP and WebSocket API stages (``AccessLogSettings.DestinationArn``). A
     resource whose settings could not be read is unread; the others are still
-    assessed. An error listing a resource type is left to ``run_multi_region``.
+    assessed. An error listing one resource type makes only that type unread in
+    the region (see ``assess_services``).
     """
 
     def _summary(kinds: str, none_found: str, checked: int, failing: list[str], unread: list[str]) -> str:
@@ -624,51 +626,56 @@ def check_web_frontend_logging(session: boto3.Session) -> "RequirementResult":
         unread: list[str] = []
         counts = {"load_balancers": 0, "rest_api_stages": 0, "http_websocket_api_stages": 0}
 
-        elbv2 = session.client("elbv2", region_name=region)
-        for page in elbv2.get_paginator("describe_load_balancers").paginate():
-            for lb in page.get("LoadBalancers", []):
-                if lb.get("Type") == "gateway":
-                    continue
-                counts["load_balancers"] += 1
-                arn = lb["LoadBalancerArn"]
-                try:
-                    attrs = elbv2.describe_load_balancer_attributes(LoadBalancerArn=arn)["Attributes"]
-                except ClientError as err:
-                    unread.append(unread_label(err, arn, "elbv2"))
-                    continue
-                if not any(a.get("Key") == "access_logs.s3.enabled" and a.get("Value") == "true"
-                           for a in attrs):
-                    failing.append(arn)
+        def load_balancers() -> None:
+            elbv2 = session.client("elbv2", region_name=region)
+            for page in elbv2.get_paginator("describe_load_balancers").paginate():
+                for lb in page.get("LoadBalancers", []):
+                    if lb.get("Type") == "gateway":
+                        continue
+                    counts["load_balancers"] += 1
+                    arn = lb["LoadBalancerArn"]
+                    try:
+                        attrs = elbv2.describe_load_balancer_attributes(LoadBalancerArn=arn)["Attributes"]
+                    except ClientError as err:
+                        unread.append(unread_label(err, arn, "elbv2"))
+                        continue
+                    if not any(a.get("Key") == "access_logs.s3.enabled" and a.get("Value") == "true"
+                               for a in attrs):
+                        failing.append(arn)
 
-        rest = session.client("apigateway", region_name=region)
-        for page in rest.get_paginator("get_rest_apis").paginate():
-            for api in page.get("items", []):
-                api_arn = f"arn:aws:apigateway:{region}::/restapis/{api['id']}"
-                try:
-                    stages = rest.get_stages(restApiId=api["id"]).get("item", [])
-                except ClientError as err:
-                    unread.append(unread_label(err, api_arn, "apigateway"))
-                    continue
-                for stage in stages:
-                    counts["rest_api_stages"] += 1
-                    if not stage.get("accessLogSettings", {}).get("destinationArn"):
-                        failing.append(f"{api_arn}/stages/{stage['stageName']}")
+        def rest_api_stages() -> None:
+            rest = session.client("apigateway", region_name=region)
+            for page in rest.get_paginator("get_rest_apis").paginate():
+                for api in page.get("items", []):
+                    api_arn = f"arn:aws:apigateway:{region}::/restapis/{api['id']}"
+                    try:
+                        stages = rest.get_stages(restApiId=api["id"]).get("item", [])
+                    except ClientError as err:
+                        unread.append(unread_label(err, api_arn, "apigateway"))
+                        continue
+                    for stage in stages:
+                        counts["rest_api_stages"] += 1
+                        if not stage.get("accessLogSettings", {}).get("destinationArn"):
+                            failing.append(f"{api_arn}/stages/{stage['stageName']}")
 
-        http = session.client("apigatewayv2", region_name=region)
-        for page in http.get_paginator("get_apis").paginate():
-            for api in page.get("Items", []):
-                api_arn = f"arn:aws:apigateway:{region}::/apis/{api['ApiId']}"
-                try:
-                    stages = [stage for stage_page in http.get_paginator("get_stages").paginate(
-                        ApiId=api["ApiId"]) for stage in stage_page.get("Items", [])]
-                except ClientError as err:
-                    unread.append(unread_label(err, api_arn, "apigatewayv2"))
-                    continue
-                for stage in stages:
-                    counts["http_websocket_api_stages"] += 1
-                    if not stage.get("AccessLogSettings", {}).get("DestinationArn"):
-                        failing.append(f"{api_arn}/stages/{stage['StageName']}")
+        def http_websocket_api_stages() -> None:
+            http = session.client("apigatewayv2", region_name=region)
+            for page in http.get_paginator("get_apis").paginate():
+                for api in page.get("Items", []):
+                    api_arn = f"arn:aws:apigateway:{region}::/apis/{api['ApiId']}"
+                    try:
+                        stages = [stage for stage_page in http.get_paginator("get_stages").paginate(
+                            ApiId=api["ApiId"]) for stage in stage_page.get("Items", [])]
+                    except ClientError as err:
+                        unread.append(unread_label(err, api_arn, "apigatewayv2"))
+                        continue
+                    for stage in stages:
+                        counts["http_websocket_api_stages"] += 1
+                        if not stage.get("AccessLogSettings", {}).get("DestinationArn"):
+                            failing.append(f"{api_arn}/stages/{stage['StageName']}")
 
+        assess_services([("elbv2", load_balancers), ("apigateway", rest_api_stages),
+                         ("apigatewayv2", http_websocket_api_stages)], unread)
         checked = sum(counts.values())
         summary = _summary("ALB/NLB load balancers and API Gateway stages",
                            "No ALB/NLB load balancers or API Gateway stages found",

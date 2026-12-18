@@ -144,6 +144,36 @@ def region_result(
     return RegionResult(verdict, evidence, resources_checked, list(failing), list(unread), dict(details or {}))
 
 
+def assess_services(parts: list[tuple[str, Callable[[], None]]], unread: list[str]) -> None:
+    """Run each service's part of one region check; a failing part makes only that service unread.
+
+    ``parts`` pairs a service name (``sqs``) with a function that lists that
+    service's resources in the region and records what it finds in the
+    caller's state. A botocore error from a part is added to ``unread``
+    (``sqs:ListQueues: AccessDenied``) and the next part still runs, so data
+    read from the other services keeps its verdict. Only when every part was
+    denied by an organization policy or got OptInRequired is the first error
+    re-raised, so that ``run_multi_region`` skips the region.
+    """
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    from ada_cloud_audit.checks.aws.regions import denied_by_org_policy, error_code
+
+    errors: list[tuple[str, Exception]] = []
+    for service, part in parts:
+        try:
+            part()
+        except (ClientError, BotoCoreError) as err:
+            errors.append((service, err))
+    skippable = [
+        err for _, err in errors
+        if isinstance(err, ClientError) and (denied_by_org_policy(err) or error_code(err) == "OptInRequired")
+    ]
+    if parts and len(skippable) == len(parts):
+        raise skippable[0]
+    unread.extend(unread_label(err, service=service) for service, err in errors)
+
+
 def _shorten(text: str) -> str:
     text = " ".join(str(text).split())
     return text if len(text) <= _MAX_MESSAGE else text[: _MAX_MESSAGE - 3] + "..."

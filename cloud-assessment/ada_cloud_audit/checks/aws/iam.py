@@ -20,13 +20,15 @@ Covers 15 requirements:
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from ada_cloud_audit.checks.base import (
     RegionResult,
+    assess_services,
     finding_result,
     get_credential_report,
     make_result,
@@ -381,8 +383,8 @@ def check_credentials_unused(session: boto3.Session) -> "RequirementResult":
 
 
 _ROOT_USE_FIELDS = ("password_last_used", "access_key_1_last_used_date", "access_key_2_last_used_date")
-# Credential-report values that record no use: never used, no such credential, or not tracked.
-_NO_USE_VALUES = ("", "N/A", "no_information", "not_supported")
+# Credential-report values that record no use: empty, no such credential or never used, no data.
+_NO_USE_VALUES = ("", "N/A", "no_information")
 
 
 def check_root_usage(session: boto3.Session) -> "RequirementResult":
@@ -661,11 +663,41 @@ def _is_wildcard_principal(principal) -> bool:
     return False
 
 
-def _wildcard_grants(policy_text: str) -> tuple[bool, bool]:
-    """(unconditioned, conditioned): does the policy allow a wildcard principal without / with a Condition.
+# A wildcard grant limited to the caller's own account is not public: AWS's
+# default SNS topic policy is {"AWS": "*"} with StringEquals AWS:SourceOwner =
+# the account. Condition blocks are ANDed, so one such entry is enough.
+_OWN_ACCOUNT_OPERATORS = ("StringEquals", "StringEqualsIgnoreCase")
+_OWN_ACCOUNT_KEYS = ("aws:sourceowner", "aws:sourceaccount", "aws:principalaccount")
 
-    Raises ValueError if the policy is not a JSON policy document.
-    """
+
+def _limited_to_account(condition, account: str | None) -> bool:
+    """True if the Condition requires an account key to equal ``account`` (every listed value)."""
+    if not account or not isinstance(condition, dict):
+        return False
+    for operator in _OWN_ACCOUNT_OPERATORS:
+        entries = condition.get(operator)
+        if not isinstance(entries, dict):
+            continue
+        for key, values in entries.items():
+            if key.lower() not in _OWN_ACCOUNT_KEYS:
+                continue
+            values = values if isinstance(values, list) else [values]
+            if values and all(value == account for value in values):
+                return True
+    return False
+
+
+@dataclass
+class _Grants:
+    """What a resource policy's Allow statements grant beyond named principals."""
+
+    public: bool = False  # wildcard principal, no Condition
+    conditioned: bool = False  # wildcard principal with a Condition that needs manual review
+    not_principal: bool = False  # NotPrincipal: everyone except the listed principals
+
+
+def _wildcard_grants(policy_text: str, account: str | None) -> _Grants:
+    """Classify the policy's Allow statements. Raises ValueError if it is not a JSON policy document."""
     import json
 
     try:
@@ -677,24 +709,31 @@ def _wildcard_grants(policy_text: str) -> tuple[bool, bool]:
         statements = [statements]
     if not isinstance(statements, list) or not all(isinstance(st, dict) for st in statements):
         raise ValueError("policy has no readable Statement list")
-    unconditioned = conditioned = False
+    grants = _Grants()
     for stmt in statements:
-        if stmt.get("Effect") != "Allow" or not _is_wildcard_principal(stmt.get("Principal")):
+        if stmt.get("Effect") != "Allow":
             continue
-        if stmt.get("Condition"):
-            conditioned = True
-        else:
-            unconditioned = True
-    return unconditioned, conditioned
+        if "NotPrincipal" in stmt:
+            grants.not_principal = True
+        elif _is_wildcard_principal(stmt.get("Principal")):
+            condition = stmt.get("Condition")
+            if not condition:
+                grants.public = True
+            elif not _limited_to_account(condition, account):
+                grants.conditioned = True
+    return grants
 
 
 class _PolicyScan:
     """Resource policies read in one region (or the global part) and what they grant."""
 
-    def __init__(self) -> None:
+    def __init__(self, account: str | None, account_error: str | None) -> None:
+        self.account = account
+        self.account_error = account_error  # why the own account ID is unknown
         self.checked = 0
         self.failing: list[str] = []
         self.conditioned: list[str] = []
+        self.not_principal: list[str] = []
         self.unread: list[str] = []
 
     def unreadable(self, label: str) -> None:
@@ -708,36 +747,58 @@ class _PolicyScan:
         if not policy_text:
             return
         try:
-            unconditioned, conditioned = _wildcard_grants(policy_text)
+            grants = _wildcard_grants(policy_text, self.account)
         except ValueError as err:
             self.unread.append(f"{arn}: {err}")
             return
-        if unconditioned:
+        if grants.public:
             self.failing.append(arn)
-        if conditioned:
+        if grants.conditioned:
             self.conditioned.append(arn)
+        if grants.not_principal:
+            self.not_principal.append(arn)
 
     def result(self, kinds: str) -> RegionResult:
-        """F if any unconditioned wildcard; else INC on conditioned wildcards or unread data; else P."""
+        """F on a public grant; else INC on grants needing manual review or unread data; else P."""
         lines = []
         if self.failing:
             lines.append('Allow "Principal": "*" without a Condition: ' + ", ".join(self.failing))
         if self.conditioned:
+            note = ""
+            if self.account_error:
+                note = (f"; own account ID unknown ({self.account_error}), "
+                        "so own-account conditions were not recognised")
             lines.append('Allow "Principal": "*" with a Condition (condition adequacy needs manual '
-                         "review): " + ", ".join(self.conditioned))
+                         f"review{note}): " + ", ".join(self.conditioned))
+        if self.not_principal:
+            lines.append('Allow with "NotPrincipal" (grants every principal not listed; needs manual '
+                         "review): " + ", ".join(self.not_principal))
         if self.unread:
             lines.append("Could not read: " + "; ".join(self.unread))
         if not lines:
-            lines.append(f'No {kinds} policy allows "Principal": "*" ({self.checked} resources checked)')
+            lines.append(f'No {kinds} policy allows "Principal": "*" to other accounts '
+                         f"({self.checked} resources checked)")
         if self.failing:
             verdict = Verdict.FAIL
-        elif self.conditioned or self.unread:
+        elif self.conditioned or self.not_principal or self.unread:
             verdict = Verdict.INCONCLUSIVE
         else:
             verdict = Verdict.PASS
-        details = {"conditioned_wildcards": list(self.conditioned)} if self.conditioned else {}
+        details = {}
+        if self.conditioned:
+            details["conditioned_wildcards"] = list(self.conditioned)
+        if self.not_principal:
+            details["not_principal_grants"] = list(self.not_principal)
         return RegionResult(verdict, "\n".join(lines), self.checked, list(self.failing),
                             list(self.unread), details)
+
+
+def _own_account(session: boto3.Session) -> tuple[str | None, str | None]:
+    """(account ID, None), or (None, label of the failed call) if it can't be read."""
+    try:
+        return session.client("sts").get_caller_identity()["Account"], None
+    except (ClientError, BotoCoreError) as err:
+        return None, unread_label(err, service="sts")
 
 
 def check_resource_policy_principal(session: boto3.Session) -> "RequirementResult":
@@ -745,14 +806,19 @@ def check_resource_policy_principal(session: boto3.Session) -> "RequirementResul
 
     The guide's four resource types: S3 bucket policies (global part), and SQS
     queue, SNS topic and Lambda function policies in every enabled region. An
-    Allow statement for a wildcard principal fails without a Condition; with
-    one, the guide asks for manual review of the condition, so the resource is
-    listed in ``conditioned_wildcards`` and the part is INC unless it fails.
+    Allow statement for a wildcard principal fails without a Condition. With a
+    Condition that limits it to the caller's own account (StringEquals on
+    aws:SourceOwner, aws:SourceAccount or aws:PrincipalAccount) it is not
+    public. With any other Condition the guide asks for manual review, so the
+    resource is listed in ``conditioned_wildcards`` and the part is INC unless
+    it fails; an Allow with NotPrincipal is listed in ``not_principal_grants``
+    the same way.
     """
+    account, account_error = _own_account(session)
 
     def _check_s3(session: boto3.Session) -> RegionResult:
         s3 = session.client("s3")
-        scan = _PolicyScan()
+        scan = _PolicyScan(account, account_error)
         # A page size keeps ListBuckets paginated, which AWS requires above the default bucket quota.
         for page in s3.get_paginator("list_buckets").paginate(PaginationConfig={"PageSize": 1000}):
             for bucket in page.get("Buckets", []):
@@ -768,44 +834,49 @@ def check_resource_policy_principal(session: boto3.Session) -> "RequirementResul
         return scan.result("S3 bucket")
 
     def _check_region(session: boto3.Session, region: str) -> RegionResult:
-        scan = _PolicyScan()
+        scan = _PolicyScan(account, account_error)
 
-        sqs = session.client("sqs", region_name=region)
-        # Without MaxResults (the page size) ListQueues returns at most 1,000 queues and no NextToken.
-        for page in sqs.get_paginator("list_queues").paginate(PaginationConfig={"PageSize": 1000}):
-            for url in page.get("QueueUrls", []):
-                try:
-                    attrs = sqs.get_queue_attributes(
-                        QueueUrl=url, AttributeNames=["Policy", "QueueArn"])["Attributes"]
-                except ClientError as err:
-                    scan.unreadable(unread_label(err, url, "sqs"))
-                    continue
-                scan.add(attrs.get("QueueArn") or url, attrs.get("Policy"))
-
-        sns = session.client("sns", region_name=region)
-        for page in sns.get_paginator("list_topics").paginate():
-            for topic in page.get("Topics", []):
-                arn = topic["TopicArn"]
-                try:
-                    attrs = sns.get_topic_attributes(TopicArn=arn)["Attributes"]
-                except ClientError as err:
-                    scan.unreadable(unread_label(err, arn, "sns"))
-                    continue
-                scan.add(arn, attrs.get("Policy"))
-
-        lam = session.client("lambda", region_name=region)
-        for page in lam.get_paginator("list_functions").paginate():
-            for fn in page.get("Functions", []):
-                arn = fn.get("FunctionArn") or fn["FunctionName"]
-                try:
-                    policy = lam.get_policy(FunctionName=arn)["Policy"]
-                except ClientError as err:
-                    if err.response.get("Error", {}).get("Code") != "ResourceNotFoundException":
-                        scan.unreadable(unread_label(err, arn, "lambda"))
+        def sqs_queues() -> None:
+            sqs = session.client("sqs", region_name=region)
+            # Without MaxResults (the page size) ListQueues returns at most 1,000 queues and no NextToken.
+            for page in sqs.get_paginator("list_queues").paginate(PaginationConfig={"PageSize": 1000}):
+                for url in page.get("QueueUrls", []):
+                    try:
+                        attrs = sqs.get_queue_attributes(
+                            QueueUrl=url, AttributeNames=["Policy", "QueueArn"])["Attributes"]
+                    except ClientError as err:
+                        scan.unreadable(unread_label(err, url, "sqs"))
                         continue
-                    policy = None
-                scan.add(arn, policy)
+                    scan.add(attrs.get("QueueArn") or url, attrs.get("Policy"))
 
+        def sns_topics() -> None:
+            sns = session.client("sns", region_name=region)
+            for page in sns.get_paginator("list_topics").paginate():
+                for topic in page.get("Topics", []):
+                    arn = topic["TopicArn"]
+                    try:
+                        attrs = sns.get_topic_attributes(TopicArn=arn)["Attributes"]
+                    except ClientError as err:
+                        scan.unreadable(unread_label(err, arn, "sns"))
+                        continue
+                    scan.add(arn, attrs.get("Policy"))
+
+        def lambda_functions() -> None:
+            lam = session.client("lambda", region_name=region)
+            for page in lam.get_paginator("list_functions").paginate():
+                for fn in page.get("Functions", []):
+                    arn = fn.get("FunctionArn") or fn["FunctionName"]
+                    try:
+                        policy = lam.get_policy(FunctionName=arn)["Policy"]
+                    except ClientError as err:
+                        if err.response.get("Error", {}).get("Code") != "ResourceNotFoundException":
+                            scan.unreadable(unread_label(err, arn, "lambda"))
+                            continue
+                        policy = None
+                    scan.add(arn, policy)
+
+        assess_services([("sqs", sqs_queues), ("sns", sns_topics), ("lambda", lambda_functions)],
+                        scan.unread)
         return scan.result("SQS queue, SNS topic or Lambda function")
 
     return run_multi_region(

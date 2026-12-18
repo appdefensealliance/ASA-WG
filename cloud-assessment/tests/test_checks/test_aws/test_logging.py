@@ -728,3 +728,74 @@ def test_web_frontend_scp_denied_region_is_skipped(aws_session):
     result = check_web_frontend_logging(session)
     assert result.verdict == Verdict.PASS
     assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}
+
+
+# --- 3.11.18: a list error in one service leaves the region's other services assessed ---
+
+def _scp_error(action, operation):
+    return client_error("AccessDenied", scp_denied(action), operation)
+
+
+@mock_aws
+def test_web_frontend_list_error_beside_unlogged_lb_is_fail():
+    session = _frontend_session()
+    arn = _load_balancer(session, "sa-east-1", "alb-unlogged")
+    denied = client_error("AccessDeniedException", identity_denied("apigateway:GET"), "GetRestApis")
+    with failing_calls({"GetRestApis": denied}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    entry = result.by_region["sa-east-1"]
+    assert entry["failing"] == [arn]
+    assert entry["unread"] == ["apigateway:GetRestApis: AccessDeniedException"]
+
+
+@mock_aws
+def test_web_frontend_scp_on_lb_list_beside_unlogged_stage_is_fail():
+    session = _frontend_session()
+    _, stage = _rest_stage(session, "sa-east-1", "rest-unlogged", logged=False)
+    error = _scp_error("elasticloadbalancing:DescribeLoadBalancers", "DescribeLoadBalancers")
+    with failing_calls({"DescribeLoadBalancers": error}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["sa-east-1"]["failing"] == [stage]
+    assert result.by_region["sa-east-1"]["unread"] == ["elbv2:DescribeLoadBalancers: AccessDenied"]
+
+
+@mock_aws
+def test_web_frontend_scp_on_one_service_is_inc_not_pass():
+    session = _frontend_session()
+    error = _scp_error("elasticloadbalancing:DescribeLoadBalancers", "DescribeLoadBalancers")
+    with failing_calls({"DescribeLoadBalancers": error}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    for region in FRONTEND_REGIONS:
+        assert result.by_region[region]["verdict"] == "INC"
+
+
+@mock_aws
+def test_web_frontend_scp_on_every_service_list_skips_region():
+    session = _frontend_session()
+    with failing_calls({
+        "DescribeLoadBalancers": _scp_error("elasticloadbalancing:DescribeLoadBalancers",
+                                            "DescribeLoadBalancers"),
+        "GetRestApis": _scp_error("apigateway:GET", "GetRestApis"),
+        "GetApis": _scp_error("apigateway:GET", "GetApis"),
+    }):
+        result = check_web_frontend_logging(session)
+    for region in FRONTEND_REGIONS:
+        assert result.by_region[region] == {"skipped": "blocked_by_org_policy"}
+    assert result.verdict == Verdict.INCONCLUSIVE  # no region could be assessed
+
+
+@mock_aws
+def test_web_frontend_endpoint_error_in_one_service_beside_unlogged_lb_is_fail():
+    from botocore.exceptions import EndpointConnectionError
+
+    session = _frontend_session()
+    arn = _load_balancer(session, "sa-east-1", "alb-unlogged")
+    error = EndpointConnectionError(endpoint_url="https://apigateway.sa-east-1.amazonaws.com/v2/apis")
+    with failing_calls({"GetApis": error}):
+        result = check_web_frontend_logging(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region["sa-east-1"]["failing"] == [arn]
+    assert result.by_region["sa-east-1"]["unread"][0].startswith("EndpointConnectionError: ")

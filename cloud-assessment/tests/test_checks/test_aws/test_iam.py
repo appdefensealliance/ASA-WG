@@ -319,6 +319,12 @@ def test_root_recent_use_beside_unparsable_date_fails_naming_both():
     assert recent in result.evidence and "garbage" in result.evidence
 
 
+def test_root_not_supported_value_inc():
+    result = _root_usage([_root_row(access_key_1_last_used_date="not_supported")])
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert "access_key_1_last_used_date" in result.evidence and "not_supported" in result.evidence
+
+
 def test_root_missing_column_inc():
     row = _root_row()
     del row["access_key_1_last_used_date"]
@@ -497,13 +503,94 @@ def test_resource_policy_sns_and_lambda_wildcards(aws_session):
     assert result.by_region["us-east-1"]["failing"] == [fn]
 
 
-def test_resource_policy_sns_default_topic_policy_is_conditioned_wildcard(aws_session):
-    # AWS's default topic policy allows {"AWS": "*"} conditioned on AWS:SourceOwner.
+def test_resource_policy_sns_default_topic_policy_is_not_public(aws_session):
+    # AWS's default topic policy allows {"AWS": "*"} with StringEquals AWS:SourceOwner = own account.
     session = _ledger(aws_session)
-    topic = _topic(session, "sa-east-1", "topic-default", principal=None)
+    _topic(session, "sa-east-1", "topic-default", principal=None)
+    result = check_resource_policy_principal(session)
+    assert result.verdict == Verdict.PASS, result.evidence
+    assert result.by_region["sa-east-1"]["resources_checked"] == 1
+
+
+def test_resource_policy_default_topic_policy_for_another_account_is_inc(aws_session):
+    session = _ledger(aws_session)
+    topic = _topic(session, "sa-east-1", "topic-other", {"AWS": "*"},
+                   {"StringEquals": {"AWS:SourceOwner": "111122223333"}})
     result = check_resource_policy_principal(session)
     assert result.verdict == Verdict.INCONCLUSIVE
     assert result.by_region["sa-east-1"]["details"]["conditioned_wildcards"] == [topic]
+
+
+@pytest.mark.parametrize("condition,verdict", [
+    ({"StringEquals": {"AWS:SourceOwner": ACCOUNT}}, "P"),
+    ({"StringEquals": {"aws:SourceAccount": ACCOUNT}}, "P"),
+    ({"StringEqualsIgnoreCase": {"aws:principalaccount": ACCOUNT}}, "P"),
+    ({"StringEquals": {"aws:SourceAccount": [ACCOUNT, ACCOUNT]}}, "P"),
+    ({"StringEquals": {"aws:SourceAccount": ACCOUNT},
+      "IpAddress": {"aws:SourceIp": "10.0.0.0/8"}}, "P"),
+    ({"StringEquals": {"aws:SourceAccount": "111122223333"}}, "INC"),
+    ({"StringEquals": {"aws:SourceAccount": [ACCOUNT, "111122223333"]}}, "INC"),
+    ({"StringLike": {"aws:SourceAccount": ACCOUNT}}, "INC"),
+    ({"StringEqualsIfExists": {"aws:SourceAccount": ACCOUNT}}, "INC"),
+    ({"StringEquals": {"aws:SourceAccount": "12345678901*"}}, "INC"),
+    ({"StringEquals": {"aws:SourceArn": ACCOUNT}}, "INC"),
+    (ORG_CONDITION, "INC"),
+], ids=["source-owner", "source-account", "ignore-case-principal-account", "own-list",
+        "own-plus-other-condition", "other-account", "mixed-list", "string-like", "if-exists",
+        "wildcard-value", "other-key", "org-id"])
+def test_resource_policy_own_account_condition(aws_session, condition, verdict):
+    session = _ledger(aws_session)
+    _bucket(session, "bucket-cond", "*", condition)
+    assert check_resource_policy_principal(session).by_region[GLOBAL]["verdict"] == verdict
+
+
+def test_resource_policy_own_account_unknown_keeps_conditioned_wildcard_inc(aws_session):
+    session = _ledger(aws_session)
+    arn = _bucket(session, "bucket-cond", "*", {"StringEquals": {"aws:SourceAccount": ACCOUNT}})
+    denied = client_error("AccessDenied", identity_denied("sts:GetCallerIdentity"), "GetCallerIdentity")
+    with failing_calls({"GetCallerIdentity": denied}):
+        result = check_resource_policy_principal(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region[GLOBAL]["details"]["conditioned_wildcards"] == [arn]
+    assert "sts:GetCallerIdentity: AccessDenied" in result.evidence
+
+
+def _not_principal_doc(bucket, effect="Allow"):
+    return json.dumps({"Version": "2012-10-17", "Statement": [{
+        "Effect": effect, "NotPrincipal": TRUSTED, "Action": "s3:GetObject",
+        "Resource": f"arn:aws:s3:::{bucket}/*"}]})
+
+
+def test_resource_policy_allow_not_principal_is_inc(aws_session):
+    session = _ledger(aws_session)
+    arn = _bucket(session, "bucket-notprincipal")
+    session.client("s3").put_bucket_policy(Bucket="bucket-notprincipal",
+                                           Policy=_not_principal_doc("bucket-notprincipal"))
+    result = check_resource_policy_principal(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    assert result.by_region[GLOBAL]["verdict"] == "INC"
+    assert result.by_region[GLOBAL]["details"]["not_principal_grants"] == [arn]
+    assert "NotPrincipal" in result.evidence
+
+
+def test_resource_policy_deny_not_principal_passes(aws_session):
+    session = _ledger(aws_session)
+    _bucket(session, "bucket-deny-notprincipal")
+    session.client("s3").put_bucket_policy(
+        Bucket="bucket-deny-notprincipal", Policy=_not_principal_doc("bucket-deny-notprincipal", "Deny"))
+    assert check_resource_policy_principal(session).verdict == Verdict.PASS
+
+
+def test_resource_policy_allow_not_principal_beside_failure_is_fail(aws_session):
+    session = _ledger(aws_session)
+    arn = _bucket(session, "bucket-notprincipal")
+    session.client("s3").put_bucket_policy(Bucket="bucket-notprincipal",
+                                           Policy=_not_principal_doc("bucket-notprincipal"))
+    open_arn = _bucket(session, "bucket-open", "*")
+    result = check_resource_policy_principal(session)
+    assert result.verdict == Verdict.FAIL
+    assert result.by_region[GLOBAL]["failing"] == [open_arn]
+    assert result.by_region[GLOBAL]["details"]["not_principal_grants"] == [arn]
 
 
 def test_resource_policy_unparsable_policy_is_unread(aws_session):
@@ -586,3 +673,56 @@ def test_resource_policy_scp_denied_region_is_skipped(aws_session):
     result = check_resource_policy_principal(session)
     assert result.verdict == Verdict.PASS
     assert result.by_region["sa-east-1"] == {"skipped": "blocked_by_org_policy"}
+
+
+# --- 2.7.8: a list error in one service leaves the region's other services assessed ---
+
+def _scp(action, operation):
+    return client_error("AccessDenied", scp_denied(action), operation)
+
+
+def test_resource_policy_list_error_beside_failure_in_other_service_is_fail(aws_session):
+    session = _ledger(aws_session)
+    arn = _queue(session, "sa-east-1", "queue-open", "*")
+    denied = client_error("AuthorizationError", identity_denied("sns:ListTopics"), "ListTopics")
+    with failing_calls({"ListTopics": denied}):
+        result = check_resource_policy_principal(session)
+    assert result.verdict == Verdict.FAIL
+    entry = result.by_region["sa-east-1"]
+    assert entry["failing"] == [arn]
+    assert entry["unread"] == ["sns:ListTopics: AuthorizationError"]
+    assert "sns:ListTopics: AuthorizationError" in result.evidence
+
+
+def test_resource_policy_scp_on_one_service_is_inc_not_pass(aws_session):
+    session = _ledger(aws_session)
+    _topic(session, "sa-east-1", "topic-trusted")
+    with failing_calls({"ListQueues": _scp("sqs:ListQueues", "ListQueues")}):
+        result = check_resource_policy_principal(session)
+    assert result.verdict == Verdict.INCONCLUSIVE
+    for region in OFFERED:
+        assert result.by_region[region]["verdict"] == "INC"
+        assert result.by_region[region]["unread"] == ["sqs:ListQueues: AccessDenied"]
+
+
+def test_resource_policy_scp_on_every_service_list_skips_region(aws_session):
+    session = _ledger(aws_session)
+    with failing_calls({
+        "ListQueues": _scp("sqs:ListQueues", "ListQueues"),
+        "ListTopics": _scp("sns:ListTopics", "ListTopics"),
+        "ListFunctions": _scp("lambda:ListFunctions", "ListFunctions"),
+    }):
+        result = check_resource_policy_principal(session)
+    for region in OFFERED:
+        assert result.by_region[region] == {"skipped": "blocked_by_org_policy"}
+    assert result.verdict == Verdict.INCONCLUSIVE  # no region could be assessed
+    assert result.by_region[GLOBAL]["verdict"] == "P"
+
+
+def test_resource_policy_opt_in_required_on_every_service_list_skips_region(aws_session):
+    session = _ledger(aws_session)
+    with failing_calls({op: client_error("OptInRequired", "not subscribed", op)
+                        for op in ("ListQueues", "ListTopics", "ListFunctions")}):
+        result = check_resource_policy_principal(session)
+    for region in OFFERED:
+        assert result.by_region[region] == {"skipped": "not_enabled"}
