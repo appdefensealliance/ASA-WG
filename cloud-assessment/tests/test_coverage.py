@@ -52,8 +52,15 @@ def test_counts_after_cleanup():
     report = build_coverage(req_list, regs, parked, available)
     assert _tuple(_row(report, "aws")) == (45, 45, 0, 5, 0)
     assert _tuple(_row(report, "gcp")) == (59, 54, 5, 3, 1)
-    assert _tuple(_row(report, "azure")) == (171, 109, 62, 10, 0)
+    assert _tuple(_row(report, "azure")) == (171, 103, 68, 10, 0)
     assert report.warnings == []
+
+
+def test_key_vault_property_and_data_plane_checks_are_manual():
+    """R34: the Key Vault checks that read vault properties or keys and secrets are unregistered."""
+    regs, _, _ = current_registries()
+    assert not {"2.1.1", "2.1.2", "2.5.1", "2.5.2", "2.5.3", "2.5.4"} & set(regs["azure"])
+    assert "3.11.4" in regs["azure"]  # Key Vault logging reads diagnostic settings, and stays
 
 
 def test_unavailable_registry_label():

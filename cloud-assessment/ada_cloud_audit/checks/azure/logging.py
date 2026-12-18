@@ -10,7 +10,7 @@ Covers 14 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -46,7 +46,15 @@ def _check_activity_log_alert(session: AzureSession, spec_id: str, title: str,
 
 
 def check_key_vault_logging(session: AzureSession) -> RequirementResult:
-    """ADA 3.11.4: Ensure logging for Azure Key Vault is enabled."""
+    """ADA 3.11.4: Ensure logging for Azure Key Vault is enabled.
+
+    ``vaults.list()`` returns ``TrackedResource`` objects; only their ``id`` and
+    ``name`` are read. A vault passes if one of its diagnostic settings has an
+    enabled log (a setting with only metrics has no logs). A vault whose
+    diagnostic settings could not be read is unread.
+    """
+    spec_id = "3.11.4"
+    title = "Ensure that logging for Azure Key Vault is 'Enabled'"
     try:
         from azure.mgmt.monitor import MonitorManagementClient
         from azure.mgmt.keyvault import KeyVaultManagementClient
@@ -56,33 +64,30 @@ def check_key_vault_logging(session: AzureSession) -> RequirementResult:
 
         vaults = list(kv_client.vaults.list())
         if not vaults:
-            return make_result("3.11.4",
-                "Ensure that logging for Azure Key Vault is 'Enabled'",
-                "Azure", Verdict.PASS, "No Key Vaults found")
+            return make_result(spec_id, title, "Azure", Verdict.PASS, "No Key Vaults found")
 
         non_compliant = []
+        unread = []
         for vault in vaults:
-            settings = list(monitor_client.diagnostic_settings.list(vault.id))
+            try:
+                settings = list(monitor_client.diagnostic_settings.list(vault.id))
+            except Exception as e:
+                unread.append(unread_label(e, f"{vault.name}: diagnostic settings"))
+                continue
             has_logging = any(
-                any(getattr(log, "enabled", False) for log in getattr(s, "logs", []))
+                any(getattr(log, "enabled", False) for log in (getattr(s, "logs", None) or []))
                 for s in settings
             )
             if not has_logging:
                 non_compliant.append(vault.name)
 
-        if non_compliant:
-            return make_result("3.11.4",
-                "Ensure that logging for Azure Key Vault is 'Enabled'",
-                "Azure", Verdict.FAIL,
-                "Key Vaults without logging:\n" + "\n".join(non_compliant))
-        return make_result("3.11.4",
-            "Ensure that logging for Azure Key Vault is 'Enabled'",
-            "Azure", Verdict.PASS,
-            f"All {len(vaults)} Key Vaults have logging enabled")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence="Key Vaults without logging:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {len(vaults)} Key Vaults have logging enabled",
+            unread_what="the diagnostic settings of every Key Vault")
     except Exception as e:
-        return make_result("3.11.4",
-            "Ensure that logging for Azure Key Vault is 'Enabled'",
-            "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
+        return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 
 
 # Activity Log Alert checks (3.11.5 - 3.11.14)

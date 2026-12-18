@@ -35,8 +35,6 @@ azure = [
     "azure-mgmt-sql>=4.0",
     "azure-mgmt-storage>=21.0",
     "azure-mgmt-web>=7.0",
-    "azure-keyvault-keys>=4.8",
-    "azure-keyvault-secrets>=4.7",
 ]
 gcp = [
     "google-cloud-compute>=1.0",

@@ -170,13 +170,8 @@ def _register_azure_checks() -> None:
         "2.11.10": az_identity.check_subscription_owners_count,
         "2.18.2": az_identity.check_non_privileged_role_assignments,
 
-        # Security - Key Vault (7 checks)
-        "2.1.1": az_security.check_key_vault_recoverable,
-        "2.1.2": az_security.check_key_vault_public_access,
-        "2.5.1": az_security.check_key_expiry_rbac,
-        "2.5.2": az_security.check_key_expiry_non_rbac,
-        "2.5.3": az_security.check_secret_expiry_rbac,
-        "2.5.4": az_security.check_secret_expiry_non_rbac,
+        # Key Vault 2.1.1, 2.1.2 and 2.5.1-2.5.4 are manual: their checks read vault
+        # properties that vaults.list() does not return, and were unregistered (R34).
 
         # Security - Defender (6 checks)
         "3.2.1": az_security.check_notify_severity_high,

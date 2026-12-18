@@ -29,10 +29,6 @@ from ada_cloud_audit.checks.azure import databricks as databricks_mod
 from ada_cloud_audit.checks.azure import storage as storage_mod
 from ada_cloud_audit.checks.azure.databricks import check_nsg_on_subnets
 from ada_cloud_audit.checks.azure.networking import check_https_restricted, check_rdp_restricted
-from ada_cloud_audit.checks.azure.security import (
-    check_key_expiry_rbac,
-    check_secret_expiry_non_rbac,
-)
 from ada_cloud_audit.checks.azure.storage import check_arm_delete_lock
 from ada_cloud_audit.models import Verdict
 
@@ -585,68 +581,6 @@ def test_databricks_failure_elsewhere_is_fail_with_unread_named(azure_session, n
     assert result.verdict == Verdict.FAIL
     assert "ws2/bare" in result.evidence
     _assert_named(result, "ws1/hidden")
-
-
-# 2.5.x Key Vault expiry
-
-def _vault(name):
-    vault = MagicMock()
-    vault.name = name
-    vault.properties.vault_uri = f"https://{name}.vault.azure.net/"
-    return vault
-
-
-@pytest.fixture
-def key_vault(mock_azure_modules, monkeypatch):
-    from ada_cloud_audit.checks.azure import security as security_mod
-
-    keys = mock_azure_modules["azure.keyvault.keys"]
-    secrets = mock_azure_modules["azure.keyvault.secrets"]
-
-    def install(vaults, items_by_url):
-        monkeypatch.setattr(security_mod, "_list_key_vaults", lambda s: vaults)
-
-        def factory(vault_url, credential):
-            client = MagicMock()
-            items = items_by_url[vault_url]
-            if isinstance(items, Exception):
-                client.list_properties_of_keys.side_effect = items
-                client.list_properties_of_secrets.side_effect = items
-            else:
-                client.list_properties_of_keys.return_value = items
-                client.list_properties_of_secrets.return_value = items
-            return client
-        keys.KeyClient.side_effect = factory
-        secrets.SecretClient.side_effect = factory
-    return install
-
-
-def _kv_item(name, expires=None):
-    item = MagicMock()
-    item.name = name
-    item.enabled = True
-    item.expires_on = expires
-    return item
-
-
-@pytest.mark.parametrize("check", [check_key_expiry_rbac, check_secret_expiry_non_rbac])
-def test_key_vault_unreadable_vault_is_inconclusive(azure_session, key_vault, check):
-    key_vault([_vault("locked")], {"https://locked.vault.azure.net/": _http_error()})
-    result = check(azure_session)
-    assert result.verdict == Verdict.INCONCLUSIVE
-    _assert_named(result, "locked", "AuthorizationFailed")
-
-
-@pytest.mark.parametrize("check", [check_key_expiry_rbac, check_secret_expiry_non_rbac])
-def test_key_vault_failure_elsewhere_is_fail_with_unread_named(azure_session, key_vault, check):
-    key_vault([_vault("locked"), _vault("open")], {
-        "https://locked.vault.azure.net/": _http_error(),
-        "https://open.vault.azure.net/": [_kv_item("k1")],
-    })
-    result = check(azure_session)
-    assert result.verdict == Verdict.FAIL
-    assert "open/k1" in result.evidence
-    _assert_named(result, "locked")
 
 
 # 5.7.3 storage delete locks

@@ -111,3 +111,72 @@ def test_key_vault_logging_no_vaults(azure_session, mock_azure_modules):
     result = check_key_vault_logging(azure_session)
     assert result.spec_id == "3.11.4"
     assert result.verdict == Verdict.PASS
+
+
+# --- 3.11.4 with the real Key Vault and Monitor clients and models ---------------------
+# vaults.list() returns TrackedResource objects (id, name, type, location; no properties),
+# and a diagnostic setting with only metrics has logs=None.
+
+import azure.mgmt.monitor.v2021_05_01_preview  # noqa: E402,F401  (imported lazily; load before the module mocks)
+from azure.mgmt.keyvault import KeyVaultManagementClient as RealKeyVaultClient  # noqa: E402
+from azure.mgmt.monitor import MonitorManagementClient as RealMonitorClient  # noqa: E402
+
+from tests import azure_fakes  # noqa: E402
+
+_VAULTS = f"/subscriptions/{azure_fakes.SUBSCRIPTION}/resources"
+
+
+def _vault(name):
+    return {"id": f"/subscriptions/{azure_fakes.SUBSCRIPTION}/resourceGroups/rg/providers/"
+                  f"Microsoft.KeyVault/vaults/{name}",
+            "name": name, "type": "Microsoft.KeyVault/vaults", "location": "eastus"}
+
+
+def _settings(vault, *, logs=None, metrics=None):
+    properties = {"storageAccountId": "/subscriptions/x/resourceGroups/rg/providers/"
+                                      "Microsoft.Storage/storageAccounts/audit"}
+    if logs is not None:
+        properties["logs"] = logs
+    if metrics is not None:
+        properties["metrics"] = metrics
+    return {"value": [{"id": vault["id"] + "/providers/microsoft.insights/diagnosticSettings/diag",
+                       "name": "diag", "properties": properties}]}
+
+
+def _install_kv(mock_azure_modules, vaults, settings):
+    routes = [(_VAULTS, {"value": vaults})]
+    routes += [(v["id"] + "/providers/Microsoft.Insights/diagnosticSettings", answer)
+               for v, answer in zip(vaults, settings)]
+    transport = azure_fakes.FakeTransport(routes)
+    kv = azure_fakes.client(RealKeyVaultClient, transport)
+    monitor = azure_fakes.client(RealMonitorClient, transport)
+    mock_azure_modules["azure.mgmt.keyvault"].KeyVaultManagementClient = lambda cred, sub: kv
+    mock_azure_modules["azure.mgmt.monitor"].MonitorManagementClient = lambda cred, sub: monitor
+    return transport
+
+
+def test_key_vault_logging_reads_tracked_resources(azure_session, mock_azure_modules):
+    vault = _vault("kv1")
+    _install_kv(mock_azure_modules, [vault],
+                [_settings(vault, logs=[{"category": "AuditEvent", "enabled": True}])])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.PASS, result.evidence
+
+
+def test_key_vault_logging_metrics_only_setting_fails(azure_session, mock_azure_modules):
+    vault = _vault("kv1")
+    _install_kv(mock_azure_modules, [vault],
+                [_settings(vault, metrics=[{"category": "AllMetrics", "enabled": True}])])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert "kv1" in result.evidence
+
+
+def test_key_vault_logging_unreadable_vault_is_named_and_failure_elsewhere_stands(
+        azure_session, mock_azure_modules):
+    locked, plain = _vault("locked"), _vault("plain")
+    _install_kv(mock_azure_modules, [locked, plain], [403, {"value": []}])
+    result = check_key_vault_logging(azure_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert "plain" in result.evidence
+    assert any("locked" in entry for entry in result.details["unread"])

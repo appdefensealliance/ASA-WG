@@ -103,7 +103,6 @@ def test_azure_client_groups_table_matches_checks():
     "googleapiclient iam v1.projects.serviceAccounts.keys: list",  # discovery method
     "googleapiclient sqladmin v1beta4.instances: list_next",  # discovery paging
     "ConfigurationsOperations.get",  # Azure operation group method
-    "KeyClient.list_properties_of_keys",  # Azure data-plane client
 ])
 def test_scanner_resolves_each_receiver_pattern(target):
     """The checks' own calls exercise every resolution path, so none can pass vacuously."""

@@ -24,7 +24,7 @@ Not every requirement can be checked automatically. The numbers below are what
 | Provider     | Active requirements | Automated | Manual | Retired |
 |--------------|--------------------:|----------:|-------:|--------:|
 | AWS          | 45                  | 45        | 0      | 5       |
-| Azure        | 171                 | 109       | 62     | 10      |
+| Azure        | 171                 | 103       | 68     | 10      |
 | Google Cloud | 59                  | 54        | 5      | 3       |
 
 One further Google Cloud requirement is parked and not assessed in this release.
@@ -32,9 +32,10 @@ One further Google Cloud requirement is parked and not assessed in this release.
 - **Automated** -- the tool reads your cloud configuration and reports a verdict.
 - **Manual** -- the tool cannot assess this requirement. It appears in the
   results as manual and a person must assess it. In this release this includes
-  the Azure Entra ID (identity) requirements that previously used Microsoft Graph;
-  they will return after a rewrite. The tool does not use Microsoft Graph, so no
-  Graph permissions are needed.
+  the Azure Entra ID (identity) requirements that previously used Microsoft Graph,
+  and the Azure Key Vault requirements 2.1.1, 2.1.2 and 2.5.1 to 2.5.4; they will
+  return after a rewrite. The tool does not use Microsoft Graph, so no Graph
+  permissions are needed.
 - **Retired** -- the requirement has been retired from the specification. It is
   listed for completeness and is never assessed or marked not applicable.
 
@@ -123,21 +124,8 @@ The tool uses `DefaultAzureCredential` (for example `az login`, environment
 variables for a service principal, or a managed identity). Pass the subscription
 with `--subscription` or set `AZURE_SUBSCRIPTION_ID`.
 
-Give the identity:
-
-- **Reader** on the subscription; and
-- access to the Key Vault data plane, so requirements 2.5.1 to 2.5.4 can list the
-  keys and secrets in each vault. Only names and expiry settings are read, not
-  key or secret values. How you grant it depends on the vault:
-  - Vaults that use the Azure RBAC permission model: **Key Vault Reader** on the
-    vault (or the subscription).
-  - Vaults that use access policies: Azure RBAC roles are ignored, so add an
-    access policy for the identity with List permission on keys and secrets.
-  - A vault whose firewall or public network access setting blocks the machine
-    running the tool cannot be read. Run the tool from an allowed network.
-
-If the tool cannot read a vault, it reports those requirements `INC` and names
-the vault (or `F` if it found a failure in the vaults it could read).
+Give the identity **Reader** on the subscription. The tool reads only the
+management plane; it does not read Key Vault keys or secrets.
 
 No Microsoft Graph permissions are needed. Requirements that depend on Entra ID
 are manual in this release.
