@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
-import json
 import logging
 import os
 import sys
@@ -24,8 +22,6 @@ from ada_cloud_audit.requirements_list import PROVIDER_KEYS
 from ada_cloud_audit.runner import RunnerError, RunPlan, build_report, prepare_run, run_checks
 
 logger = logging.getLogger("ada_cloud_audit")
-
-ROLLUP_FILES = ("rollup.json", "rollup.csv")
 
 SIGNING_KEY_ENV = "ADA_EVIDENCE_SIGNING_KEY"
 
@@ -242,10 +238,11 @@ def keygen_main(argv: list[str]) -> None:
 def verify_main(argv: list[str]) -> None:
     """``ada-cloud-audit verify``: check a lab's results files. Needs no cloud access."""
     from ada_cloud_audit.evidence.rollup import (
+        ROLLUP_FILES,
         RollupError,
         build_rollup,
         check_manifest,
-        rollup_csv_rows,
+        write_rollup,
     )
     from ada_cloud_audit.evidence.verify import collect_run_files, verify_file
     from ada_cloud_audit.requirements_list import ListError, load_requirement_list
@@ -329,12 +326,11 @@ def verify_main(argv: list[str]) -> None:
     for text in rollup["warnings"]:
         print(f"WARNING: {text}", file=sys.stderr)
     rollup["warnings"][:0] = unchecked  # printed when the files were collected
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "rollup.json").write_text(
-        json.dumps(rollup, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    with open(out_dir / "rollup.csv", "w", encoding="utf-8", newline="") as f:
-        csv.writer(f).writerows(rollup_csv_rows(rollup))
+    try:
+        write_rollup(rollup, out_dir)
+    except RollupError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        stop(2)
     print(f"Roll-up written to: {out_dir}")
 
 

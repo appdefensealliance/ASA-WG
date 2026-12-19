@@ -365,3 +365,79 @@ def test_manifest_cli_bad_columns_is_setup_error(tmp_path, capsys):
     assert _run(argv) == 2
     assert capsys.readouterr().err.startswith("ERROR: ")
     assert not out.exists()
+
+
+def _lock(monkeypatch, path):
+    """Act as if another program (a spreadsheet, say) holds ``path`` open, as on Windows.
+
+    The file can't be opened for writing, replaced or renamed.
+    """
+    import builtins
+    import io
+    import os
+
+    real_open, real_replace = builtins.open, os.replace
+
+    def locked_open(file, mode="r", *args, **kwargs):
+        if isinstance(file, (str, os.PathLike)) and Path(file) == path and set(mode) & set("wax+"):
+            raise PermissionError(13, "Permission denied", str(file))
+        return real_open(file, mode, *args, **kwargs)
+
+    def locked_replace(src, dst, *args, **kwargs):
+        if path in (Path(src), Path(dst)):
+            raise PermissionError(13, "Permission denied", str(src), None, str(dst))
+        return real_replace(src, dst, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "open", locked_open)
+    monkeypatch.setattr(io, "open", locked_open)
+    monkeypatch.setattr(os, "replace", locked_replace)
+
+
+def test_rollup_cli_out_dir_is_a_file_is_setup_error(tmp_path, capsys):
+    argv, out = _cli(tmp_path, [_doc(scope="A")])
+    out.write_text("not a directory")
+    assert _run(argv) == 2
+    err = capsys.readouterr().err
+    assert "ERROR: could not write the roll-up: " in err
+    assert "Traceback" not in err
+    assert out.read_text() == "not a directory"
+
+
+@pytest.mark.parametrize("locked", ["rollup.csv", "rollup.json"])
+def test_rollup_cli_write_failure_leaves_existing_files_untouched(
+    tmp_path, monkeypatch, capsys, locked
+):
+    argv, out = _cli(tmp_path, [_doc(scope="A")])
+    out.mkdir()
+    (out / "rollup.json").write_text("old json")
+    (out / "rollup.csv").write_text("old csv")
+    _lock(monkeypatch, out / locked)
+    assert _run(argv) == 2
+    err = capsys.readouterr().err
+    assert f"ERROR: could not write the roll-up: {out / locked}: Permission denied" in err
+    assert (
+        f"WARNING: rollup.json and rollup.csv in {out} are left over from an earlier run "
+        "and were not updated"
+    ) in err
+    assert (out / "rollup.json").read_text() == "old json"
+    assert (out / "rollup.csv").read_text() == "old csv"
+    assert sorted(p.name for p in out.iterdir()) == ["rollup.csv", "rollup.json"]
+
+
+def test_write_rollup_leaves_no_temporary_files(tmp_path):
+    out = tmp_path / "new" / "out"
+    rollup_mod.write_rollup(_simple_rollup(), out)
+    assert sorted(p.name for p in out.iterdir()) == ["rollup.csv", "rollup.json"]
+    assert json.loads((out / "rollup.json").read_text(encoding="utf-8"))["rollup_format_version"] == 1
+    with open(out / "rollup.csv", encoding="utf-8", newline="") as f:
+        assert list(csv.reader(f)) == rollup_csv_rows(_simple_rollup())
+
+
+def test_rollup_cli_directory_in_the_way_is_not_moved(tmp_path, capsys):
+    argv, out = _cli(tmp_path, [_doc(scope="A")])
+    (out / "rollup.json").mkdir(parents=True)
+    (out / "rollup.json" / "keep.txt").write_text("x")
+    assert _run(argv) == 2
+    assert "ERROR: could not write the roll-up: " in capsys.readouterr().err
+    assert (out / "rollup.json" / "keep.txt").read_text() == "x"
+    assert sorted(p.name for p in out.iterdir()) == ["rollup.json"]

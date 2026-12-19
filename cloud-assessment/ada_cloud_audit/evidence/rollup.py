@@ -7,6 +7,11 @@ requirement, one column per scope unit (an account, subscription or project).
 from __future__ import annotations
 
 import csv
+import io
+import json
+import os
+import secrets
+from contextlib import suppress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,6 +20,7 @@ from ada_cloud_audit.evidence.verify import FileOutcome
 from ada_cloud_audit.requirements_list import RequirementList
 
 ROLLUP_FORMAT_VERSION = 1
+ROLLUP_FILES = ("rollup.json", "rollup.csv")
 COUNT_KEYS = ("P", "F", "NA", "INC", "manual", "retired")
 MANIFEST_COLUMNS = ("provider", "scope_id")
 
@@ -178,6 +184,73 @@ def rollup_csv_rows(rollup: dict) -> list[list[str]]:
         ]
         rows.append([req["provider"], req["id"], req["title"], req["overall"], *cells])
     return rows
+
+
+def _spare_name(out_dir: Path, name: str) -> Path:
+    return out_dir / f".{name}.{secrets.token_hex(6)}.tmp"
+
+
+def _write_temporary(out_dir: Path, name: str, text: str, newline: str | None) -> Path:
+    path = _spare_name(out_dir, name)
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o666)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline=newline) as f:
+            f.write(text)
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+    return path
+
+
+def write_rollup(rollup: dict, out_dir: Path) -> None:
+    """Write ``rollup.csv`` and ``rollup.json`` in ``out_dir``: both, or neither.
+
+    Each file is written under a temporary name and then moved into place,
+    with any earlier file kept aside until both are in. On failure (for
+    example a spreadsheet holding ``rollup.csv`` open) the earlier files are
+    put back, the temporary files removed, and ``RollupError`` raised.
+    """
+    out_dir = Path(out_dir)
+    if out_dir.exists() and not out_dir.is_dir():
+        raise RollupError(f"could not write the roll-up: {out_dir} is not a directory")
+    buffer = io.StringIO()
+    csv.writer(buffer).writerows(rollup_csv_rows(rollup))
+    contents = {  # name -> (text, newline)
+        "rollup.csv": (buffer.getvalue(), ""),
+        "rollup.json": (json.dumps(rollup, indent=2, ensure_ascii=False), None),
+    }
+    staged: dict[str, Path] = {}
+    moved: list[tuple[Path, Path | None]] = []  # (file, its earlier version set aside)
+    target = out_dir
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, (text, newline) in contents.items():
+            staged[name] = _write_temporary(out_dir, name, text, newline)
+        for name in contents:
+            target = out_dir / name
+            earlier = None
+            if target.is_symlink() or target.is_file():
+                earlier = _spare_name(out_dir, name)
+                os.replace(target, earlier)
+            moved.append((target, earlier))
+            os.replace(staged[name], target)
+            del staged[name]
+    except OSError as exc:
+        for path in staged.values():
+            with suppress(OSError):
+                path.unlink()
+        for path, earlier in reversed(moved):
+            with suppress(OSError):
+                if earlier is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    os.replace(earlier, path)
+        detail = exc.strerror or type(exc).__name__
+        raise RollupError(f"could not write the roll-up: {target}: {detail}") from None
+    for _, earlier in moved:
+        if earlier is not None:
+            with suppress(OSError):
+                earlier.unlink()
 
 
 def _read_manifest(path: Path) -> list[tuple[str, str]]:
