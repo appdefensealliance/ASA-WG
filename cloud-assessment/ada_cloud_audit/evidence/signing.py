@@ -28,6 +28,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 ALGORITHM = "Ed25519"
+SIGNATURE_MEMBERS = frozenset({"algorithm", "key_fingerprint", "value"})
 
 # How an Ed25519 PKCS8 private key starts in base64 (RFC 8410 version 1, and
 # version 2, which also carries the public key).
@@ -197,6 +198,9 @@ def verify_signature(doc: dict, trusted: dict[str, TrustedKey]) -> TrustedKey:
     signature = doc.get("signature")
     if signature is None:
         raise VerificationError("unsigned")
+    # The signature does not cover its own object, so anything else in it is unsigned.
+    if isinstance(signature, dict) and set(signature) - SIGNATURE_MEMBERS:
+        raise VerificationError("invalid signature", "unexpected members")
     if not isinstance(signature, dict) or signature.get("algorithm") != ALGORITHM:
         raise VerificationError("invalid signature", f"not an {ALGORITHM} signature")
     key_fp = signature.get("key_fingerprint")

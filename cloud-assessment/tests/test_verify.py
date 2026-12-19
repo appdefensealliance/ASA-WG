@@ -299,3 +299,13 @@ def test_verify_dangling_symlink_in_directory_is_unreadable(tmp_path):
     files = verify.collect_run_files([d])
     assert files == [d / "x.json"]
     assert _check(tmp_path, files[0]).reason == "unreadable"
+
+
+def test_verify_signature_with_unsigned_members_fails(tmp_path):
+    doc = sign_document(_doc(), KEY)
+    doc["signature"]["lab_name"] = "Some Other Lab"
+    doc["signature"]["note"] = "reviewed"
+    path = tmp_path / "run.json"
+    path.write_text(json.dumps(doc))
+    out = _check(tmp_path, path)
+    assert (out.ok, out.reason) == (False, "invalid signature")

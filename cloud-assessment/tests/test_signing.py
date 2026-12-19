@@ -434,3 +434,25 @@ def test_signing_key_help_says_path(capsys):
         cli.main(["--help"])
     out = " ".join(capsys.readouterr().out.split())
     assert "Path to the lab's Ed25519 private key file (PEM)" in out
+
+
+@pytest.mark.parametrize("extra", [{"lab_name": "Some Other Lab"}, {"note": "checked by hand"}])
+def test_unsigned_member_in_signature_is_invalid(tmp_path, extra):
+    # Nothing in the signature object is covered by the signature, so a
+    # reader must not see unsigned text next to a verified result.
+    key = Ed25519PrivateKey.generate()
+    doc = json.loads(_signed_file(tmp_path, key).read_text(encoding="utf-8"))
+    doc["signature"].update(extra)
+    with pytest.raises(VerificationError) as e:
+        verify_signature(doc, _trusted(tmp_path, ("Test Lab", key)))
+    assert e.value.reason == "invalid signature"
+    assert "unexpected members" in str(e.value)
+
+
+@pytest.mark.parametrize("member", ["algorithm", "key_fingerprint", "value"])
+def test_signature_missing_a_member_fails(tmp_path, member):
+    key = Ed25519PrivateKey.generate()
+    doc = json.loads(_signed_file(tmp_path, key).read_text(encoding="utf-8"))
+    del doc["signature"][member]
+    with pytest.raises(VerificationError):
+        verify_signature(doc, _trusted(tmp_path, ("Test Lab", key)))
