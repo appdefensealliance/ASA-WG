@@ -98,6 +98,10 @@ class AssessmentReport:
     list_sha256: str = ""
     start_region: str | None = None  # AWS only
     regions: dict[str, str] | None = None  # AWS only: offered region -> state
+    scope: dict | None = None  # the account, subscription or project assessed
+    principal: dict | None = None  # who ran the assessment
+    started_at: str | None = None  # UTC, seconds
+    finished_at: str | None = None
 
     def section_verdict(self, section_id: str) -> Verdict | None:
         """Compute aggregate verdict for a section.

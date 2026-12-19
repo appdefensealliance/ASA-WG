@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import os
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
+from ada_cloud_audit.evidence.signing import (
+    SigningError,
+    generate_keypair,
+    load_signing_key,
+    load_trusted_keys,
+    redact_key_content,
+)
+from ada_cloud_audit.identity import IdentityError, identify
 from ada_cloud_audit.models import AssessmentReport, Provider, Status, Verdict, overall_value
 from ada_cloud_audit.report.json_report import write_json_report
 from ada_cloud_audit.requirements_list import PROVIDER_KEYS
@@ -16,9 +24,33 @@ from ada_cloud_audit.runner import RunnerError, RunPlan, build_report, prepare_r
 
 logger = logging.getLogger("ada_cloud_audit")
 
+SIGNING_KEY_ENV = "ADA_EVIDENCE_SIGNING_KEY"
+
+UNSIGNED_WARNING = (
+    "WARNING: no signing key supplied; the results file is unsigned and will fail "
+    "'ada-cloud-audit verify'."
+)
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    """An argument parser whose error messages never repeat key content.
+
+    argparse quotes the arguments it rejects, and an unquoted
+    ``--signing-key=$(cat lab.key)`` splits the key into several arguments.
+    """
+
+    _args: list[str] = []
+
+    def parse_known_args(self, args=None, namespace=None):
+        self._args = list(sys.argv[1:] if args is None else args)
+        return super().parse_known_args(args, namespace)
+
+    def error(self, message: str):
+        super().error(redact_key_content(message, self._args))
+
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
+    parser = ArgumentParser(
         prog="ada-cloud-audit",
         description="ADA Cloud App and Config assessment automation tool. "
         "Runs security checks against a cloud tenant and generates compliance reports.",
@@ -88,14 +120,32 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "and exit (reads only the packaged list; no cloud access)",
     )
     parser.add_argument(
+        "--signing-key",
+        metavar="PATH",
+        default=None,
+        help="Path to the lab's Ed25519 private key file (PEM) used to sign the results "
+        f"file (default: the path in {SIGNING_KEY_ENV}); a path, never the key itself. "
+        "Create one with 'ada-cloud-audit keygen'.",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Detailed console output during assessment",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    # Read here rather than as the option's default, so an error can name the setting.
+    args.signing_key_source = "--signing-key"
+    if args.signing_key is None:
+        args.signing_key = os.environ.get(SIGNING_KEY_ENV) or None
+        args.signing_key_source = SIGNING_KEY_ENV
+    return args
 
 
 _PROVIDERS_BY_KEY = {key: provider for provider, key in PROVIDER_KEYS.items()}
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
@@ -165,11 +215,155 @@ def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
         if args.verbose:
             print(message)
 
+    try:
+        identity = identify(provider, session)
+    except IdentityError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
+
+    started_at = _utc_now()
     results = run_checks(plan, session, progress)
-    return build_report(plan, results, args)
+    finished_at = _utc_now()
+    return build_report(
+        plan, results, args,
+        scope=identity.scope, principal=identity.principal,
+        started_at=started_at, finished_at=finished_at,
+    )
+
+
+def keygen_main(argv: list[str]) -> None:
+    """``ada-cloud-audit keygen``: write a lab's signing key pair."""
+    parser = ArgumentParser(
+        prog="ada-cloud-audit keygen",
+        description="Generate an Ed25519 key pair for signing results files. "
+        "Keep the .key file private; the .pub file goes in the verifier's trusted keys.",
+    )
+    parser.add_argument("--out-dir", required=True, help="Directory for the key pair")
+    parser.add_argument(
+        "--name", default="lab", help="File name for the pair: NAME.key and NAME.pub (default: lab)"
+    )
+    args = parser.parse_args(argv)
+    try:
+        key_path, pub_path, key_fingerprint = generate_keypair(Path(args.out_dir), args.name)
+    except SigningError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
+    print(f"Private key: {key_path}")
+    print(f"Public key: {pub_path}")
+    print(f"Public key fingerprint: {key_fingerprint}")
+
+
+def verify_main(argv: list[str]) -> None:
+    """``ada-cloud-audit verify``: check a lab's results files. Needs no cloud access."""
+    from ada_cloud_audit.evidence.rollup import (
+        ROLLUP_FILES,
+        RollupError,
+        build_rollup,
+        check_manifest,
+        write_rollup,
+    )
+    from ada_cloud_audit.evidence.verify import collect_run_files, verify_file
+    from ada_cloud_audit.requirements_list import ListError, load_requirement_list
+
+    parser = ArgumentParser(
+        prog="ada-cloud-audit verify",
+        description="Check results files: signature, requirement list and requirement IDs. "
+        "Exits 1 if any file fails.",
+    )
+    parser.add_argument("paths", nargs="+", metavar="PATH", help="Results files or directories of them")
+    parser.add_argument(
+        "--trusted-keys", required=True, help="JSON file listing the trusted labs' public keys"
+    )
+    parser.add_argument(
+        "--scope",
+        metavar="FILE",
+        help="Scope manifest (CSV with provider and scope_id columns): the units that must have a run",
+    )
+    parser.add_argument(
+        "--out-dir",
+        default="./verify-output",
+        help="Directory for rollup.json and rollup.csv (default: ./verify-output)",
+    )
+    args = parser.parse_args(argv)
+    try:
+        trusted = load_trusted_keys(Path(args.trusted_keys))
+        req_list = load_requirement_list()
+    except (SigningError, ListError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
+    skipped: list[Path] = []
+    unchecked: list[str] = []
+    files = collect_run_files([Path(p) for p in args.paths], skipped, unchecked)
+    for path in skipped:
+        print(f"SKIPPED {path}: roll-up file")
+    for text in unchecked:
+        print(f"WARNING: {text}", file=sys.stderr)
+    if not files:
+        print("ERROR: no run files found", file=sys.stderr)
+        sys.exit(2)
+    outcomes = [verify_file(path, trusted, req_list) for path in files]
+    for outcome in outcomes:
+        if outcome.ok:
+            print(f"VERIFIED {outcome.path} ({outcome.lab_name})")
+        else:
+            print(f"FAILED {outcome.path}: {outcome.reason}")
+    out_dir = Path(args.out_dir)
+
+    def stop(code: int, warnings: list[str] = ()) -> None:
+        for text in warnings:
+            print(f"WARNING: {text}", file=sys.stderr)
+        stale = [n for n in ROLLUP_FILES if (out_dir / n).exists()]
+        if stale:
+            print(
+                f"WARNING: {' and '.join(stale)} in {out_dir} are left over from an earlier "
+                f"run and were not updated",
+                file=sys.stderr,
+            )
+        sys.exit(code)
+
+    if not all(o.ok for o in outcomes):
+        stop(1)
+    try:
+        rollup = build_rollup(outcomes, req_list)
+    except RollupError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        stop(1)
+    if args.scope:
+        try:
+            missing, unexpected = check_manifest(rollup, Path(args.scope))
+        except RollupError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            stop(2)
+        rollup["warnings"].extend(
+            f"{unit} has a run but is not in the scope manifest" for unit in unexpected
+        )
+        if missing:
+            for unit in missing:
+                print(f"MISSING {unit}")
+            stop(1, rollup["warnings"])
+    for text in rollup["warnings"]:
+        print(f"WARNING: {text}", file=sys.stderr)
+    rollup["warnings"][:0] = unchecked  # printed when the files were collected
+    try:
+        write_rollup(rollup, out_dir)
+    except RollupError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        stop(2)
+    print(f"Roll-up written to: {out_dir}")
+
+
+# Subcommands are dispatched on the first argument; any other argument list
+# is an assessment run.
+SUBCOMMANDS = {"keygen": keygen_main, "verify": verify_main}
 
 
 def main(argv: list[str] | None = None) -> None:
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] in SUBCOMMANDS:
+        SUBCOMMANDS[argv[0]](argv[1:])
+        return
+
     args = parse_args(argv)
 
     # Configure logging
@@ -199,6 +393,17 @@ def main(argv: list[str] | None = None) -> None:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(2)
 
+    # Load the signing key before any cloud call, so a bad key costs nothing.
+    signing_key = None
+    if args.signing_key is None:
+        print(UNSIGNED_WARNING, file=sys.stderr)
+    else:
+        try:
+            signing_key = load_signing_key(args.signing_key, args.signing_key_source)
+        except SigningError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(2)
+
     print(f"\nADA Cloud Assessment Tool")
     print(f"Provider: {args.provider.upper()}")
     if args.provider.upper() == "AZURE":
@@ -219,8 +424,11 @@ def main(argv: list[str] | None = None) -> None:
 
     # Write JSON report
     json_path = os.path.join(args.output_dir, "assessment_results.json")
-    write_json_report(report, json_path)
+    write_json_report(report, json_path, signing_key=signing_key)
     print(f"\nJSON report written to: {json_path}")
+    if signing_key is None:
+        # Again: the first warning has scrolled away during the run.
+        print(UNSIGNED_WARNING, file=sys.stderr)
 
     # Write DOCX reports if not json-only
     if not args.json_only:

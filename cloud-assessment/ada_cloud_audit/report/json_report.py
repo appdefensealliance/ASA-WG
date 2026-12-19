@@ -5,6 +5,9 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from ada_cloud_audit.evidence.signing import sign_document
 from ada_cloud_audit.models import (
     AssessmentReport,
     Provider,
@@ -70,6 +73,10 @@ def report_to_dict(report: AssessmentReport) -> dict:
         "list_schema_version": report.list_schema_version,
         "profile_version": report.profile_version,
         "list_sha256": report.list_sha256,
+        "scope": report.scope,
+        "principal": report.principal,
+        "started_at": report.started_at,
+        "finished_at": report.finished_at,
     }
     if report.provider == Provider.AWS:
         metadata["start_region"] = report.start_region
@@ -82,8 +89,24 @@ def report_to_dict(report: AssessmentReport) -> dict:
     }
 
 
-def write_json_report(report: AssessmentReport, output_path: str) -> None:
-    """Write the assessment report as a JSON file."""
-    data = report_to_dict(report)
-    with open(output_path, "w") as f:
-        json.dump(data, f, indent=2, default=str)
+def write_json_report(
+    report: AssessmentReport,
+    output_path: str,
+    signing_key: Ed25519PrivateKey | None = None,
+) -> None:
+    """Write the assessment report as a JSON file, signed if a key is given.
+
+    The document is round-tripped through JSON first, so values JSON can't
+    encode natively (datetimes) are signed in the form they are written, and
+    text with no UTF-8 form (a lone surrogate) is written and signed as "?"
+    instead of failing the run at the end. Without a key, ``signature`` is
+    ``null``.
+    """
+    text = json.dumps(report_to_dict(report), default=str, ensure_ascii=False)
+    doc = json.loads(text.encode("utf-8", "replace"))
+    if signing_key is None:
+        doc["signature"] = None
+    else:
+        doc = sign_document(doc, signing_key)
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=2)
