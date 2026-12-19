@@ -192,8 +192,10 @@ The checks call these Google Cloud APIs, so enable them in the project: Compute
 Engine, Cloud Storage, Cloud Resource Manager, Identity and Access Management
 (IAM), Cloud Key Management Service (KMS), Cloud Logging, Cloud Monitoring, Cloud
 Functions, Cloud SQL Admin, BigQuery, Cloud DNS, Cloud Asset, and Essential
-Contacts. If an API is not enabled the calls fail and the affected requirements
-are reported `INC`.
+Contacts. The tool reads the project through Cloud Resource Manager before any
+check runs, so if that API is not enabled the run stops without writing results.
+If another API is not enabled its calls fail and the affected requirements are
+reported `INC`.
 
 ## Usage
 
@@ -267,13 +269,16 @@ Each run produces:
 The file names are fixed, so give each run its own `--output-dir`; a second run
 into the same directory overwrites the first. A directory passed to
 `ada-cloud-audit verify` is read non-recursively (only the `*.json` files
-directly in it), so keep each run's results file where `verify` can reach it, for
-example by copying them into one directory under distinct names.
+directly in it), so pass each run's directory to `verify` as its own argument, or
+copy the results files into one directory under distinct names. `verify` warns
+about any subdirectory holding `.json` files that it did not check.
 
 The run metadata in the JSON records what was assessed and by whom:
 
 - `scope` -- the account, subscription or project assessed (its `scope_id`
-  identifies it);
+  identifies it). For Google Cloud, `scope_id` and `project_id` are the project
+  ID that Cloud Resource Manager returns, even if `--project` was given the
+  project number, which is recorded as `project_number`;
 - `principal` -- the identity the tool ran as;
 - `started_at` and `finished_at` -- when the run began and ended (UTC);
 - `lab_name` -- from `--lab-name`;
@@ -306,21 +311,29 @@ This writes `my-lab.key` (private) and `my-lab.pub` (public) and prints the
 public key's fingerprint. **The private key stays with the lab.** Only the
 public key is given to the reviewer.
 
-Sign a run by passing the private key, or by setting `ADA_EVIDENCE_SIGNING_KEY`
-to its path:
+Sign a run by passing the path of the private key file, or by setting
+`ADA_EVIDENCE_SIGNING_KEY` to that path:
 
 ```bash
 ada-cloud-audit --signing-key ./keys/my-lab.key --output-dir ./results/account-1
 ```
 
+Both settings take a path, never the key itself. A value that looks like key
+content (it contains a line break or `-----BEGIN`, or starts like a base64
+Ed25519 private key) is refused without being printed, so a key held in a CI
+variable does not end up in the job log; write it to a file readable only by the
+job and pass that file's path.
+
 The key is loaded before the tool contacts the cloud provider, so a bad key
 path stops the run at once. Without a key the tool still writes the results,
-but prints a warning that the file is unsigned and will fail `verify`.
+but prints a warning, before the run and again after the results file is
+written, that the file is unsigned and will fail `verify`.
 
 ## Checking results files
 
 A reviewer checks results files with `verify`. It reads only the files and the
-trusted-keys file; it needs no cloud credentials and no cloud SDK.
+trusted-keys file; it needs no cloud credentials and none of the Azure or Google
+Cloud extras.
 
 The trusted-keys file lists each lab's public key:
 
@@ -341,7 +354,8 @@ ada-cloud-audit verify ./results/account-1 ./results/account-2/assessment_result
 ```
 
 For each file it prints `VERIFIED <file> (<lab>)` or `FAILED <file>: <reason>`.
-The reasons are:
+A `rollup.json` in a directory argument is not checked and is reported as
+`SKIPPED <file>: roll-up file`. The reasons are:
 
 - `unreadable` -- the file is missing, is not valid JSON, or repeats a key;
 - `unsupported format_version` -- the file is in a format this version of the
@@ -350,7 +364,8 @@ The reasons are:
 - `untrusted key` -- the signature is by a key that is not in the trusted-keys
   file;
 - `invalid signature` -- the file was changed after signing, or the signature
-  is malformed;
+  is malformed (including a signature with members other than `algorithm`,
+  `key_fingerprint` and `value`, which the signature does not cover);
 - `list mismatch` -- the run used a different requirement list from the one in
   this version of the tool;
 - `requirement IDs differ` -- the results are missing requirements, or hold
@@ -359,7 +374,8 @@ The reasons are:
 Exit codes: `0` if every file verified (and nothing is missing from the scope
 manifest), `1` if any file failed, a run could not be placed in the roll-up, or
 a manifest unit has no run, and `2` if `verify` could not start (for example a
-bad trusted-keys file, an unreadable manifest, or no results files found).
+bad trusted-keys file, an unreadable manifest, or no results files found) or
+could not write the roll-up.
 
 ### Roll-up
 
@@ -368,7 +384,10 @@ When every file verifies, `verify` combines the runs and writes two files to
 
 - `rollup.json` -- the runs, any files superseded by a later run, warnings, a
   per-scope count of verdicts, and for every requirement its result in each
-  scope and an `overall` value;
+  scope and an `overall` value. Each run and superseded file records the
+  `tool_version` that produced it (`null` if the run does not say) and the
+  `key_fingerprint` of the key that signed it; the top-level `tool_version` is
+  that of the tool running `verify`;
 - `rollup.csv` -- one row per requirement and one column per scope
   (`<provider>:<scope_id>`), for a spreadsheet.
 
@@ -380,15 +399,18 @@ If two runs cover the same provider and scope, the one that finished last is
 used and the other is listed as superseded. Each run is attributed to the lab
 whose key signed it. `verify` warns when the run's own `lab_name` differs or is
 empty. If any file fails, no roll-up is written; if one from an earlier run is
-in `--out-dir`, `verify` warns that it was not updated.
+in `--out-dir`, `verify` warns that it was not updated. The two files are
+replaced together: if either cannot be written (for example because `rollup.csv`
+is open in a spreadsheet), `verify` keeps the earlier files, prints an error and
+exits `2`.
 
 ### Scope manifest
 
 With `--scope FILE`, `verify` also checks that every scope unit expected has a
 run. The manifest is a CSV file with a header row containing the columns
 `provider` (`aws`, `azure` or `gcp`) and `scope_id` (the account ID,
-subscription ID or project ID). Other columns are ignored, and values are
-trimmed.
+subscription ID or project ID; for Google Cloud the project ID, not the project
+number). Other columns are ignored, and values are trimmed.
 
 ```csv
 provider,scope_id
