@@ -172,8 +172,9 @@ def test_unsigned_run_has_null_and_warns(tmp_path, monkeypatch, capsys):
     _stub_run(monkeypatch)
     out = tmp_path / "out"
     cli.main(["--provider", "aws", "--output-dir", str(out), "--json-only"])
-    err = capsys.readouterr().err
-    assert err.count(UNSIGNED_WARNING) == 1
+    captured = capsys.readouterr()
+    assert captured.err.count(UNSIGNED_WARNING) == 2  # before the run and after the file
+    assert UNSIGNED_WARNING not in captured.out
     doc = json.loads((out / "assessment_results.json").read_text(encoding="utf-8"))
     assert "signature" in doc and doc["signature"] is None
     with pytest.raises(VerificationError) as e:
@@ -186,7 +187,7 @@ def test_empty_env_var_is_unset(tmp_path, monkeypatch, capsys):
     _stub_run(monkeypatch)
     out = tmp_path / "out"
     cli.main(["--provider", "aws", "--output-dir", str(out), "--json-only"])
-    assert capsys.readouterr().err.count(UNSIGNED_WARNING) == 1
+    assert capsys.readouterr().err.count(UNSIGNED_WARNING) == 2
     doc = json.loads((out / "assessment_results.json").read_text(encoding="utf-8"))
     assert doc["signature"] is None
 
@@ -456,3 +457,21 @@ def test_signature_missing_a_member_fails(tmp_path, member):
     del doc["signature"][member]
     with pytest.raises(VerificationError):
         verify_signature(doc, _trusted(tmp_path, ("Test Lab", key)))
+
+
+def test_unsigned_warning_repeated_after_report_written(tmp_path, monkeypatch):
+    # After a long run the first warning has scrolled away, and a signature
+    # can't be added to the file later.
+    import io
+    import sys
+
+    _stub_run(monkeypatch)
+    stream = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", stream)
+    monkeypatch.setattr(sys, "stderr", stream)
+    out = tmp_path / "out"
+    cli.main(["--provider", "aws", "--output-dir", str(out), "--json-only"])
+    lines = stream.getvalue().splitlines()
+    written = lines.index(f"JSON report written to: {out / 'assessment_results.json'}")
+    assert lines[:written].count(UNSIGNED_WARNING) == 1
+    assert lines[written + 1:].count(UNSIGNED_WARNING) == 1

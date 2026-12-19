@@ -412,6 +412,9 @@ def main(argv: list[str] | None = None) -> None:
     json_path = os.path.join(args.output_dir, "assessment_results.json")
     write_json_report(report, json_path, signing_key=signing_key)
     print(f"\nJSON report written to: {json_path}")
+    if signing_key is None:
+        # Again: the first warning has scrolled away during the run.
+        print(UNSIGNED_WARNING, file=sys.stderr)
 
     # Write DOCX reports if not json-only
     if not args.json_only:
