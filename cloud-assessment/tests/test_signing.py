@@ -364,3 +364,73 @@ def test_bad_trusted_keys_file_rejected(tmp_path, content):
     with pytest.raises(SigningError) as e:
         load_trusted_keys(path)
     assert str(path) in str(e.value)
+
+
+def _key_setting(key, form):
+    """What a lab might put in the signing key setting instead of a path."""
+    pem = _pem(key).decode()
+    body = [line for line in pem.splitlines() if not line.startswith("-----")]
+    return {
+        "pem": pem,
+        "pem_crlf": pem.replace("\n", "\r\n"),
+        "pem_one_line": " ".join(pem.split()),
+        "body": body[0],
+        "body_newline": body[0] + "\n",
+    }[form]
+
+
+@pytest.mark.parametrize("form", ["pem", "pem_crlf", "pem_one_line", "body", "body_newline"])
+@pytest.mark.parametrize("source", ["--signing-key", "ADA_EVIDENCE_SIGNING_KEY"])
+def test_key_content_in_setting_refused_without_echo(
+    tmp_path, monkeypatch, capsys, caplog, source, form
+):
+    # CI systems usually hold the key itself in a variable; pasted into the
+    # setting, it must not be printed back.
+    caplog.set_level(logging.DEBUG)
+    key = Ed25519PrivateKey.generate()
+    value = _key_setting(key, form)
+    calls = _stub_run(monkeypatch)
+    out = tmp_path / "out"
+    argv = ["--provider", "aws", "--output-dir", str(out), "--json-only", "--verbose"]
+    if source == "--signing-key":
+        argv += ["--signing-key", value]
+    else:
+        monkeypatch.setenv("ADA_EVIDENCE_SIGNING_KEY", value)
+    with pytest.raises(SystemExit) as e:
+        cli.main(argv)
+    assert e.value.code == 2
+    captured = capsys.readouterr()
+    assert (
+        f"ERROR: the {source} setting looks like key content, not a file path; "
+        "set it to the path of the .key file"
+    ) in captured.err
+    assert calls == []
+    assert not out.exists()
+    pem = _pem(key).decode()
+    raw = key.private_bytes(
+        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
+    )
+    forbidden = [line for line in pem.splitlines() if line]
+    forbidden += ["PRIVATE KEY", base64.b64encode(raw).decode(), raw.hex()]
+    for text in (captured.out, captured.err, caplog.text):
+        for needle in forbidden:
+            assert needle not in text
+
+
+@pytest.mark.parametrize("form", ["pem", "pem_one_line", "body"])
+def test_load_private_key_refuses_key_content_without_echo(form):
+    key = Ed25519PrivateKey.generate()
+    value = _key_setting(key, form)
+    with pytest.raises(SigningError) as e:
+        load_private_key(value)
+    message = str(e.value)
+    assert "looks like key content, not a file path" in message
+    for line in _pem(key).decode().splitlines():
+        assert line not in message
+
+
+def test_signing_key_help_says_path(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert "Path to the lab's Ed25519 private key file (PEM)" in out

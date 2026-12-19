@@ -11,12 +11,10 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from ada_cloud_audit.evidence.signing import (
     SigningError,
     generate_keypair,
-    load_private_key,
+    load_signing_key,
     load_trusted_keys,
 )
 from ada_cloud_audit.identity import IdentityError, identify
@@ -28,6 +26,8 @@ from ada_cloud_audit.runner import RunnerError, RunPlan, build_report, prepare_r
 logger = logging.getLogger("ada_cloud_audit")
 
 ROLLUP_FILES = ("rollup.json", "rollup.csv")
+
+SIGNING_KEY_ENV = "ADA_EVIDENCE_SIGNING_KEY"
 
 UNSIGNED_WARNING = (
     "WARNING: no signing key supplied; the results file is unsigned and will fail "
@@ -108,16 +108,23 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--signing-key",
         metavar="PATH",
-        default=os.environ.get("ADA_EVIDENCE_SIGNING_KEY") or None,
-        help="The lab's Ed25519 private key (PEM) used to sign the results file "
-        "(default: ADA_EVIDENCE_SIGNING_KEY). Create one with 'ada-cloud-audit keygen'.",
+        default=None,
+        help="Path to the lab's Ed25519 private key file (PEM) used to sign the results "
+        f"file (default: the path in {SIGNING_KEY_ENV}); a path, never the key itself. "
+        "Create one with 'ada-cloud-audit keygen'.",
     )
     parser.add_argument(
         "--verbose",
         action="store_true",
         help="Detailed console output during assessment",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    # Read here rather than as the option's default, so an error can name the setting.
+    args.signing_key_source = "--signing-key"
+    if args.signing_key is None:
+        args.signing_key = os.environ.get(SIGNING_KEY_ENV) or None
+        args.signing_key_source = SIGNING_KEY_ENV
+    return args
 
 
 _PROVIDERS_BY_KEY = {key: provider for provider, key in PROVIDER_KEYS.items()}
@@ -208,13 +215,6 @@ def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
         scope=identity.scope, principal=identity.principal,
         started_at=started_at, finished_at=finished_at,
     )
-
-
-def _load_signing_key(path: str) -> Ed25519PrivateKey:
-    # An empty path is what `--signing-key "$UNSET_VAR"` passes: a missing key.
-    if not path:
-        raise SigningError("--signing-key: the path is empty")
-    return load_private_key(Path(path))
 
 
 def keygen_main(argv: list[str]) -> None:
@@ -378,7 +378,7 @@ def main(argv: list[str] | None = None) -> None:
         print(UNSIGNED_WARNING, file=sys.stderr)
     else:
         try:
-            signing_key = _load_signing_key(args.signing_key)
+            signing_key = load_signing_key(args.signing_key, args.signing_key_source)
         except SigningError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             sys.exit(2)

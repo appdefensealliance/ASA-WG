@@ -6,7 +6,7 @@ canonically (sorted keys, no whitespace, UTF-8), so re-indenting or
 reordering the file does not break it but changing any value does.
 
 Error messages name the file and the problem only; they never include
-file contents or key bytes.
+file contents or key bytes, nor a signing key setting that looks like a key.
 """
 
 from __future__ import annotations
@@ -28,6 +28,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 ALGORITHM = "Ed25519"
+
+# How an Ed25519 PKCS8 private key starts in base64 (RFC 8410 version 1, and
+# version 2, which also carries the public key).
+_KEY_CONTENT_PREFIXES = ("MC4CAQAwBQYDK2Vw", "MFECAQEwBQYDK2Vw")
 
 
 class SigningError(Exception):
@@ -71,8 +75,43 @@ def _public_raw(key: Ed25519PrivateKey) -> bytes:
     )
 
 
+def looks_like_key_content(value: str) -> bool:
+    """True if a signing key setting holds the key itself rather than a path to it."""
+    return (
+        "\n" in value
+        or "\r" in value
+        or "-----BEGIN" in value
+        or value.strip().startswith(_KEY_CONTENT_PREFIXES)
+    )
+
+
+def _key_content_error(setting: str) -> SigningError:
+    # Never include the value: it is (or looks like) the private key.
+    return SigningError(
+        f"{setting} looks like key content, not a file path; "
+        "set it to the path of the .key file"
+    )
+
+
+def load_signing_key(setting: str, source: str) -> Ed25519PrivateKey:
+    """Load the private key a signing key setting names; ``source`` names the setting.
+
+    The setting is a path. A value that looks like the key itself is refused
+    without being echoed, so a key held in a CI variable never reaches the
+    console or a log.
+    """
+    # An empty path is what `--signing-key "$UNSET_VAR"` passes: a missing key.
+    if not setting:
+        raise SigningError(f"{source}: the path is empty")
+    if looks_like_key_content(setting):
+        raise _key_content_error(f"the {source} setting")
+    return load_private_key(Path(setting))
+
+
 def load_private_key(path: Path) -> Ed25519PrivateKey:
     """Load an unencrypted PEM PKCS8 Ed25519 private key."""
+    if looks_like_key_content(str(path)):
+        raise _key_content_error("the signing key setting")
     path = Path(path)
     try:
         data = path.read_bytes()
