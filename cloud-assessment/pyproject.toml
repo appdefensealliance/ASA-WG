@@ -30,7 +30,9 @@ azure = [
     "azure-mgmt-network>=25.0",
     "azure-mgmt-rdbms>=10.0",
     "azure-mgmt-redis>=14.0",
-    "azure-mgmt-resource>=23.0",
+    # 23 to 25 also install azure.mgmt.resource.subscriptions, which the
+    # package below provides from 26 on
+    "azure-mgmt-resource>=26.0",
     "azure-mgmt-resource-locks>=1.0",
     # azure-mgmt-resource 26 moved SubscriptionClient into this package
     "azure-mgmt-resource-subscriptions>=1.0",
