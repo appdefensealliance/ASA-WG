@@ -109,21 +109,30 @@ def _organization_id(credentials: Any, parent: str) -> str | None:
     return None
 
 
+def _project_number(name: str) -> str | None:
+    """``123`` from the API's project name ``projects/123``, or None."""
+    prefix, _, number = name.partition("/")
+    return number if prefix == "projects" and number.isascii() and number.isdecimal() else None
+
+
 def _identify_gcp(session: Any) -> RunIdentity:
     from google.cloud import resourcemanager_v3
 
-    project_id = session.project_id
     try:
         client = resourcemanager_v3.ProjectsClient(credentials=session.credentials)
-        project = client.get_project(name=f"projects/{project_id}")
+        project = client.get_project(name=f"projects/{session.project_id}")
     except Exception as exc:
         raise IdentityError(
-            f"GCP: could not read project {project_id} ({exc})"
+            f"GCP: could not read project {session.project_id} ({exc})"
         ) from exc
+    # The API's project ID, not the user's input: a project given by number
+    # and by ID is one scope unit.
+    project_id = project.project_id or session.project_id
     return RunIdentity(
         scope={
             "scope_id": project_id,
             "project_id": project_id,
+            "project_number": _project_number(project.name),
             "organization_id": _organization_id(session.credentials, project.parent),
         },
         principal={"account_email": _account_email(session.credentials)},

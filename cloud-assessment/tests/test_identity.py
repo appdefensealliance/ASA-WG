@@ -125,11 +125,16 @@ def test_identity_azure_failure(monkeypatch):
 # --- GCP --------------------------------------------------------------------------------
 
 
-def _gcp(monkeypatch, projects, folders, credentials=None):
-    """A GCPSession whose resource-manager reads come from the given dicts.
+GCP_PROJECT_ID = "proj"
+GCP_PROJECT_NUMBER = "123456789012"
 
-    ``projects`` maps project name -> parent; ``folders`` maps folder name -> parent
-    or an exception to raise. Answers are real SDK models.
+
+def _gcp(monkeypatch, projects, folders, credentials=None, project=GCP_PROJECT_ID):
+    """A GCPSession for ``project`` whose resource-manager reads come from the given dicts.
+
+    ``projects`` maps the requested project name -> parent; ``folders`` maps folder
+    name -> parent or an exception to raise. Answers are real SDK models; like the
+    API, a project answer is named by number and carries the project ID.
     """
     from google.cloud import resourcemanager_v3
 
@@ -143,7 +148,9 @@ def _gcp(monkeypatch, projects, folders, credentials=None):
             answer = projects[name]
             if isinstance(answer, Exception):
                 raise answer
-            return resourcemanager_v3.Project(name=name, parent=answer)
+            return resourcemanager_v3.Project(
+                name=f"projects/{GCP_PROJECT_NUMBER}", project_id=GCP_PROJECT_ID, parent=answer
+            )
 
     class Folders:
         calls: list[str] = []
@@ -161,7 +168,7 @@ def _gcp(monkeypatch, projects, folders, credentials=None):
     monkeypatch.setattr(resourcemanager_v3, "ProjectsClient", Projects)
     monkeypatch.setattr(resourcemanager_v3, "FoldersClient", Folders)
     creds = credentials or SimpleNamespace(service_account_email="sa@p.iam.gserviceaccount.com")
-    return GCPSession(credentials=creds, project_id="proj"), Folders
+    return GCPSession(credentials=creds, project_id=project), Folders
 
 
 def test_identity_gcp_org_via_folder(monkeypatch):
@@ -171,8 +178,24 @@ def test_identity_gcp_org_via_folder(monkeypatch):
         {"folders/1": "folders/2", "folders/2": "organizations/9"},
     )
     result = identify(Provider.GCP, session)
-    assert result.scope == {"scope_id": "proj", "project_id": "proj", "organization_id": "9"}
+    assert result.scope == {
+        "scope_id": "proj",
+        "project_id": "proj",
+        "project_number": GCP_PROJECT_NUMBER,
+        "organization_id": "9",
+    }
     assert result.principal == {"account_email": "sa@p.iam.gserviceaccount.com"}
+
+
+def test_identity_gcp_project_given_by_number_records_the_project_id(monkeypatch):
+    # Runs given the number and the ID are one scope unit, named by the ID.
+    session, _ = _gcp(
+        monkeypatch, {f"projects/{GCP_PROJECT_NUMBER}": "organizations/9"}, {},
+        project=GCP_PROJECT_NUMBER,
+    )
+    scope = identify(Provider.GCP, session).scope
+    assert scope["scope_id"] == scope["project_id"] == GCP_PROJECT_ID
+    assert scope["project_number"] == GCP_PROJECT_NUMBER
 
 
 def test_identity_gcp_project_under_organization_reads_no_folder(monkeypatch):
