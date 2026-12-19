@@ -70,6 +70,10 @@ def report_to_dict(report: AssessmentReport) -> dict:
         "list_schema_version": report.list_schema_version,
         "profile_version": report.profile_version,
         "list_sha256": report.list_sha256,
+        "scope": report.scope,
+        "principal": report.principal,
+        "started_at": report.started_at,
+        "finished_at": report.finished_at,
     }
     if report.provider == Provider.AWS:
         metadata["start_region"] = report.start_region

@@ -9,6 +9,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
+from ada_cloud_audit.identity import IdentityError, identify
 from ada_cloud_audit.models import AssessmentReport, Provider, Status, Verdict, overall_value
 from ada_cloud_audit.report.json_report import write_json_report
 from ada_cloud_audit.requirements_list import PROVIDER_KEYS
@@ -98,6 +99,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 _PROVIDERS_BY_KEY = {key: provider for provider, key in PROVIDER_KEYS.items()}
 
 
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
 def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
     """Run the planned requirement list against the cloud and return the report."""
     provider = plan.provider
@@ -165,8 +170,20 @@ def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
         if args.verbose:
             print(message)
 
+    try:
+        identity = identify(provider, session)
+    except IdentityError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
+
+    started_at = _utc_now()
     results = run_checks(plan, session, progress)
-    return build_report(plan, results, args)
+    finished_at = _utc_now()
+    return build_report(
+        plan, results, args,
+        scope=identity.scope, principal=identity.principal,
+        started_at=started_at, finished_at=finished_at,
+    )
 
 
 def main(argv: list[str] | None = None) -> None:

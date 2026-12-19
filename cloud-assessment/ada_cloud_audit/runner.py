@@ -223,7 +223,16 @@ def _run_one(req, check, session, make) -> RequirementResult:
     )
 
 
-def build_report(plan: RunPlan, results: list[RequirementResult], args) -> AssessmentReport:
+def build_report(
+    plan: RunPlan,
+    results: list[RequirementResult],
+    args,
+    *,
+    scope: dict | None = None,
+    principal: dict | None = None,
+    started_at: str | None = None,
+    finished_at: str | None = None,
+) -> AssessmentReport:
     ledger = plan.ledger if plan.provider == Provider.AWS else None
     return AssessmentReport(
         provider=plan.provider,
@@ -239,4 +248,8 @@ def build_report(plan: RunPlan, results: list[RequirementResult], args) -> Asses
         list_sha256=plan.req_list.sha256,
         start_region=ledger.start_region if ledger else None,
         regions=ledger.states() if ledger else None,
+        scope=scope,
+        principal=principal,
+        started_at=started_at,
+        finished_at=finished_at,
     )
