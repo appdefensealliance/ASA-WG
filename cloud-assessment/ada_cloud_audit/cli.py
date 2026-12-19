@@ -8,7 +8,9 @@ import logging
 import os
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
+from ada_cloud_audit.evidence.signing import SigningError, generate_keypair, load_private_key
 from ada_cloud_audit.identity import IdentityError, identify
 from ada_cloud_audit.models import AssessmentReport, Provider, Status, Verdict, overall_value
 from ada_cloud_audit.report.json_report import write_json_report
@@ -16,6 +18,11 @@ from ada_cloud_audit.requirements_list import PROVIDER_KEYS
 from ada_cloud_audit.runner import RunnerError, RunPlan, build_report, prepare_run, run_checks
 
 logger = logging.getLogger("ada_cloud_audit")
+
+UNSIGNED_WARNING = (
+    "WARNING: no signing key supplied; the results file is unsigned and will fail "
+    "'ada-cloud-audit verify'."
+)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -87,6 +94,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Print how many requirements each provider's checks automate, "
         "and exit (reads only the packaged list; no cloud access)",
+    )
+    parser.add_argument(
+        "--signing-key",
+        metavar="PATH",
+        default=os.environ.get("ADA_EVIDENCE_SIGNING_KEY"),
+        help="The lab's Ed25519 private key (PEM) used to sign the results file "
+        "(default: ADA_EVIDENCE_SIGNING_KEY). Create one with 'ada-cloud-audit keygen'.",
     )
     parser.add_argument(
         "--verbose",
@@ -186,7 +200,40 @@ def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
     )
 
 
+def keygen_main(argv: list[str]) -> None:
+    """``ada-cloud-audit keygen``: write a lab's signing key pair."""
+    parser = argparse.ArgumentParser(
+        prog="ada-cloud-audit keygen",
+        description="Generate an Ed25519 key pair for signing results files. "
+        "Keep the .key file private; the .pub file goes in the verifier's trusted keys.",
+    )
+    parser.add_argument("--out-dir", required=True, help="Directory for the key pair")
+    parser.add_argument(
+        "--name", default="lab", help="File name for the pair: NAME.key and NAME.pub (default: lab)"
+    )
+    args = parser.parse_args(argv)
+    try:
+        key_path, pub_path, key_fingerprint = generate_keypair(Path(args.out_dir), args.name)
+    except SigningError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
+    print(f"Private key: {key_path}")
+    print(f"Public key: {pub_path}")
+    print(f"Public key fingerprint: {key_fingerprint}")
+
+
+# Subcommands are dispatched on the first argument; any other argument list
+# is an assessment run.
+SUBCOMMANDS = {"keygen": keygen_main}
+
+
 def main(argv: list[str] | None = None) -> None:
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] in SUBCOMMANDS:
+        SUBCOMMANDS[argv[0]](argv[1:])
+        return
+
     args = parse_args(argv)
 
     # Configure logging
@@ -216,6 +263,17 @@ def main(argv: list[str] | None = None) -> None:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(2)
 
+    # Load the signing key before any cloud call, so a bad key costs nothing.
+    signing_key = None
+    if args.signing_key:
+        try:
+            signing_key = load_private_key(Path(args.signing_key))
+        except SigningError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(2)
+    else:
+        print(UNSIGNED_WARNING, file=sys.stderr)
+
     print(f"\nADA Cloud Assessment Tool")
     print(f"Provider: {args.provider.upper()}")
     if args.provider.upper() == "AZURE":
@@ -236,7 +294,7 @@ def main(argv: list[str] | None = None) -> None:
 
     # Write JSON report
     json_path = os.path.join(args.output_dir, "assessment_results.json")
-    write_json_report(report, json_path)
+    write_json_report(report, json_path, signing_key=signing_key)
     print(f"\nJSON report written to: {json_path}")
 
     # Write DOCX reports if not json-only

@@ -9,6 +9,7 @@ description = "ADA Cloud App and Config assessment automation tool"
 requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.26.0",
+    "cryptography>=42",
     "python-docx>=0.8.11",
 ]
 

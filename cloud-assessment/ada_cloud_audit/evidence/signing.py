@@ -1,0 +1,237 @@
+"""Ed25519 signatures on results files, lab key pairs and the trusted-keys file.
+
+A lab signs each results file with its own private key. The signature
+covers the document without its ``signature`` member, serialized
+canonically (sorted keys, no whitespace, UTF-8), so re-indenting or
+reordering the file does not break it but changing any value does.
+
+Error messages name the file and the problem only; they never include
+file contents or key bytes.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import copy
+import hashlib
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
+
+ALGORITHM = "Ed25519"
+
+
+class SigningError(Exception):
+    """A signing key, key pair or trusted-keys file can't be used."""
+
+
+class VerificationError(Exception):
+    """A document's signature does not check out.
+
+    ``reason`` is one of ``"unsigned"``, ``"untrusted key"`` or
+    ``"invalid signature"``.
+    """
+
+    def __init__(self, reason: str, detail: str = ""):
+        super().__init__(f"{reason}: {detail}" if detail else reason)
+        self.reason = reason
+
+
+@dataclass(frozen=True)
+class TrustedKey:
+    lab_name: str
+    public_key_raw: bytes
+    fingerprint: str
+
+
+def canonical_bytes(doc: dict) -> bytes:
+    """The bytes a signature covers: ``doc`` without ``signature``, canonically serialized."""
+    body = {k: v for k, v in doc.items() if k != "signature"}
+    return json.dumps(
+        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+
+
+def fingerprint(public_key_raw: bytes) -> str:
+    return "sha256:" + hashlib.sha256(public_key_raw).hexdigest()
+
+
+def _public_raw(key: Ed25519PrivateKey) -> bytes:
+    return key.public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw
+    )
+
+
+def load_private_key(path: Path) -> Ed25519PrivateKey:
+    """Load an unencrypted PEM PKCS8 Ed25519 private key."""
+    path = Path(path)
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        raise SigningError(f"signing key {path}: file not found") from None
+    except OSError as exc:
+        raise SigningError(
+            f"signing key {path}: cannot read ({exc.strerror or type(exc).__name__})"
+        ) from None
+    try:
+        key = serialization.load_pem_private_key(data, password=None)
+    except TypeError:
+        raise SigningError(
+            f"signing key {path}: encrypted private keys are not supported"
+        ) from None
+    except (ValueError, UnsupportedAlgorithm):
+        raise SigningError(f"signing key {path}: not a PEM private key") from None
+    if not isinstance(key, Ed25519PrivateKey):
+        raise SigningError(f"signing key {path}: not an Ed25519 private key")
+    return key
+
+
+def sign_document(doc: dict, key: Ed25519PrivateKey) -> dict:
+    """Return a copy of ``doc`` with a ``signature`` over its canonical bytes."""
+    signed = copy.deepcopy(doc)
+    signed["signature"] = {
+        "algorithm": ALGORITHM,
+        "key_fingerprint": fingerprint(_public_raw(key)),
+        "value": base64.b64encode(key.sign(canonical_bytes(doc))).decode("ascii"),
+    }
+    return signed
+
+
+def load_trusted_keys(path: Path) -> dict[str, TrustedKey]:
+    """Load ``{"keys": [{"lab_name": ..., "public_key": <base64>}]}``, keyed by fingerprint.
+
+    A public key listed more than once is an error, so a signature is
+    never attributable to two labs.
+    """
+    path = Path(path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise SigningError(f"trusted keys {path}: file not found") from None
+    except OSError as exc:
+        raise SigningError(
+            f"trusted keys {path}: cannot read ({exc.strerror or type(exc).__name__})"
+        ) from None
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise SigningError(f"trusted keys {path}: not a UTF-8 JSON file") from None
+    entries = data.get("keys") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise SigningError(f'trusted keys {path}: expected an object with a "keys" list')
+
+    trusted: dict[str, TrustedKey] = {}
+    for index, entry in enumerate(entries):
+        lab_name = entry.get("lab_name") if isinstance(entry, dict) else None
+        encoded = entry.get("public_key") if isinstance(entry, dict) else None
+        if not isinstance(lab_name, str) or not lab_name.strip() or not isinstance(encoded, str):
+            raise SigningError(
+                f'trusted keys {path}: entry {index} needs "lab_name" and "public_key" strings'
+            )
+        try:
+            raw = base64.b64decode(encoded.strip(), validate=True)
+            Ed25519PublicKey.from_public_bytes(raw)
+        except (binascii.Error, ValueError):
+            raise SigningError(
+                f"trusted keys {path}: entry {index} ({lab_name}): "
+                "public_key is not a base64 32-byte Ed25519 public key"
+            ) from None
+        fp = fingerprint(raw)
+        if fp in trusted:
+            raise SigningError(
+                f"trusted keys {path}: key {fp} is listed more than once "
+                f"({trusted[fp].lab_name!r} and {lab_name!r})"
+            )
+        trusted[fp] = TrustedKey(lab_name=lab_name, public_key_raw=raw, fingerprint=fp)
+    return trusted
+
+
+def verify_signature(doc: dict, trusted: dict[str, TrustedKey]) -> TrustedKey:
+    """Return the trusted key that signed ``doc``, or raise ``VerificationError``."""
+    signature = doc.get("signature")
+    if signature is None:
+        raise VerificationError("unsigned")
+    if not isinstance(signature, dict) or signature.get("algorithm") != ALGORITHM:
+        raise VerificationError("invalid signature", f"not an {ALGORITHM} signature")
+    key_fp = signature.get("key_fingerprint")
+    if not isinstance(key_fp, str):
+        raise VerificationError("untrusted key", "no key fingerprint")
+    key = trusted.get(key_fp)
+    if key is None:
+        raise VerificationError("untrusted key", f"{key_fp} is not in the trusted keys")
+    value = signature.get("value")
+    try:
+        if not isinstance(value, str):
+            raise ValueError
+        sig_bytes = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError):
+        raise VerificationError("invalid signature", "value is not base64") from None
+    try:
+        Ed25519PublicKey.from_public_bytes(key.public_key_raw).verify(
+            sig_bytes, canonical_bytes(doc)
+        )
+    except InvalidSignature:
+        raise VerificationError(
+            "invalid signature", f"does not match the content for key {key_fp}"
+        ) from None
+    return key
+
+
+def _write_new(path: Path, data: bytes, mode: int) -> None:
+    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags, mode)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+
+
+def generate_keypair(out_dir: Path, name: str) -> tuple[Path, Path, str]:
+    """Write ``<name>.key`` (PEM PKCS8, mode 0600) and ``<name>.pub`` (base64 raw key).
+
+    Refuses, writing nothing, if either file already exists. Returns the
+    two paths and the public key's fingerprint.
+    """
+    out_dir = Path(out_dir)
+    if not name or name in (".", "..") or Path(name).name != name:
+        raise SigningError(f"key name {name!r}: must be a plain file name")
+    key_path = out_dir / f"{name}.key"
+    pub_path = out_dir / f"{name}.pub"
+    existing = [p for p in (key_path, pub_path) if p.exists() or p.is_symlink()]
+    if existing:
+        raise SigningError(
+            "refusing to overwrite " + " and ".join(str(p) for p in existing)
+        )
+
+    key = Ed25519PrivateKey.generate()
+    pem = key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+    raw = _public_raw(key)
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise SigningError(
+            f"cannot create {out_dir} ({exc.strerror or type(exc).__name__})"
+        ) from None
+    try:
+        _write_new(key_path, pem, 0o600)
+        try:
+            _write_new(pub_path, base64.b64encode(raw) + b"\n", 0o644)
+        except BaseException:
+            key_path.unlink(missing_ok=True)
+            raise
+    except FileExistsError as exc:
+        raise SigningError(f"refusing to overwrite {exc.filename}") from None
+    except OSError as exc:
+        raise SigningError(
+            f"cannot write the key pair in {out_dir} ({exc.strerror or type(exc).__name__})"
+        ) from None
+    return key_path, pub_path, fingerprint(raw)
