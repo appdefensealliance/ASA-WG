@@ -1,0 +1,254 @@
+"""``ada-cloud-audit verify``: each results file is checked on its own."""
+
+import base64
+import json
+
+import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from ada_cloud_audit import cli
+from ada_cloud_audit.evidence import verify
+from ada_cloud_audit.evidence.signing import load_trusted_keys, sign_document
+from ada_cloud_audit.models import AssessmentReport, Provider, RequirementResult, Verdict
+from ada_cloud_audit.report.json_report import report_to_dict
+from ada_cloud_audit.requirements_list import load_requirement_list
+
+REQ_LIST = load_requirement_list()
+KEY = Ed25519PrivateKey.generate()
+
+
+def _public_raw(key):
+    return key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+
+
+def _trusted(tmp_path, *entries):
+    path = tmp_path / "trusted_keys.json"
+    path.write_text(json.dumps({"keys": [
+        {"lab_name": lab, "public_key": base64.b64encode(_public_raw(key)).decode()}
+        for lab, key in entries
+    ]}))
+    return path
+
+
+def _report(ids=None, lab="Lab A", list_sha=None):
+    ids = ids if ids is not None else [r.id for r in REQ_LIST.for_provider("aws")]
+    return AssessmentReport(
+        provider=Provider.AWS,
+        provider_key="aws",
+        lab_name=lab,
+        list_sha256=list_sha or REQ_LIST.sha256,
+        results=[
+            RequirementResult(
+                spec_id=i, title="t", platform="AWS", section_id="s", section_name="s",
+                domain="d", verdict=Verdict.PASS, evidence="ok",
+            )
+            for i in ids
+        ],
+    )
+
+
+def _doc(**kwargs):
+    import copy
+    return copy.deepcopy(json.loads(json.dumps(report_to_dict(_report(**kwargs)))))
+
+
+def _write(tmp_path, doc, name="run.json", key=KEY):
+    if key is not None:
+        doc = sign_document(doc, key)
+    path = tmp_path / name
+    path.write_text(json.dumps(doc, indent=2))
+    return path
+
+
+def _check(tmp_path, path, key=KEY):
+    trusted = load_trusted_keys(_trusted(tmp_path, ("Lab A", key)))
+    return verify.verify_file(path, trusted, REQ_LIST)
+
+
+def test_verify_valid_file(tmp_path):
+    out = _check(tmp_path, _write(tmp_path, _doc()))
+    assert out.ok and out.reason is None
+    assert out.lab_name == "Lab A"
+    assert out.doc["metadata"]["lab_name"] == "Lab A"
+
+
+def test_verify_unreadable_missing(tmp_path):
+    out = _check(tmp_path, tmp_path / "nope.json")
+    assert (out.ok, out.reason, out.doc, out.lab_name) == (False, "unreadable", None, None)
+
+
+@pytest.mark.parametrize("content", [b"{not json", b"\xff\xfe\x00", b"[1, 2]", b'"x"'])
+def test_verify_unreadable_content(tmp_path, content):
+    path = tmp_path / "run.json"
+    path.write_bytes(content)
+    assert _check(tmp_path, path).reason == "unreadable"
+
+
+def test_verify_unreadable_duplicate_key(tmp_path):
+    good = _write(tmp_path, _doc()).read_text()
+    # An earlier duplicate of a signed key: json.loads would keep the last value.
+    dup = good.replace('"format_version": 2,', '"format_version": 2, "lab_name": "x", "lab_name": "y",', 1)
+    assert dup != good
+    path = tmp_path / "dup.json"
+    path.write_text(dup)
+    assert _check(tmp_path, path).reason == "unreadable"
+
+
+def test_verify_unreadable_nested_duplicate_key(tmp_path):
+    good = _write(tmp_path, _doc()).read_text()
+    dup = good.replace('"metadata": {', '"metadata": {"lab_name": "x",', 1)
+    path = tmp_path / "dup.json"
+    path.write_text(dup)
+    assert _check(tmp_path, path).reason == "unreadable"
+
+
+@pytest.mark.parametrize("version", ["missing", 1, 3, 2.0, True, "2"])
+def test_verify_unsupported_format_version(tmp_path, version):
+    doc = _doc()
+    if version == "missing":
+        del doc["format_version"]
+    else:
+        doc["format_version"] = version
+    assert _check(tmp_path, _write(tmp_path, doc)).reason == "unsupported format_version"
+
+
+def test_verify_unsigned(tmp_path):
+    out = _check(tmp_path, _write(tmp_path, _doc(), key=None))
+    assert out.reason == "unsigned"
+
+
+def test_verify_untrusted_key(tmp_path):
+    path = _write(tmp_path, _doc(), key=Ed25519PrivateKey.generate())
+    assert _check(tmp_path, path).reason == "untrusted key"
+
+
+def test_verify_invalid_signature(tmp_path):
+    doc = sign_document(_doc(), KEY)
+    doc["metadata"]["lab_name"] = "Other"
+    path = tmp_path / "run.json"
+    path.write_text(json.dumps(doc))
+    assert _check(tmp_path, path).reason == "invalid signature"
+
+
+def test_verify_list_mismatch(tmp_path):
+    out = _check(tmp_path, _write(tmp_path, _doc(list_sha="0" * 64)))
+    assert out.reason == "list mismatch"
+
+
+def test_verify_list_sha_missing_is_mismatch(tmp_path):
+    doc = _doc()
+    del doc["metadata"]["list_sha256"]
+    assert _check(tmp_path, _write(tmp_path, doc)).reason == "list mismatch"
+
+
+def _ids():
+    return [r.id for r in REQ_LIST.for_provider("aws")]
+
+
+def test_verify_missing_id(tmp_path):
+    ids = _ids()
+    out = _check(tmp_path, _write(tmp_path, _doc(ids=ids[1:])))
+    assert out.reason == f"requirement IDs differ: missing [{ids[0]}], extra [], duplicate []"
+
+
+def test_verify_extra_id(tmp_path):
+    out = _check(tmp_path, _write(tmp_path, _doc(ids=_ids() + ["99.9.9"])))
+    assert out.reason == "requirement IDs differ: missing [], extra [99.9.9], duplicate []"
+
+
+def test_verify_duplicate_id(tmp_path):
+    ids = _ids()
+    out = _check(tmp_path, _write(tmp_path, _doc(ids=ids + [ids[0]])))
+    assert out.reason == f"requirement IDs differ: missing [], extra [], duplicate [{ids[0]}]"
+
+
+def test_verify_odd_structure_does_not_crash(tmp_path):
+    doc = _doc()
+    doc["results"] = "nope"
+    out = _check(tmp_path, _write(tmp_path, doc))
+    assert out.ok is False and out.reason.startswith("requirement IDs differ")
+
+    doc = _doc()
+    doc["metadata"]["provider_key"] = "oracle"
+    out = _check(tmp_path, _write(tmp_path, doc))
+    assert out.reason.startswith("requirement IDs differ")
+
+    doc = _doc()
+    doc["results"].append({"status": "automated"})
+    out = _check(tmp_path, _write(tmp_path, doc))
+    assert out.reason.startswith("requirement IDs differ") and "no spec_id" in out.reason
+
+    doc = _doc()
+    doc["metadata"] = []
+    assert _check(tmp_path, _write(tmp_path, doc)).reason == "list mismatch"
+
+
+def test_collect_run_files(tmp_path):
+    d = tmp_path / "runs"
+    d.mkdir()
+    (d / "b.json").write_text("{}")
+    (d / "a.json").write_text("{}")
+    (d / "rollup.json").write_text("{}")
+    (d / "notes.txt").write_text("x")
+    missing = tmp_path / "missing.json"
+    got = verify.collect_run_files([d, d / "b.json", missing])
+    assert got == [d / "a.json", d / "b.json", missing]
+
+
+def _cli_setup(tmp_path, *docs_keys):
+    trusted = _trusted(tmp_path, ("Lab A", KEY))
+    paths = [_write(tmp_path, d, name=f"run{i}.json", key=k) for i, (d, k) in enumerate(docs_keys)]
+    return trusted, paths
+
+
+def test_verify_valid_set_exits_zero(tmp_path, capsys):
+    trusted, paths = _cli_setup(tmp_path, (_doc(), KEY), (_doc(), KEY))
+    cli.main(["verify", *map(str, paths), "--trusted-keys", str(trusted)])
+    out = capsys.readouterr().out.splitlines()
+    assert out == [f"VERIFIED {p} (Lab A)" for p in paths]
+
+
+def test_verify_failure_exits_one(tmp_path, capsys):
+    trusted, paths = _cli_setup(tmp_path, (_doc(), KEY), (_doc(), None))
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["verify", *map(str, paths), "--trusted-keys", str(trusted)])
+    assert exc.value.code == 1
+    out = capsys.readouterr().out.splitlines()
+    assert out == [f"VERIFIED {paths[0]} (Lab A)", f"FAILED {paths[1]}: unsigned"]
+
+
+def test_verify_no_files_is_setup_error(tmp_path, capsys):
+    trusted = _trusted(tmp_path, ("Lab A", KEY))
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["verify", str(empty), "--trusted-keys", str(trusted)])
+    assert exc.value.code == 2
+    assert "ERROR: no run files found" in capsys.readouterr().err
+
+
+def test_verify_bad_trusted_keys_is_setup_error(tmp_path, capsys):
+    run = _write(tmp_path, _doc())
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["verify", str(run), "--trusted-keys", str(tmp_path / "none.json")])
+    assert exc.value.code == 2
+    assert capsys.readouterr().err.startswith("ERROR: ")
+
+
+def test_verify_needs_no_credentials(tmp_path, monkeypatch, capsys):
+    import boto3
+
+    def boom(*a, **k):
+        raise AssertionError("a cloud session was created")
+
+    monkeypatch.setattr(boto3, "Session", boom)
+    for mod, attr in (("azure.identity", "DefaultAzureCredential"), ("google.auth", "default")):
+        try:
+            module = __import__(mod, fromlist=[attr])
+        except ImportError:
+            continue
+        monkeypatch.setattr(module, attr, boom)
+    trusted, paths = _cli_setup(tmp_path, (_doc(), KEY))
+    cli.main(["verify", str(paths[0]), "--trusted-keys", str(trusted)])
+    assert capsys.readouterr().out.startswith("VERIFIED ")

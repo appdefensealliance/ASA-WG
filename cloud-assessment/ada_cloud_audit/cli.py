@@ -12,7 +12,12 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from ada_cloud_audit.evidence.signing import SigningError, generate_keypair, load_private_key
+from ada_cloud_audit.evidence.signing import (
+    SigningError,
+    generate_keypair,
+    load_private_key,
+    load_trusted_keys,
+)
 from ada_cloud_audit.identity import IdentityError, identify
 from ada_cloud_audit.models import AssessmentReport, Provider, Status, Verdict, overall_value
 from ada_cloud_audit.report.json_report import write_json_report
@@ -231,9 +236,44 @@ def keygen_main(argv: list[str]) -> None:
     print(f"Public key fingerprint: {key_fingerprint}")
 
 
+def verify_main(argv: list[str]) -> None:
+    """``ada-cloud-audit verify``: check a lab's results files. Needs no cloud access."""
+    from ada_cloud_audit.evidence.verify import collect_run_files, verify_file
+    from ada_cloud_audit.requirements_list import ListError, load_requirement_list
+
+    parser = argparse.ArgumentParser(
+        prog="ada-cloud-audit verify",
+        description="Check results files: signature, requirement list and requirement IDs. "
+        "Exits 1 if any file fails.",
+    )
+    parser.add_argument("paths", nargs="+", metavar="PATH", help="Results files or directories of them")
+    parser.add_argument(
+        "--trusted-keys", required=True, help="JSON file listing the trusted labs' public keys"
+    )
+    args = parser.parse_args(argv)
+    try:
+        trusted = load_trusted_keys(Path(args.trusted_keys))
+        req_list = load_requirement_list()
+    except (SigningError, ListError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(2)
+    files = collect_run_files([Path(p) for p in args.paths])
+    if not files:
+        print("ERROR: no run files found", file=sys.stderr)
+        sys.exit(2)
+    outcomes = [verify_file(path, trusted, req_list) for path in files]
+    for outcome in outcomes:
+        if outcome.ok:
+            print(f"VERIFIED {outcome.path} ({outcome.lab_name})")
+        else:
+            print(f"FAILED {outcome.path}: {outcome.reason}")
+    if not all(o.ok for o in outcomes):
+        sys.exit(1)
+
+
 # Subcommands are dispatched on the first argument; any other argument list
 # is an assessment run.
-SUBCOMMANDS = {"keygen": keygen_main}
+SUBCOMMANDS = {"keygen": keygen_main, "verify": verify_main}
 
 
 def main(argv: list[str] | None = None) -> None:
