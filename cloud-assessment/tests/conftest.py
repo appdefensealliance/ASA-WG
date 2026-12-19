@@ -15,6 +15,12 @@ def _fresh_region_ledger():
     clear_ledger()
 
 
+@pytest.fixture(autouse=True)
+def _no_signing_key_from_env(monkeypatch):
+    """A developer's exported signing key never reaches a test run."""
+    monkeypatch.delenv("ADA_EVIDENCE_SIGNING_KEY", raising=False)
+
+
 @pytest.fixture
 def aws_session():
     """Create a mocked AWS session using moto."""

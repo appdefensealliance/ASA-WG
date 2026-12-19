@@ -137,6 +137,18 @@ def test_edited_value_fails(tmp_path):
     assert e.value.reason == "invalid signature"
 
 
+def test_unencodable_text_is_invalid_signature(tmp_path):
+    # A file holding "\ud800" parses into a lone surrogate, which has no UTF-8
+    # form; verification reports the file as failed instead of crashing.
+    key = Ed25519PrivateKey.generate()
+    text = _signed_file(tmp_path, key).read_text(encoding="utf-8")
+    doc = json.loads(text.replace('"Root keys exist"', '"\\ud800"'))
+    assert doc["results"][1]["evidence"] == "\ud800"
+    with pytest.raises(VerificationError) as e:
+        verify_signature(doc, _trusted(tmp_path, ("Test Lab", key)))
+    assert e.value.reason == "invalid signature"
+
+
 def test_unknown_key_is_untrusted(tmp_path):
     key = Ed25519PrivateKey.generate()
     doc = json.loads(_signed_file(tmp_path, key).read_text(encoding="utf-8"))
@@ -157,7 +169,6 @@ def test_reindented_file_still_verifies(tmp_path, dump_kwargs):
 
 
 def test_unsigned_run_has_null_and_warns(tmp_path, monkeypatch, capsys):
-    monkeypatch.delenv("ADA_EVIDENCE_SIGNING_KEY", raising=False)
     _stub_run(monkeypatch)
     out = tmp_path / "out"
     cli.main(["--provider", "aws", "--output-dir", str(out), "--json-only"])
@@ -170,8 +181,31 @@ def test_unsigned_run_has_null_and_warns(tmp_path, monkeypatch, capsys):
     assert e.value.reason == "unsigned"
 
 
+def test_empty_env_var_is_unset(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("ADA_EVIDENCE_SIGNING_KEY", "")
+    _stub_run(monkeypatch)
+    out = tmp_path / "out"
+    cli.main(["--provider", "aws", "--output-dir", str(out), "--json-only"])
+    assert capsys.readouterr().err.count(UNSIGNED_WARNING) == 1
+    doc = json.loads((out / "assessment_results.json").read_text(encoding="utf-8"))
+    assert doc["signature"] is None
+
+
+def test_empty_signing_key_option_rejected(tmp_path, monkeypatch, capsys):
+    # What `--signing-key "$UNSET_VAR"` passes: a missing key, not an unsigned run.
+    calls = _stub_run(monkeypatch)
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--provider", "aws", "--output-dir", str(out), "--signing-key", ""])
+    assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "ERROR: --signing-key: the path is empty" in err
+    assert "WARNING: no signing key" not in err
+    assert calls == []
+    assert not out.exists()
+
+
 def test_signing_key_option_used(tmp_path, monkeypatch, capsys):
-    monkeypatch.delenv("ADA_EVIDENCE_SIGNING_KEY", raising=False)
     key = Ed25519PrivateKey.generate()
     key_path = tmp_path / "lab.key"
     key_path.write_bytes(_pem(key))
@@ -200,7 +234,6 @@ def test_env_var_key_used(tmp_path, monkeypatch, capsys):
 
 def _assert_bad_key(tmp_path, monkeypatch, capsys, key_path, problem, secret=b""):
     """``key_path`` is refused by ``load_private_key`` and by the CLI before any cloud call."""
-    monkeypatch.delenv("ADA_EVIDENCE_SIGNING_KEY", raising=False)
     with pytest.raises(SigningError) as e:
         load_private_key(key_path)
     message = str(e.value)
@@ -277,7 +310,6 @@ def test_coverage_ignores_signing_key(tmp_path, monkeypatch, capsys):
 
 def test_private_key_never_in_output_or_logs(tmp_path, monkeypatch, capsys, caplog):
     caplog.set_level(logging.DEBUG)
-    monkeypatch.delenv("ADA_EVIDENCE_SIGNING_KEY", raising=False)
     key = Ed25519PrivateKey.generate()
     pem = _pem(key)
     key_path = tmp_path / "lab.key"

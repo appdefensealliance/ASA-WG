@@ -10,6 +10,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from ada_cloud_audit.evidence.signing import SigningError, generate_keypair, load_private_key
 from ada_cloud_audit.identity import IdentityError, identify
 from ada_cloud_audit.models import AssessmentReport, Provider, Status, Verdict, overall_value
@@ -98,7 +100,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--signing-key",
         metavar="PATH",
-        default=os.environ.get("ADA_EVIDENCE_SIGNING_KEY"),
+        default=os.environ.get("ADA_EVIDENCE_SIGNING_KEY") or None,
         help="The lab's Ed25519 private key (PEM) used to sign the results file "
         "(default: ADA_EVIDENCE_SIGNING_KEY). Create one with 'ada-cloud-audit keygen'.",
     )
@@ -200,6 +202,13 @@ def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
     )
 
 
+def _load_signing_key(path: str) -> Ed25519PrivateKey:
+    # An empty path is what `--signing-key "$UNSET_VAR"` passes: a missing key.
+    if not path:
+        raise SigningError("--signing-key: the path is empty")
+    return load_private_key(Path(path))
+
+
 def keygen_main(argv: list[str]) -> None:
     """``ada-cloud-audit keygen``: write a lab's signing key pair."""
     parser = argparse.ArgumentParser(
@@ -265,14 +274,14 @@ def main(argv: list[str] | None = None) -> None:
 
     # Load the signing key before any cloud call, so a bad key costs nothing.
     signing_key = None
-    if args.signing_key:
+    if args.signing_key is None:
+        print(UNSIGNED_WARNING, file=sys.stderr)
+    else:
         try:
-            signing_key = load_private_key(Path(args.signing_key))
+            signing_key = _load_signing_key(args.signing_key)
         except SigningError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             sys.exit(2)
-    else:
-        print(UNSIGNED_WARNING, file=sys.stderr)
 
     print(f"\nADA Cloud Assessment Tool")
     print(f"Provider: {args.provider.upper()}")

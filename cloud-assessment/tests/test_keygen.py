@@ -58,7 +58,6 @@ def test_keygen_refuses_overwrite(tmp_path, capsys, existing):
 
 
 def test_keygen_fingerprint_matches_signature(tmp_path, monkeypatch, capsys):
-    monkeypatch.delenv("ADA_EVIDENCE_SIGNING_KEY", raising=False)
     keys = tmp_path / "keys"
     out = _keygen(capsys, "--out-dir", str(keys), "--name", "acme")
     printed = re.search(r"^Public key fingerprint: (sha256:[0-9a-f]{64})$", out, re.MULTILINE).group(1)

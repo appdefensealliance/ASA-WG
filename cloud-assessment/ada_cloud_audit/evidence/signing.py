@@ -174,9 +174,13 @@ def verify_signature(doc: dict, trusted: dict[str, TrustedKey]) -> TrustedKey:
     except (binascii.Error, ValueError):
         raise VerificationError("invalid signature", "value is not base64") from None
     try:
-        Ed25519PublicKey.from_public_bytes(key.public_key_raw).verify(
-            sig_bytes, canonical_bytes(doc)
-        )
+        content = canonical_bytes(doc)
+    except Exception as exc:  # for example a lone surrogate, which has no UTF-8 form
+        raise VerificationError(
+            "invalid signature", f"content has no canonical form ({type(exc).__name__})"
+        ) from None
+    try:
+        Ed25519PublicKey.from_public_bytes(key.public_key_raw).verify(sig_bytes, content)
     except InvalidSignature:
         raise VerificationError(
             "invalid signature", f"does not match the content for key {key_fp}"
