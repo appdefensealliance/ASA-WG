@@ -41,6 +41,8 @@ class RequirementResult:
     details: dict = field(default_factory=dict)  # Raw API response data
     status: Status = Status.AUTOMATED
     check_title: str | None = None  # Title the check reported (the runner always sets it for automated checks)
+    by_region: dict | None = None  # Regional AWS requirements: region (or "global") -> entry
+    data_region: str | None = None  # Account-wide AWS requirements: region the data came from
 
 
 def aggregation_verdict(result: RequirementResult) -> Verdict | None:
@@ -94,6 +96,8 @@ class AssessmentReport:
     list_schema_version: int | None = None
     profile_version: str = ""
     list_sha256: str = ""
+    start_region: str | None = None  # AWS only
+    regions: dict[str, str] | None = None  # AWS only: offered region -> state
 
     def section_verdict(self, section_id: str) -> Verdict | None:
         """Compute aggregate verdict for a section.

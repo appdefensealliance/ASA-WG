@@ -1,6 +1,6 @@
 """GCP IAM checks for ADA Cloud assessment.
 
-Covers 10 requirements:
+Covers 9 requirements:
 - 2.3.5: Essential Contacts configured for organization
 - 2.6.1: Secrets not stored in Cloud Functions env vars
 - 2.7.5: IAM users not assigned SA User/Token Creator roles at project level
@@ -10,14 +10,13 @@ Covers 10 requirements:
 - 2.10.3: User-managed SA keys rotated every 90 days
 - 2.11.5: Service accounts have no admin privileges
 - 2.12.1: Corporate login credentials used (no @gmail.com)
-- 2.14.7: MFA enabled for all non-service accounts (INCONCLUSIVE)
 """
 
 from __future__ import annotations
 
 import re
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.gcp.base import GCPSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -187,6 +186,7 @@ def check_kms_public_access(session: GCPSession) -> RequirementResult:
         # List all key rings across all locations
         parent = f"projects/{session.project_id}/locations/-"
         public_keys = []
+        unread = []
         total_keys = 0
 
         try:
@@ -194,15 +194,15 @@ def check_kms_public_access(session: GCPSession) -> RequirementResult:
                 for crypto_key in client.list_crypto_keys(parent=key_ring.name):
                     total_keys += 1
                     try:
-                        policy = client.get_iam_policy(resource=crypto_key.name)
+                        policy = client.get_iam_policy(request={"resource": crypto_key.name})
                         for binding in policy.bindings:
                             for member in binding.members:
                                 if member in ("allUsers", "allAuthenticatedUsers"):
                                     public_keys.append(
                                         f"{crypto_key.name} ({member} has {binding.role})"
                                     )
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        unread.append(unread_label(e, f"{crypto_key.name}: IAM policy"))
         except Exception as e:
             if "PERMISSION_DENIED" in str(e) or "403" in str(e):
                 return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
@@ -213,13 +213,12 @@ def check_kms_public_access(session: GCPSession) -> RequirementResult:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No Cloud KMS cryptokeys found")
 
-        if public_keys:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "Publicly accessible KMS keys:\n" + "\n".join(public_keys),
-                             {"public_keys": public_keys, "total_keys": total_keys})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"All {total_keys} Cloud KMS cryptokeys are not publicly accessible",
-                         {"total_keys": total_keys})
+        return finding_result(
+            spec_id, title, "GCP", public_keys, unread,
+            fail_evidence="Publicly accessible KMS keys:\n" + "\n".join(public_keys),
+            pass_evidence=f"All {total_keys} Cloud KMS cryptokeys are not publicly accessible",
+            unread_what="the IAM policy of every Cloud KMS cryptokey",
+            details={"total_keys": total_keys}, failing_key="public_keys")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking KMS keys: {e}")
@@ -286,18 +285,20 @@ def check_corporate_credentials(session: GCPSession) -> RequirementResult:
                          f"Error checking IAM policy: {e}")
 
 
-def check_mfa_non_service(session: GCPSession) -> RequirementResult:
-    """ADA 2.14.7: Ensure MFA is enabled for all non-service accounts (INCONCLUSIVE)."""
-    return make_result(
-        "2.14.7",
-        "Ensure multi-factor authentication is enabled for all non-service accounts",
-        "GCP",
-        Verdict.INCONCLUSIVE,
-        "MFA enforcement for GCP users requires access to the Google Workspace Admin Console "
-        "or Cloud Identity Admin Console, which is outside the scope of project-level API access. "
-        "Manual verification required: check Admin Console > Security > 2-Step Verification "
-        "to confirm MFA is enforced for all non-service accounts.",
-    )
+def _service_accounts(session: GCPSession) -> list[dict]:
+    """Every service account in the project, from every page (IAM v1 returns 20 per page by default)."""
+    from googleapiclient import discovery
+
+    service = discovery.build("iam", "v1", credentials=session.credentials)
+    accounts: list[dict] = []
+    request = service.projects().serviceAccounts().list(name=f"projects/{session.project_id}")
+    while request is not None:
+        response = request.execute()
+        accounts.extend(response.get("accounts", []))
+        request = service.projects().serviceAccounts().list_next(
+            previous_request=request, previous_response=response
+        )
+    return accounts
 
 
 def check_gcp_managed_sa_keys(session: GCPSession) -> RequirementResult:
@@ -308,12 +309,8 @@ def check_gcp_managed_sa_keys(session: GCPSession) -> RequirementResult:
     try:
         from googleapiclient import discovery
 
+        accounts = _service_accounts(session)
         service = discovery.build("iam", "v1", credentials=session.credentials)
-        sa_list = service.projects().serviceAccounts().list(
-            name=f"projects/{session.project_id}"
-        ).execute()
-
-        accounts = sa_list.get("accounts", [])
         if not accounts:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No service accounts found in the project")
@@ -341,7 +338,6 @@ def check_gcp_managed_sa_keys(session: GCPSession) -> RequirementResult:
                          f"Error checking service account keys: {e}")
 
 
-
 def check_sa_key_rotation(session: GCPSession) -> RequirementResult:
     """ADA 2.10.3: Ensure user-managed SA keys are rotated every 90 days."""
     spec_id = "2.10.3"
@@ -351,12 +347,8 @@ def check_sa_key_rotation(session: GCPSession) -> RequirementResult:
         from datetime import datetime, timezone, timedelta
         from googleapiclient import discovery
 
+        accounts = _service_accounts(session)
         service = discovery.build("iam", "v1", credentials=session.credentials)
-        sa_list = service.projects().serviceAccounts().list(
-            name=f"projects/{session.project_id}"
-        ).execute()
-
-        accounts = sa_list.get("accounts", [])
         if not accounts:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No service accounts found")
@@ -364,6 +356,7 @@ def check_sa_key_rotation(session: GCPSession) -> RequirementResult:
         now = datetime.now(timezone.utc)
         threshold = timedelta(days=90)
         violating = []
+        unread = []
 
         for sa in accounts:
             email = sa.get("email", "")
@@ -373,20 +366,23 @@ def check_sa_key_rotation(session: GCPSession) -> RequirementResult:
             ).execute()
             for key in keys_resp.get("keys", []):
                 valid_after = key.get("validAfterTime", "")
-                if valid_after:
-                    try:
-                        key_dt = datetime.fromisoformat(valid_after.replace("Z", "+00:00"))
-                        if (now - key_dt) > threshold:
-                            violating.append(f"{email} (key created {valid_after})")
-                    except (ValueError, TypeError):
-                        pass
+                try:
+                    key_dt = datetime.fromisoformat(valid_after.replace("Z", "+00:00"))
+                    if key_dt.tzinfo is None:
+                        raise ValueError("no time zone")
+                except (ValueError, TypeError, AttributeError):
+                    unread.append(f"{email}: key {key.get('name', '?')} has unreadable "
+                                  f"validAfterTime {valid_after!r}")
+                    continue
+                if (now - key_dt) > threshold:
+                    violating.append(f"{email} (key created {valid_after})")
 
-        if violating:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "SA keys older than 90 days:\n" + "\n".join(violating),
-                             {"violating": violating})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         "All user-managed SA keys are within the 90-day rotation window")
+        return finding_result(
+            spec_id, title, "GCP", violating, unread,
+            fail_evidence="SA keys older than 90 days:\n" + "\n".join(violating),
+            pass_evidence="All user-managed SA keys are within the 90-day rotation window",
+            unread_what="the creation time of every user-managed SA key",
+            failing_key="violating")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking SA key rotation: {e}")

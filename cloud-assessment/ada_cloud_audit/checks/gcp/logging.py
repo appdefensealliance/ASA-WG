@@ -1,21 +1,21 @@
 """GCP Logging and Monitoring checks for ADA Cloud assessment.
 
-Covers 9 requirements:
+Covers 7 requirements:
 - 3.1.1: Cloud Asset Inventory enabled
 - 3.9.10: Cloud Audit Logging configured properly
 - 3.9.11: Cloud DNS logging enabled for all VPC networks
-- 3.10.1: Sinks configured for all log entries
 - 3.10.2: Log metric filter + alerts for project ownership changes
 - 3.10.3: Log metric filter + alerts for audit config changes
 - 3.10.4: Log metric filter + alerts for custom role changes
 - 3.10.5: Audit logs retained >= 90 days
-- 3.10.8: Bucket Lock configured for log export storage buckets
 """
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
-from ada_cloud_audit.checks.gcp.base import GCPSession
+import re
+
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
+from ada_cloud_audit.checks.gcp.base import GCPSession, list_dns_policies
 from ada_cloud_audit.models import RequirementResult, Verdict
 
 
@@ -30,27 +30,30 @@ def check_cloud_asset_inventory(session: GCPSession) -> RequirementResult:
         client = asset_v1.AssetServiceClient(credentials=session.credentials)
         parent = f"projects/{session.project_id}"
 
-        # Try to search resources -- if the API is enabled, this will succeed
+        # One page is enough: the call succeeds only if the API is enabled. Reading
+        # every page would make one request per resource in the project.
         request = asset_v1.SearchAllResourcesRequest(
             scope=parent,
             page_size=1,
         )
-        results = list(client.search_all_resources(request=request))
+        next(iter(client.search_all_resources(request=request)), None)
 
         return make_result(spec_id, title, "GCP", Verdict.PASS,
                          "Cloud Asset Inventory API is enabled and accessible",
                          {"api_enabled": True})
     except Exception as e:
         error_str = str(e)
-        if "PERMISSION_DENIED" in error_str and "cloudasset.assets.searchAllResources" in error_str:
-            return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
-                             f"Insufficient permissions to verify Cloud Asset Inventory: {e}")
-        if "403" in error_str or "not been used" in error_str or "disabled" in error_str:
+        # The finding is the API being switched off for the project. Any other
+        # error, including a permission-type 403, means the state was not read.
+        if ("SERVICE_DISABLED" in error_str or "has not been used in project" in error_str
+                or "it is disabled" in error_str):
             return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             f"Cloud Asset Inventory API appears to be disabled: {e}",
+                             f"Cloud Asset Inventory API is disabled: {e}",
                              {"api_enabled": False})
+        what = unread_label(e, "Cloud Asset Inventory API")
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
-                         f"Error checking Cloud Asset Inventory: {e}")
+                         f"Could not read whether Cloud Asset Inventory is enabled\nCould not read:\n{what}",
+                         {"unread": [what]})
 
 
 def check_audit_logging(session: GCPSession) -> RequirementResult:
@@ -60,12 +63,12 @@ def check_audit_logging(session: GCPSession) -> RequirementResult:
 
     try:
         from google.cloud import resourcemanager_v3
-        from google.iam.v1 import iam_policy_pb2
+        from google.iam.v1 import iam_policy_pb2, options_pb2
 
         client = resourcemanager_v3.ProjectsClient(credentials=session.credentials)
         request = iam_policy_pb2.GetIamPolicyRequest(
             resource=f"projects/{session.project_id}",
-            options=iam_policy_pb2.GetPolicyOptions(requested_policy_version=3),
+            options=options_pb2.GetPolicyOptions(requested_policy_version=3),
         )
         policy = client.get_iam_policy(request=request)
 
@@ -98,13 +101,21 @@ def check_audit_logging(session: GCPSession) -> RequirementResult:
                          f"Error checking audit logging: {e}")
 
 
+_NETWORK_PATH = re.compile(r"projects/([^/]+)/global/networks/([^/]+)")
+
+
+def _network_key(url: str) -> str:
+    """``<project>/global/networks/<name>`` from a network URL, with or without a host."""
+    match = _NETWORK_PATH.search(url)
+    return f"{match.group(1)}/global/networks/{match.group(2)}" if match else url
+
+
 def check_dns_logging(session: GCPSession) -> RequirementResult:
     """ADA 3.9.11: Ensure Cloud DNS logging is enabled for all VPC networks."""
     spec_id = "3.9.11"
     title = "Ensure Cloud DNS logging is enabled for all VPC networks"
 
     try:
-        from google.cloud import dns
         from google.cloud import compute_v1
 
         # Get all VPC networks
@@ -115,36 +126,35 @@ def check_dns_logging(session: GCPSession) -> RequirementResult:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No VPC networks found")
 
-        # Get DNS policies
-        dns_client = dns.Client(project=session.project_id, credentials=session.credentials)
-        policies = list(dns_client.list_policies())
+        # Get DNS policies (the Cloud DNS v1 API)
+        policies, error = list_dns_policies(session)
+        unread = [unread_label(error, "Cloud DNS policies")] if error else []
 
-        # Build map of networks with DNS logging enabled
         networks_with_logging = set()
         for policy in policies:
-            if policy.enable_logging:
-                for network in policy.networks:
-                    # Extract network name from URL
-                    network_name = network.get("networkUrl", "").split("/")[-1]
-                    networks_with_logging.add(network_name)
+            if policy.get("enableLogging"):
+                for network in policy.get("networks", []):
+                    networks_with_logging.add(_network_key(network.get("networkUrl", "")))
 
         networks_without_logging = []
         networks_with = []
         for network in networks:
-            if network.name in networks_with_logging:
+            key = f"{session.project_id}/global/networks/{network.name}"
+            if key in networks_with_logging:
                 networks_with.append(network.name)
             else:
                 networks_without_logging.append(network.name)
 
-        if networks_without_logging:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             f"VPC networks without DNS logging:\n"
-                             + "\n".join(networks_without_logging),
-                             {"without_logging": networks_without_logging,
-                              "with_logging": networks_with})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"DNS logging enabled for all {len(networks_with)} VPC networks",
-                         {"with_logging": networks_with})
+        # An unread policy page might cover a network, so an unread policy list
+        # cannot make a network a failure.
+        failing = [] if unread else networks_without_logging
+        return finding_result(
+            spec_id, title, "GCP", failing, unread,
+            fail_evidence="VPC networks without DNS logging:\n" + "\n".join(networks_without_logging),
+            pass_evidence=f"DNS logging enabled for all {len(networks_with)} VPC networks",
+            unread_what="the Cloud DNS policies",
+            details={"with_logging": networks_with, "without_logging": networks_without_logging},
+            failing_key="failing")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking DNS logging: {e}")
@@ -305,21 +315,6 @@ def check_custom_role_changes(session: GCPSession) -> RequirementResult:
         "Ensure log metric filter and alerts exist for custom role changes",
         "custom role changes",
         ["CreateRole", "DeleteRole", "UpdateRole"],
-    )
-
-
-def check_bucket_lock_retention(session: GCPSession) -> RequirementResult:
-    """ADA 3.10.8: Ensure retention policies on Cloud Storage buckets used for exporting logs are configured using Bucket Lock."""
-    return make_result(
-        "3.10.8",
-        "Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock",
-        "Google",
-        Verdict.INCONCLUSIVE,
-        "Bucket Lock configuration requires checking each log sink's destination bucket "
-        "retention policy. This involves verifying that storage buckets used as log sink "
-        "destinations have retention policies with Bucket Lock enabled. "
-        "Manual verification required: inspect each log sink destination bucket's "
-        "retention policy and confirm Bucket Lock (isLocked) is set to true.",
     )
 
 

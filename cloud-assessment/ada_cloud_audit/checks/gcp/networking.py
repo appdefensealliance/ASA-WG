@@ -10,9 +10,46 @@ Covers 5 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
-from ada_cloud_audit.checks.gcp.base import GCPSession
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
+from ada_cloud_audit.checks.gcp.base import GCPSession, list_dns_managed_zones
 from ada_cloud_audit.models import RequirementResult, Verdict
+
+
+_WEAK_SUITES = frozenset({
+    "TLS_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_RSA_WITH_AES_256_GCM_SHA384",
+    "TLS_RSA_WITH_AES_128_CBC_SHA",
+    "TLS_RSA_WITH_AES_256_CBC_SHA",
+    "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+})
+_TLS_12_OR_HIGHER = frozenset({"TLS_1_2", "TLS_1_3"})
+
+
+def _policy_key(url: str) -> str:
+    """An SSL policy URL or self link reduced to its ``projects/...`` path, so
+    the same policy compares equal across API versions and hosts."""
+    return url.split("/projects/", 1)[-1] if "/projects/" in url else url
+
+
+def _policy_problem(policy) -> str | None:
+    """Why an SSL policy is not one the guide accepts (None when it is).
+
+    Accepted: MODERN with minimum TLS 1.2 or higher; RESTRICTED; CUSTOM with
+    none of the weak RSA suites enabled.
+    """
+    profile = str(policy.profile)
+    if profile == "RESTRICTED":
+        return None
+    if profile == "MODERN":
+        if str(policy.min_tls_version) in _TLS_12_OR_HIGHER:
+            return None
+        return f"profile MODERN with min TLS version {policy.min_tls_version} (needs TLS_1_2 or higher)"
+    if profile == "CUSTOM":
+        weak = sorted(_WEAK_SUITES & {str(f) for f in policy.enabled_features})
+        if not weak:
+            return None
+        return "profile CUSTOM enables weak suites " + ", ".join(weak)
+    return f"profile {profile} (only MODERN with TLS_1_2 or higher, RESTRICTED, or CUSTOM without weak suites are accepted)"
 
 
 def check_ssl_policies(session: GCPSession) -> RequirementResult:
@@ -27,55 +64,48 @@ def check_ssl_policies(session: GCPSession) -> RequirementResult:
         target_https_client = compute_v1.TargetHttpsProxiesClient(credentials=session.credentials)
         target_ssl_client = compute_v1.TargetSslProxiesClient(credentials=session.credentials)
 
-        # Get all SSL policies
+        # SSL policies and HTTPS proxies exist at global and regional scope:
+        # aggregated_list returns every scope, and a proxy's policy URL is
+        # looked up among the policies of all scopes.
         ssl_policies = {}
-        for policy in ssl_client.list(project=session.project_id):
-            ssl_policies[policy.self_link] = policy
+        for _scope, scoped in ssl_client.aggregated_list(project=session.project_id):
+            for policy in scoped.ssl_policies:
+                ssl_policies[_policy_key(policy.self_link)] = policy
 
-        weak_proxies = []
-        total_proxies = 0
+        proxies = [
+            ("HTTPS", proxy)
+            for _scope, scoped in target_https_client.aggregated_list(project=session.project_id)
+            for proxy in scoped.target_https_proxies
+        ]
+        # Target SSL proxies are global only.
+        proxies += [("SSL", proxy) for proxy in target_ssl_client.list(project=session.project_id)]
 
-        # Check HTTPS proxies
-        for proxy in target_https_client.list(project=session.project_id):
-            total_proxies += 1
-            if proxy.ssl_policy:
-                policy = ssl_policies.get(proxy.ssl_policy)
-                if policy and policy.min_tls_version != "TLS_1_2":
-                    weak_proxies.append(
-                        f"HTTPS proxy '{proxy.name}' uses SSL policy '{policy.name}' "
-                        f"with min TLS version {policy.min_tls_version}"
-                    )
-            else:
-                weak_proxies.append(
-                    f"HTTPS proxy '{proxy.name}' has no SSL policy (uses GCP default)"
-                )
-
-        # Check SSL proxies
-        for proxy in target_ssl_client.list(project=session.project_id):
-            total_proxies += 1
-            if proxy.ssl_policy:
-                policy = ssl_policies.get(proxy.ssl_policy)
-                if policy and policy.min_tls_version != "TLS_1_2":
-                    weak_proxies.append(
-                        f"SSL proxy '{proxy.name}' uses SSL policy '{policy.name}' "
-                        f"with min TLS version {policy.min_tls_version}"
-                    )
-            else:
-                weak_proxies.append(
-                    f"SSL proxy '{proxy.name}' has no SSL policy (uses GCP default)"
-                )
-
-        if total_proxies == 0:
+        if not proxies:
             return make_result(spec_id, title, "GCP", Verdict.PASS,
                              "No HTTPS or SSL proxy load balancers found")
 
-        if weak_proxies:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "Proxies with weak SSL policies:\n" + "\n".join(weak_proxies),
-                             {"weak_proxies": weak_proxies, "total_proxies": total_proxies})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"All {total_proxies} proxies use SSL policies with TLS 1.2+",
-                         {"total_proxies": total_proxies})
+        weak_proxies: list[str] = []
+        unread: list[str] = []
+        for kind, proxy in proxies:
+            if not proxy.ssl_policy:
+                weak_proxies.append(f"{kind} proxy '{proxy.name}' has no SSL policy (uses GCP default)")
+                continue
+            policy = ssl_policies.get(_policy_key(proxy.ssl_policy))
+            if policy is None:
+                unread.append(
+                    f"{kind} proxy '{proxy.name}': SSL policy {proxy.ssl_policy} was not in the policy list"
+                )
+                continue
+            problem = _policy_problem(policy)
+            if problem:
+                weak_proxies.append(f"{kind} proxy '{proxy.name}' uses SSL policy '{policy.name}' with {problem}")
+
+        return finding_result(
+            spec_id, title, "GCP", weak_proxies, unread,
+            fail_evidence="Proxies with weak SSL policies:\n" + "\n".join(weak_proxies),
+            pass_evidence=f"All {len(proxies)} proxies use accepted SSL policies",
+            unread_what="the SSL policy of every HTTPS and SSL proxy",
+            details={"total_proxies": len(proxies)}, failing_key="weak_proxies")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking SSL policies: {e}")
@@ -117,14 +147,12 @@ def check_legacy_networks(session: GCPSession) -> RequirementResult:
                          f"Error checking networks: {e}")
 
 
-def _check_dns_zones(session: GCPSession):
-    """Get all public managed DNS zones."""
-    from google.cloud import dns
-
-    client = dns.Client(project=session.project_id, credentials=session.credentials)
-    zones = list(client.list_zones())
-    # Filter to public zones only
-    return [z for z in zones if z.dns_name and not getattr(z, 'visibility', None) == 'private']
+def _public_dns_zones(session: GCPSession) -> tuple[list[dict], list[str]]:
+    """Public managed zones (private ones are out of scope) and what could not be read."""
+    zones, error = list_dns_managed_zones(session)
+    unread = [unread_label(error, "Cloud DNS managed zones")] if error else []
+    # A zone with no visibility is public (the API's default).
+    return [z for z in zones if z.get("visibility", "public") != "private"], unread
 
 
 def check_dnssec(session: GCPSession) -> RequirementResult:
@@ -133,27 +161,25 @@ def check_dnssec(session: GCPSession) -> RequirementResult:
     title = "Ensure that DNSSEC is enabled for Cloud DNS"
 
     try:
-        zones = _check_dns_zones(session)
-        if not zones:
-            return make_result(spec_id, title, "GCP", Verdict.PASS,
-                             "No public Cloud DNS managed zones found")
-
+        zones, unread = _public_dns_zones(session)
         non_compliant = []
         compliant = []
         for zone in zones:
-            dnssec_config = getattr(zone, 'dnssec_config', None)
-            if dnssec_config and dnssec_config.get('state') == 'on':
-                compliant.append(zone.name)
+            state = (zone.get("dnssecConfig") or {}).get("state") or "off"
+            if state == "on":
+                compliant.append(zone["name"])
             else:
-                non_compliant.append(f"{zone.name} (DNSSEC not enabled)")
+                non_compliant.append(
+                    f"{zone['name']} (DNSSEC state {state}, not on)" if state != "off"
+                    else f"{zone['name']} (DNSSEC off)")
 
-        if non_compliant:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "DNS zones without DNSSEC:\n" + "\n".join(non_compliant),
-                             {"non_compliant": non_compliant, "compliant": compliant})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"DNSSEC enabled for all {len(compliant)} public DNS zones",
-                         {"compliant": compliant})
+        return finding_result(
+            spec_id, title, "GCP", non_compliant, unread,
+            fail_evidence="DNS zones without DNSSEC:\n" + "\n".join(non_compliant),
+            pass_evidence=(f"DNSSEC enabled for all {len(compliant)} public DNS zones" if compliant
+                           else "No public Cloud DNS managed zones found"),
+            unread_what="the Cloud DNS managed zones",
+            details={"compliant": compliant}, failing_key="non_compliant")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking DNSSEC: {e}")
@@ -163,36 +189,30 @@ def _check_dnssec_algorithm(session: GCPSession, spec_id: str, title: str,
                             key_type: str) -> RequirementResult:
     """Common helper for DNSSEC algorithm checks."""
     try:
-        zones = _check_dns_zones(session)
-        if not zones:
-            return make_result(spec_id, title, "GCP", Verdict.PASS,
-                             "No public Cloud DNS managed zones found")
-
+        zones, unread = _public_dns_zones(session)
         non_compliant = []
         compliant = []
+        signed = 0
         for zone in zones:
-            dnssec_config = getattr(zone, 'dnssec_config', None)
-            if not dnssec_config or dnssec_config.get('state') != 'on':
-                continue  # DNSSEC not enabled, checked by 4.2.2
+            dnssec_config = zone.get("dnssecConfig") or {}
+            if (dnssec_config.get("state") or "off") == "off":
+                continue  # DNSSEC not enabled, checked by 4.2.2; "on" and "transfer" are signed
+            signed += 1
 
-            key_specs = dnssec_config.get('defaultKeySpecs', [])
-            for spec in key_specs:
-                if spec.get('keyType') == key_type:
-                    algorithm = spec.get('algorithm', '')
-                    if algorithm == 'RSASHA1':
-                        non_compliant.append(
-                            f"{zone.name} ({key_type} uses RSASHA1)"
-                        )
+            for spec in dnssec_config.get("defaultKeySpecs", []):
+                if spec.get("keyType") == key_type:
+                    algorithm = spec.get("algorithm", "")
+                    if algorithm.lower() == "rsasha1":
+                        non_compliant.append(f"{zone['name']} ({key_type} uses RSASHA1)")
                     else:
-                        compliant.append(f"{zone.name} ({key_type}: {algorithm})")
+                        compliant.append(f"{zone['name']} ({key_type}: {algorithm})")
 
-        if non_compliant:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             f"Zones using RSASHA1 for {key_type}:\n" + "\n".join(non_compliant),
-                             {"non_compliant": non_compliant, "compliant": compliant})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"No zones use RSASHA1 for {key_type}",
-                         {"compliant": compliant})
+        return finding_result(
+            spec_id, title, "GCP", non_compliant, unread,
+            fail_evidence=f"Zones using RSASHA1 for {key_type}:\n" + "\n".join(non_compliant),
+            pass_evidence=f"No RSASHA1 {key_type} keys in {signed} signed public zones",
+            unread_what="the Cloud DNS managed zones",
+            details={"compliant": compliant}, failing_key="non_compliant")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking DNSSEC algorithms: {e}")
@@ -215,32 +235,6 @@ def check_dnssec_zone_signing(session: GCPSession) -> RequirementResult:
         "4.2.4",
         "Ensure that RSASHA1 is not used for the zone-signing key in Cloud DNS DNSSEC",
         "zoneSigning",
-    )
-
-
-def check_ssh_restricted(session) -> "RequirementResult":
-    """ADA 4.3.3: REMOVED — Reclassified to Level 2 in CIS GCP v4.0.0."""
-    from ada_cloud_audit.checks.base import make_result
-    from ada_cloud_audit.models import Verdict
-    return make_result(
-        "4.3.3",
-        "Ensure that SSH access is restricted from the internet",
-        "Google",
-        Verdict.NOT_APPLICABLE,
-        "Removed — Reclassified to Level 2 in CIS GCP Foundation Benchmark v4.0.0",
-    )
-
-
-def check_rdp_restricted(session) -> "RequirementResult":
-    """ADA 4.3.4: REMOVED — Reclassified to Level 2 in CIS GCP v4.0.0."""
-    from ada_cloud_audit.checks.base import make_result
-    from ada_cloud_audit.models import Verdict
-    return make_result(
-        "4.3.4",
-        "Ensure that RDP access is restricted from the internet",
-        "Google",
-        Verdict.NOT_APPLICABLE,
-        "Removed — Reclassified to Level 2 in CIS GCP Foundation Benchmark v4.0.0",
     )
 
 

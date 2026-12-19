@@ -1,19 +1,16 @@
 """Azure Logging and Monitoring checks for ADA Cloud assessment.
 
-Covers 17 requirements:
-- 3.10.7: Audit logs retained 90 days (custom)
-- 3.11.3: Azure Monitor Resource Logging enabled
+Covers 14 requirements:
 - 3.11.4: Key Vault logging enabled
 - 3.11.5-3.11.14: Activity Log Alerts (10 checks)
 - 3.11.15: Diagnostic Setting for Subscription Activity Logs
-- 3.11.16: Diagnostic Setting captures appropriate categories
 - 3.11.17: Activity Log Alert for Service Health
 - 3.11.19: Batch account diagnostics enabled
 """
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -48,26 +45,53 @@ def _check_activity_log_alert(session: AzureSession, spec_id: str, title: str,
                          f"Error checking activity log alerts: {e}")
 
 
-def check_audit_log_retention(session: AzureSession) -> RequirementResult:
-    """ADA 3.10.7: Ensure audit logs are retained for a minimum of 90 days."""
-    return make_result("3.10.7",
-        "Ensure That Audit Logs are retained for a Minimum of 90 Days",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Log retention configuration varies by destination (Log Analytics, Storage Account, Event Hub). "
-        "Manual verification required: check retention settings for each diagnostic setting destination.")
+# Key Vault's AuditEvent log category, and the category groups that include it.
+_AUDIT_EVENT = "auditevent"
+_AUDIT_GROUPS = ("audit", "alllogs")
 
 
-def check_resource_logging(session: AzureSession) -> RequirementResult:
-    """ADA 3.11.3: Ensure Azure Monitor Resource Logging is enabled for all services."""
-    return make_result("3.11.3",
-        "Ensure that Azure Monitor Resource Logging is Enabled for All Services that Support it",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Resource-level diagnostic settings must be checked per-resource. "
-        "Manual verification required: audit diagnostic settings across all resource types.")
+def _enables_audit_events(setting) -> bool:
+    """True if the diagnostic setting's logs enable AuditEvent, directly or through a category group."""
+    for log in getattr(setting, "logs", None) or []:  # a setting with only metrics has logs=None
+        if getattr(log, "enabled", False) is not True:
+            continue
+        category = (getattr(log, "category", None) or "").lower()
+        group = (getattr(log, "category_group", None) or "").lower()
+        if category == _AUDIT_EVENT or group in _AUDIT_GROUPS:
+            return True
+    return False
+
+
+def _key_vault_logging_problem(settings: list) -> str | None:
+    """Why a vault's diagnostic settings don't meet 3.11.4, or None if one setting does.
+
+    The guide asks for "Archive to a storage account" and the AuditEvent
+    category on the same setting: ``storage_account_id`` set, and AuditEvent
+    (or the ``audit`` or ``allLogs`` category group) enabled. Its "retention
+    days 180 or as appropriate" is not checked: Azure has retired retention in
+    diagnostic settings, so the setting no longer carries it.
+    """
+    if not settings:
+        return "no diagnostic settings"
+    to_storage = [s for s in settings if getattr(s, "storage_account_id", None)]
+    if not to_storage:
+        return "no diagnostic setting archives to a storage account"
+    if not any(_enables_audit_events(s) for s in to_storage):
+        return "no diagnostic setting to a storage account enables AuditEvent"
+    return None
 
 
 def check_key_vault_logging(session: AzureSession) -> RequirementResult:
-    """ADA 3.11.4: Ensure logging for Azure Key Vault is enabled."""
+    """ADA 3.11.4: Ensure logging for Azure Key Vault is enabled.
+
+    ``vaults.list()`` returns ``TrackedResource`` objects; only their ``id`` and
+    ``name`` are read. A vault complies if one of its diagnostic settings
+    archives to a storage account and enables AuditEvent (see
+    ``_key_vault_logging_problem``). A vault whose diagnostic settings could
+    not be read is unread.
+    """
+    spec_id = "3.11.4"
+    title = "Ensure that logging for Azure Key Vault is 'Enabled'"
     try:
         from azure.mgmt.monitor import MonitorManagementClient
         from azure.mgmt.keyvault import KeyVaultManagementClient
@@ -77,33 +101,29 @@ def check_key_vault_logging(session: AzureSession) -> RequirementResult:
 
         vaults = list(kv_client.vaults.list())
         if not vaults:
-            return make_result("3.11.4",
-                "Ensure that logging for Azure Key Vault is 'Enabled'",
-                "Azure", Verdict.PASS, "No Key Vaults found")
+            return make_result(spec_id, title, "Azure", Verdict.PASS, "No Key Vaults found")
 
         non_compliant = []
+        unread = []
         for vault in vaults:
-            settings = list(monitor_client.diagnostic_settings.list(vault.id))
-            has_logging = any(
-                any(getattr(log, "enabled", False) for log in getattr(s, "logs", []))
-                for s in settings
-            )
-            if not has_logging:
-                non_compliant.append(vault.name)
+            try:
+                settings = list(monitor_client.diagnostic_settings.list(vault.id))
+            except Exception as e:
+                unread.append(unread_label(e, f"{vault.name}: diagnostic settings"))
+                continue
+            problem = _key_vault_logging_problem(settings)
+            if problem:
+                non_compliant.append(f"{vault.name} ({problem})")
 
-        if non_compliant:
-            return make_result("3.11.4",
-                "Ensure that logging for Azure Key Vault is 'Enabled'",
-                "Azure", Verdict.FAIL,
-                "Key Vaults without logging:\n" + "\n".join(non_compliant))
-        return make_result("3.11.4",
-            "Ensure that logging for Azure Key Vault is 'Enabled'",
-            "Azure", Verdict.PASS,
-            f"All {len(vaults)} Key Vaults have logging enabled")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence="Key Vaults without AuditEvent logging archived to a storage account:\n"
+            + "\n".join(non_compliant),
+            pass_evidence=f"All {len(vaults)} Key Vaults have a diagnostic setting that archives "
+            "AuditEvent logs to a storage account",
+            unread_what="the diagnostic settings of every Key Vault")
     except Exception as e:
-        return make_result("3.11.4",
-            "Ensure that logging for Azure Key Vault is 'Enabled'",
-            "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
+        return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
 
 
 # Activity Log Alert checks (3.11.5 - 3.11.14)
@@ -176,15 +196,6 @@ def check_diagnostic_setting_exists(session: AzureSession) -> RequirementResult:
         return make_result("3.11.15",
             "Ensure that a 'Diagnostic Setting' exists for Subscription Activity Logs",
             "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
-
-
-def check_diagnostic_categories(session: AzureSession) -> RequirementResult:
-    """ADA 3.11.16: Ensure Diagnostic Setting captures appropriate categories."""
-    return make_result("3.11.16",
-        "Ensure Diagnostic Setting captures appropriate categories",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Diagnostic setting category verification requires checking each setting's log categories. "
-        "Manual verification required: ensure Administrative, Security, Alert, and Policy categories are captured.")
 
 
 def check_alert_service_health(session: AzureSession) -> RequirementResult:

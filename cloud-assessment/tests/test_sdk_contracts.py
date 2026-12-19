@@ -18,7 +18,7 @@ pytest.importorskip("azure.mgmt.core")
 # Derived by parsing checks/azure/*.py: for every function, map each variable
 # assigned from a *Client(...) / SecurityCenter(...) constructor to its class,
 # then collect <var>.<group>.<attr> accesses.  Keep in sync when a check starts
-# using a new client or operation group.
+# using a new client or operation group (test_sdk_call_signatures fails until it is).
 AZURE_CLIENT_GROUPS = {
     "AuthorizationManagementClient": (
         "azure.mgmt.authorization",
@@ -42,6 +42,11 @@ AZURE_CLIENT_GROUPS = {
     "MySQLManagementClient": (
         "azure.mgmt.rdbms.mysql_flexibleservers",
         ["configurations", "servers"],
+    ),
+    # Same class name as the rdbms client above; 6.3.8 uses this package for Entra administrators.
+    "mysqlflexibleservers.MySQLManagementClient": (
+        "azure.mgmt.mysqlflexibleservers",
+        ["azure_ad_administrators", "configurations", "servers"],
     ),
     "NetworkManagementClient": (
         "azure.mgmt.network",
@@ -87,7 +92,7 @@ class _DummyCredential:
 def test_azure_client_has_operation_groups(client_name):
     module_name, groups = AZURE_CLIENT_GROUPS[client_name]
     module = importlib.import_module(module_name)
-    client_cls = getattr(module, client_name)
+    client_cls = getattr(module, client_name.rsplit(".", 1)[-1])
     client = client_cls(_DummyCredential(), "00000000-0000-0000-0000-000000000000")
     missing = [g for g in groups if not hasattr(client, g)]
     assert not missing, f"{client_name} lacks operation groups used by checks: {missing}"
@@ -101,18 +106,3 @@ def test_lock_client_import_path_matches_storage_check():
     with open(storage.__file__, encoding="utf-8") as fh:
         source = fh.read()
     assert "from azure.mgmt.resource.locks import ManagementLockClient" in source
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Known gap: azure-mgmt-rdbms (all releases >=10) has no MySQL flexible-server "
-        "azure_ad_administrators operation group, so check 6.3.8 reports every server "
-        "as 'unable to check'. Remove this xfail when the check is reworked."
-    ),
-)
-def test_mysql_flexible_server_has_azure_ad_administrators():
-    from azure.mgmt.rdbms.mysql_flexibleservers import MySQLManagementClient
-
-    client = MySQLManagementClient(_DummyCredential(), "00000000-0000-0000-0000-000000000000")
-    assert hasattr(client, "azure_ad_administrators")

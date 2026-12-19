@@ -15,3 +15,4 @@ class AzureSession:
 
     credential: Any  # azure.identity.DefaultAzureCredential or similar
     subscription_id: str
+

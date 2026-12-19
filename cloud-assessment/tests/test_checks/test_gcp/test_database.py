@@ -22,7 +22,6 @@ from ada_cloud_audit.checks.gcp.database import (
     check_ssl_required,
     check_no_public_ip_whitelist,
     check_private_ip,
-    check_mysql_admin_access,
 )
 from ada_cloud_audit.models import Verdict
 
@@ -331,12 +330,6 @@ def test_check_private_ip_fail(mock_list, gcp_session):
     }]
     result = check_private_ip(gcp_session)
     assert result.verdict == Verdict.FAIL
-
-
-def test_check_mysql_admin_access_inconclusive(gcp_session):
-    result = check_mysql_admin_access(gcp_session)
-    assert result.spec_id == "6.9.1"
-    assert result.verdict == Verdict.INCONCLUSIVE
 
 
 @patch("ada_cloud_audit.checks.gcp.database.list_sql_instances")

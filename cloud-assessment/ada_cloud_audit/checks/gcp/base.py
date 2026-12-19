@@ -76,3 +76,51 @@ def list_sql_instances(session: GCPSession) -> list[dict]:
             previous_request=request, previous_response=response
         )
     return instances
+
+
+def _dns_service(session: GCPSession) -> Any:
+    from googleapiclient import discovery
+
+    return discovery.build("dns", "v1", credentials=session.credentials, cache_discovery=False)
+
+
+def list_dns_managed_zones(session: GCPSession) -> tuple[list[dict], Exception | None]:
+    """Managed zones of the project from the Cloud DNS v1 API (google-cloud-dns doesn't expose
+    ``dnssecConfig`` or ``visibility``).
+
+    Returns ``(zones, error)``: the zones read, and the error that stopped the
+    paging (``None`` when every page was read), so a caller can keep what it read.
+    """
+    zones: list[dict] = []
+    try:
+        service = _dns_service(session)
+        request = service.managedZones().list(project=session.project_id)
+        while request is not None:
+            response = request.execute()
+            zones.extend(response.get("managedZones", []))
+            request = service.managedZones().list_next(
+                previous_request=request, previous_response=response
+            )
+    except Exception as e:
+        return zones, e
+    return zones, None
+
+
+def list_dns_policies(session: GCPSession) -> tuple[list[dict], Exception | None]:
+    """DNS server policies of the project from the Cloud DNS v1 API (google-cloud-dns has none).
+
+    Returns ``(policies, error)`` like ``list_dns_managed_zones``.
+    """
+    policies: list[dict] = []
+    try:
+        service = _dns_service(session)
+        request = service.policies().list(project=session.project_id)
+        while request is not None:
+            response = request.execute()
+            policies.extend(response.get("policies", []))
+            request = service.policies().list_next(
+                previous_request=request, previous_response=response
+            )
+    except Exception as e:
+        return policies, e
+    return policies, None

@@ -11,15 +11,8 @@ from ada_cloud_audit.checks.gcp.iam import (
     check_kms_public_access,
     check_sa_admin_privileges,
     check_corporate_credentials,
-    check_mfa_non_service,
 )
 from ada_cloud_audit.models import Verdict
-
-
-def test_check_mfa_non_service_inconclusive(gcp_session):
-    result = check_mfa_non_service(gcp_session)
-    assert result.spec_id == "2.14.7"
-    assert result.verdict == Verdict.INCONCLUSIVE
 
 
 @patch("ada_cloud_audit.checks.gcp.iam._get_project_iam_policy")
@@ -130,3 +123,44 @@ def test_check_essential_contacts_fail(gcp_session, mock_google_modules):
 
     result = check_essential_contacts(gcp_session)
     assert result.verdict == Verdict.FAIL
+
+
+# --- 2.8.6 and 2.10.3 read every page of service accounts (real IAM v1 discovery document) ---
+
+from ada_cloud_audit.checks.gcp.iam import check_gcp_managed_sa_keys, check_sa_key_rotation  # noqa: E402
+from tests.test_checks.test_gcp.conftest import iam_key  # noqa: E402
+
+SA1 = "first@test-project-123.iam.gserviceaccount.com"
+SA2 = "second@test-project-123.iam.gserviceaccount.com"
+
+
+def _recent():
+    from datetime import datetime, timedelta, timezone
+    return (datetime.now(timezone.utc) - timedelta(days=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_gcp_managed_keys_reads_every_page_of_service_accounts(gcp_session, iam_api):
+    http = iam_api([[SA1], [SA2]], {SA2: [iam_key(SA2, _recent())]})
+    result = check_gcp_managed_sa_keys(gcp_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert SA2 in result.evidence
+    assert result.details["total_accounts"] == 2
+    assert any("pageToken=p1" in uri for uri in http.requests)
+
+
+def test_gcp_managed_keys_passes_only_after_every_page(gcp_session, iam_api):
+    iam_api([[SA1], [SA2]])
+    result = check_gcp_managed_sa_keys(gcp_session)
+    assert result.verdict == Verdict.PASS, result.evidence
+    assert result.details["total_accounts"] == 2
+
+
+def test_sa_key_rotation_reads_every_page_of_service_accounts(gcp_session, iam_api):
+    http = iam_api([[SA1], [SA2]], {
+        SA1: [iam_key(SA1, _recent())],
+        SA2: [iam_key(SA2, "2020-01-01T00:00:00Z")],
+    })
+    result = check_sa_key_rotation(gcp_session)
+    assert result.verdict == Verdict.FAIL, result.evidence
+    assert SA2 in result.evidence
+    assert any("pageToken=p1" in uri for uri in http.requests)

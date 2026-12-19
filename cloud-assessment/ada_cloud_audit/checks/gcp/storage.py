@@ -7,7 +7,7 @@ Covers 2 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.gcp.base import GCPSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -29,6 +29,7 @@ def check_bucket_public_access(session: GCPSession) -> RequirementResult:
                              "No Cloud Storage buckets found")
 
         public_buckets = []
+        unread = []
         compliant = []
         for bucket in buckets:
             try:
@@ -46,15 +47,14 @@ def check_bucket_public_access(session: GCPSession) -> RequirementResult:
                 if not is_public:
                     compliant.append(bucket.name)
             except Exception as e:
-                public_buckets.append(f"{bucket.name} (error checking IAM: {e})")
+                unread.append(unread_label(e, f"{bucket.name}: IAM policy"))
 
-        if public_buckets:
-            return make_result(spec_id, title, "GCP", Verdict.FAIL,
-                             "Publicly accessible buckets:\n" + "\n".join(public_buckets),
-                             {"public_buckets": public_buckets, "compliant": compliant})
-        return make_result(spec_id, title, "GCP", Verdict.PASS,
-                         f"All {len(compliant)} Cloud Storage buckets are not publicly accessible",
-                         {"compliant": compliant})
+        return finding_result(
+            spec_id, title, "GCP", public_buckets, unread,
+            fail_evidence="Publicly accessible buckets:\n" + "\n".join(public_buckets),
+            pass_evidence=f"All {len(compliant)} Cloud Storage buckets are not publicly accessible",
+            unread_what="the IAM policy of every Cloud Storage bucket",
+            details={"compliant": compliant}, failing_key="public_buckets")
     except Exception as e:
         return make_result(spec_id, title, "GCP", Verdict.INCONCLUSIVE,
                          f"Error checking Cloud Storage buckets: {e}")

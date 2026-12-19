@@ -3,7 +3,6 @@
 from unittest.mock import MagicMock
 
 from ada_cloud_audit.checks.azure.compute import (
-    check_functions_runtime,
     check_https_only,
     check_tls_version,
     check_ftp_disabled,
@@ -31,12 +30,6 @@ def _mock_config(min_tls="1.2", ftp_state="Disabled", http20=True,
     config.python_version = python_version
     config.java_version = java_version
     return config
-
-
-def test_functions_runtime_inconclusive(azure_session, mock_azure_modules):
-    result = check_functions_runtime(azure_session)
-    assert result.spec_id == "1.2.2"
-    assert result.verdict == Verdict.INCONCLUSIVE
 
 
 def test_https_only_pass(azure_session, mock_azure_modules):

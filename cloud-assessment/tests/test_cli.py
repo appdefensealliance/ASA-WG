@@ -50,3 +50,37 @@ def test_no_docx_warning_with_json_only(tmp_path, monkeypatch, capsys):
     )
     cli.main(["--provider", "aws", "--output-dir", str(tmp_path / "o"), "--json-only"])
     assert "deprecated" not in capsys.readouterr().err
+
+
+def test_regions_option_rejected(capsys):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--regions", "us-east-1"])
+    assert e.value.code == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
+
+
+def test_json_tool_version_is_current(tmp_path, monkeypatch):
+    import json
+
+    from ada_cloud_audit import __version__
+    from ada_cloud_audit.runner import build_report
+
+    def stub(args, plan):
+        return build_report(plan, [], args)
+
+    monkeypatch.setattr(cli, "run_assessment", stub)
+    out = tmp_path / "out"
+    cli.main(["--provider", "gcp", "--project", "p", "--json-only", "--output-dir", str(out)])
+    doc = json.loads((out / "assessment_results.json").read_text())
+    assert __version__ == "0.2.0"
+    assert doc["metadata"]["tool_version"] == "0.2.0"
+
+
+def test_help_describes_region_scope(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert "starting region" in out
+    # REQ-025: every enabled region not blocked by an organization policy is assessed
+    assert ("All regions the account has enabled are assessed, except regions an organization "
+            "policy (a service control policy) blocks") in out

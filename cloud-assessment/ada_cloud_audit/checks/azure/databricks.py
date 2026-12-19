@@ -1,11 +1,8 @@
 """Azure Databricks checks for ADA Cloud assessment.
 
-Covers 8 requirements:
+Covers 5 requirements:
 - 1.9.1: Databricks workspace deployed in VNet
 - 1.9.2: NSG on Databricks subnets
-- 1.9.3: Entra ID identity sync (SCIM)
-- 1.9.4: Unity Catalog configured
-- 1.9.5: PAT token restrictions
 - 1.9.6: Diagnostic logs enabled
 - 1.9.7: No Public IP for clusters
 - 1.9.8: Public network access disabled
@@ -13,7 +10,7 @@ Covers 8 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -73,6 +70,7 @@ def check_nsg_on_subnets(session: AzureSession) -> RequirementResult:
 
         net_client = NetworkManagementClient(session.credential, session.subscription_id)
         non_compliant = []
+        unread = []
         checked = 0
 
         for ws in workspaces:
@@ -101,53 +99,21 @@ def check_nsg_on_subnets(session: AzureSession) -> RequirementResult:
                     if not subnet.network_security_group:
                         non_compliant.append(
                             f"{ws.name}/{subnet_name} (no NSG associated)")
-                except Exception:
-                    non_compliant.append(
-                        f"{ws.name}/{subnet_name} (unable to check)")
+                except Exception as e:
+                    unread.append(unread_label(e, f"{ws.name}/{subnet_name}"))
 
         if checked == 0:
             return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE,
                              "No Databricks subnets found to check. "
                              "Workspaces may not use custom VNets.")
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             "Databricks subnets without NSGs:\n" +
-                             "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {checked} Databricks subnets have NSGs associated")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence="Databricks subnets without NSGs:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {checked} Databricks subnets have NSGs associated",
+            unread_what="the NSG association of every Databricks subnet")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")
-
-
-def check_entra_id_sync(session: AzureSession) -> RequirementResult:
-    """ADA 1.9.3: Ensure Entra ID identity sync is configured via SCIM."""
-    return make_result("3.8.5",
-        "Ensure Users and Groups are Synced from Entra ID to Databricks",
-        "Azure", Verdict.INCONCLUSIVE,
-        "SCIM provisioning configuration requires access to the Databricks workspace "
-        "admin console or SCIM API. Manual verification required: check that SCIM "
-        "provisioning is set up via Entra ID Enterprise Applications.")
-
-
-def check_unity_catalog(session: AzureSession) -> RequirementResult:
-    """ADA 1.9.4: Ensure Unity Catalog is configured for data governance."""
-    return make_result("3.8.6",
-        "Ensure Unity Catalog is Configured for Azure Databricks",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Unity Catalog configuration requires access to the Databricks account "
-        "console or workspace APIs. Manual verification required: check that Unity "
-        "Catalog is enabled and a metastore is assigned to the workspace.")
-
-
-def check_pat_restrictions(session: AzureSession) -> RequirementResult:
-    """ADA 1.9.5: Ensure PAT token management policies are enforced."""
-    return make_result("3.8.7",
-        "Ensure PAT Usage is Restricted and Expiry is Enforced for Databricks",
-        "Azure", Verdict.INCONCLUSIVE,
-        "PAT token management policies require access to the Databricks workspace "
-        "admin settings. Manual verification required: check that token lifetime "
-        "restrictions and creation permissions are properly configured.")
 
 
 def check_diagnostic_logs(session: AzureSession) -> RequirementResult:

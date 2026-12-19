@@ -25,6 +25,7 @@ azure = [
     "azure-mgmt-keyvault>=10.0",
     # 7.0.0 dropped the diagnostic settings operation groups the checks use
     "azure-mgmt-monitor>=6.0.2,<7",
+    "azure-mgmt-mysqlflexibleservers>=1.0",
     "azure-mgmt-network>=25.0",
     "azure-mgmt-rdbms>=10.0",
     "azure-mgmt-redis>=14.0",
@@ -34,9 +35,6 @@ azure = [
     "azure-mgmt-sql>=4.0",
     "azure-mgmt-storage>=21.0",
     "azure-mgmt-web>=7.0",
-    "azure-keyvault-keys>=4.8",
-    "azure-keyvault-secrets>=4.7",
-    "msgraph-sdk>=1.0",
 ]
 gcp = [
     "google-cloud-compute>=1.0",
@@ -44,7 +42,6 @@ gcp = [
     "google-cloud-resource-manager>=1.0",
     "google-cloud-logging>=3.0",
     "google-cloud-monitoring>=2.0",
-    "google-cloud-dns>=0.35",
     "google-cloud-functions>=1.0",
     "google-cloud-kms>=2.0",
     "google-cloud-asset>=3.0",

@@ -11,26 +11,38 @@ from __future__ import annotations
 import boto3
 from botocore.exceptions import ClientError
 
-from ada_cloud_audit.checks.base import make_result, run_multi_region
+from ada_cloud_audit.checks.base import (
+    RegionResult,
+    finding_result,
+    make_result,
+    region_result,
+    run_multi_region,
+    unread_label,
+)
 from ada_cloud_audit.models import Verdict
 
 
 def check_ebs_encryption(session: boto3.Session) -> "RequirementResult":
-    """ADA 5.4.1: Ensure EBS Volume Encryption is Enabled in all Regions."""
+    """ADA 5.4.1: Ensure EBS Volume Encryption is Enabled in all Regions.
 
-    def _check_region(session: boto3.Session, region: str) -> tuple[bool, str, dict]:
+    The setting is per region and required in every assessed region, even one
+    with no volumes.
+    """
+
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
         ec2 = session.client("ec2", region_name=region)
-        try:
-            resp = ec2.get_ebs_encryption_by_default()
-            enabled = resp.get("EbsEncryptionByDefault", False)
-            if enabled:
-                return True, "EBS encryption by default is enabled", {"EbsEncryptionByDefault": True}
-            else:
-                return False, "EBS encryption by default is NOT enabled", {"EbsEncryptionByDefault": False}
-        except ClientError as e:
-            if e.response["Error"]["Code"] in ("AuthFailure", "OptInRequired"):
-                return True, "Region not accessible", {}
-            raise
+        enabled = ec2.get_ebs_encryption_by_default().get("EbsEncryptionByDefault", False)
+        if enabled:
+            return region_result(
+                "EBS encryption by default is enabled", 1, [], [], {"EbsEncryptionByDefault": True}
+            )
+        return region_result(
+            "EBS encryption by default is NOT enabled",
+            1,
+            ["ebs-encryption-by-default"],
+            [],
+            {"EbsEncryptionByDefault": False},
+        )
 
     return run_multi_region(
         session,
@@ -44,31 +56,23 @@ def check_ebs_encryption(session: boto3.Session) -> "RequirementResult":
 def check_efs_encryption(session: boto3.Session) -> "RequirementResult":
     """ADA 5.4.2: Ensure that encryption is enabled for EFS file systems."""
 
-    def _check_region(session: boto3.Session, region: str) -> tuple[bool, str, dict]:
+    def _check_region(session: boto3.Session, region: str) -> RegionResult:
         efs = session.client("efs", region_name=region)
-        try:
-            paginator = efs.get_paginator("describe_file_systems")
-            unencrypted = []
-            total = 0
-            for page in paginator.paginate():
-                for fs in page["FileSystems"]:
-                    total += 1
-                    if not fs.get("Encrypted", False):
-                        unencrypted.append(fs["FileSystemId"])
-        except ClientError as e:
-            if e.response["Error"]["Code"] in ("AuthFailure", "OptInRequired"):
-                return True, "Region not accessible", {}
-            raise
+        failing = []
+        total = 0
+        for page in efs.get_paginator("describe_file_systems").paginate():
+            for fs in page["FileSystems"]:
+                total += 1
+                if not fs.get("Encrypted", False):
+                    failing.append(fs.get("FileSystemArn") or fs["FileSystemId"])
 
         if total == 0:
-            return True, "No EFS file systems found", {}
-        if unencrypted:
-            return (
-                False,
-                f"Unencrypted EFS file systems: {', '.join(unencrypted)}",
-                {"unencrypted": unencrypted, "total": total},
-            )
-        return True, f"All {total} EFS file systems are encrypted", {"total": total}
+            evidence = "No EFS file systems found"
+        elif failing:
+            evidence = f"Unencrypted EFS file systems: {', '.join(failing)}"
+        else:
+            evidence = f"All {total} EFS file systems are encrypted"
+        return region_result(evidence, total, failing, [])
 
     return run_multi_region(
         session,
@@ -83,7 +87,12 @@ def check_s3_block_public_access(session: boto3.Session) -> "RequirementResult":
     """ADA 5.5.1: Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'."""
     s3 = session.client("s3")
     try:
-        buckets = s3.list_buckets().get("Buckets", [])
+        # A page size keeps ListBuckets paginated, which AWS requires above the default bucket quota.
+        buckets = [
+            bucket
+            for page in s3.get_paginator("list_buckets").paginate(PaginationConfig={"PageSize": 1000})
+            for bucket in page.get("Buckets", [])
+        ]
         if not buckets:
             return make_result(
                 "5.5.1",
@@ -95,6 +104,7 @@ def check_s3_block_public_access(session: boto3.Session) -> "RequirementResult":
 
         non_compliant = []
         compliant = []
+        unread = []
         required_settings = [
             "BlockPublicAcls",
             "IgnorePublicAcls",
@@ -117,29 +127,15 @@ def check_s3_block_public_access(session: boto3.Session) -> "RequirementResult":
                 if e.response["Error"]["Code"] == "NoSuchPublicAccessBlockConfiguration":
                     non_compliant.append(f"{name} (no public access block configured)")
                 else:
-                    non_compliant.append(f"{name} (error: {e.response['Error']['Code']})")
+                    unread.append(unread_label(e, name, "s3"))
 
-        if not non_compliant:
-            return make_result(
-                "5.5.1",
-                "Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'",
-                "AWS",
-                Verdict.PASS,
-                f"All {len(compliant)} S3 buckets have Block Public Access enabled",
-                {"compliant_count": len(compliant)},
-            )
-        else:
-            return make_result(
-                "5.5.1",
-                "Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'",
-                "AWS",
-                Verdict.FAIL,
-                f"S3 buckets without full Block Public Access:\n" + "\n".join(non_compliant),
-                {
-                    "non_compliant": non_compliant,
-                    "compliant_count": len(compliant),
-                },
-            )
+        title = "Ensure that S3 Buckets are configured with 'Block public access (bucket settings)'"
+        return finding_result(
+            "5.5.1", title, "AWS", non_compliant, unread,
+            fail_evidence="S3 buckets without full Block Public Access:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {len(compliant)} S3 buckets have Block Public Access enabled",
+            unread_what="the Block Public Access setting of every S3 bucket",
+            details={"compliant_count": len(compliant)}, failing_key="non_compliant")
     except ClientError as e:
         return make_result(
             "5.5.1",

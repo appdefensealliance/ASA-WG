@@ -4,6 +4,16 @@ import boto3
 import pytest
 from moto import mock_aws
 
+from ada_cloud_audit.checks.aws.regions import clear_ledger
+
+
+@pytest.fixture(autouse=True)
+def _fresh_region_ledger():
+    """No test sees another test's AWS region ledger."""
+    clear_ledger()
+    yield
+    clear_ledger()
+
 
 @pytest.fixture
 def aws_session():

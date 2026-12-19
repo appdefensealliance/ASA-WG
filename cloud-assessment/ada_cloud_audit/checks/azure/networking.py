@@ -13,9 +13,23 @@ Covers 8 requirements:
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
+
+
+def _port_spec_hits(spec: str, ports: set[int]) -> bool:
+    """True if an NSG port spec ("*", "443" or "80-443") covers any of ``ports``.
+
+    Raises ValueError for a value that is none of those, so the caller can
+    report it as unread rather than ignore it.
+    """
+    if spec == "*":
+        return True
+    if "-" in spec:
+        lo, hi = spec.split("-")
+        return any(int(lo) <= p <= int(hi) for p in ports)
+    return int(spec) in ports
 
 
 def _check_nsg_port(session: AzureSession, spec_id: str, title: str,
@@ -28,6 +42,7 @@ def _check_nsg_port(session: AzureSession, spec_id: str, title: str,
         nsgs = list(client.network_security_groups.list_all())
 
         non_compliant = []
+        unread = []
         for nsg in nsgs:
             for rule in (nsg.security_rules or []):
                 if rule.direction != "Inbound" or rule.access != "Allow":
@@ -45,28 +60,26 @@ def _check_nsg_port(session: AzureSession, spec_id: str, title: str,
                 dst_ports = rule.destination_port_ranges or []
                 port_match = False
                 for p in [dst_port] + list(dst_ports):
-                    if p == "*" or p == str(port):
-                        port_match = True
-                    elif "-" in p:
-                        try:
-                            lo, hi = p.split("-")
-                            if int(lo) <= port <= int(hi):
-                                port_match = True
-                        except ValueError:
-                            pass
+                    if not p:
+                        continue  # the unused one of destination_port_range / _ranges
+                    try:
+                        if _port_spec_hits(p, {port}):
+                            port_match = True
+                    except ValueError:
+                        unread.append(f"NSG '{nsg.name}' rule '{rule.name}': "
+                                      f"unparsable port '{p}'")
 
                 if port_match:
                     non_compliant.append(
                         f"NSG '{nsg.name}' rule '{rule.name}' allows {protocol_name} "
                         f"(port {port}) from {src or src_list}")
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             f"NSG rules allowing {protocol_name} from internet:\n"
-                             + "\n".join(non_compliant),
-                             {"non_compliant": non_compliant})
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"No NSG rules allow unrestricted {protocol_name} access from the internet")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence=f"NSG rules allowing {protocol_name} from internet:\n" + "\n".join(non_compliant),
+            pass_evidence=f"No NSG rules allow unrestricted {protocol_name} access from the internet",
+            unread_what=f"the port ranges of every NSG rule (for {protocol_name})",
+            failing_key="non_compliant")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE,
                          f"Error checking NSG rules: {e}")
@@ -131,6 +144,7 @@ def check_https_restricted(session: AzureSession) -> RequirementResult:
         nsgs = list(client.network_security_groups.list_all())
 
         non_compliant = []
+        unread = []
         http_ports = {80, 443, 8080, 8443}
         for nsg in nsgs:
             for rule in (nsg.security_rules or []):
@@ -142,26 +156,27 @@ def check_https_restricted(session: AzureSession) -> RequirementResult:
                 dst_port = rule.destination_port_range or ""
                 dst_ports = rule.destination_port_ranges or []
                 for p in [dst_port] + list(dst_ports):
+                    if not p:
+                        continue  # the unused one of destination_port_range / _ranges
                     if p == "*":
                         non_compliant.append(
                             f"NSG '{nsg.name}' rule '{rule.name}' allows all ports from {src}")
                         break
                     try:
-                        if int(p) in http_ports:
+                        if _port_spec_hits(p, http_ports):
                             non_compliant.append(
                                 f"NSG '{nsg.name}' rule '{rule.name}' allows port {p} from {src}")
                     except ValueError:
-                        pass
+                        unread.append(f"NSG '{nsg.name}' rule '{rule.name}': "
+                                      f"unparsable port '{p}'")
 
-        if non_compliant:
-            return make_result("4.3.10",
-                "Ensure that HTTP(S) access from the Internet is evaluated and restricted",
-                "Azure", Verdict.FAIL,
-                "NSG rules allowing HTTP(S) from internet:\n" + "\n".join(non_compliant))
-        return make_result("4.3.10",
+        return finding_result(
+            "4.3.10",
             "Ensure that HTTP(S) access from the Internet is evaluated and restricted",
-            "Azure", Verdict.PASS,
-            "No NSG rules allow unrestricted HTTP(S) access from the internet")
+            "Azure", non_compliant, unread,
+            fail_evidence="NSG rules allowing HTTP(S) from internet:\n" + "\n".join(non_compliant),
+            pass_evidence="No NSG rules allow unrestricted HTTP(S) access from the internet",
+            unread_what="the ports of every NSG rule")
     except Exception as e:
         return make_result("4.3.10",
             "Ensure that HTTP(S) access from the Internet is evaluated and restricted",

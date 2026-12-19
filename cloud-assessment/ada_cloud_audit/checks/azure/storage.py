@@ -1,10 +1,9 @@
 """Azure Storage checks for ADA Cloud assessment.
 
-Covers 17 requirements:
+Covers 14 requirements:
 - 5.1.1: Soft Delete enabled for blobs
 - 5.1.2: Soft delete for Azure File Shares
 - 5.1.3: SMB protocol version 3.1.1+
-- 5.1.4: SMB channel encryption AES-256-GCM+
 - 5.1.5: Soft delete for containers
 - 5.1.6: ARM delete lock on storage accounts
 - 5.2.1: Default network access deny
@@ -13,16 +12,14 @@ Covers 17 requirements:
 - 5.3.2: Minimum TLS version 1.2
 - 5.5.2: Public access disabled for blob containers
 - 5.6.1: Key rotation reminders
-- 5.7.1: Access keys periodically regenerated
 - 5.7.2: Storage account key access disabled
 - 5.7.3: Cross-tenant replication disabled
-- 5.8.1: SAS tokens expire (INCONCLUSIVE)
 - 5.9.1: Default Entra authorization in portal
 """
 
 from __future__ import annotations
 
-from ada_cloud_audit.checks.base import make_result
+from ada_cloud_audit.checks.base import finding_result, make_result, unread_label
 from ada_cloud_audit.checks.azure.base import AzureSession
 from ada_cloud_audit.models import RequirementResult, Verdict
 
@@ -147,15 +144,6 @@ def check_smb_protocol_version(session: AzureSession) -> RequirementResult:
         "Ensure SMB protocol version is set to SMB 3.1.1 or higher", _check)
 
 
-def check_smb_encryption(session: AzureSession) -> RequirementResult:
-    """ADA 5.1.4: Ensure SMB channel encryption is set to AES-256-GCM or higher."""
-    return make_result("5.1.4",
-        "Ensure SMB channel encryption is set to AES-256-GCM or higher",
-        "Azure", Verdict.INCONCLUSIVE,
-        "SMB channel encryption configuration requires checking file service properties. "
-        "Manual verification required via Azure Portal or CLI.")
-
-
 def check_container_soft_delete(session: AzureSession) -> RequirementResult:
     """ADA 5.1.5: Ensure soft delete for containers is Enabled."""
     from azure.mgmt.storage import StorageManagementClient
@@ -264,15 +252,6 @@ def check_key_rotation_reminders(session: AzureSession) -> RequirementResult:
         "Ensure 'Enable key rotation reminders' is enabled for each Storage Account", _check)
 
 
-def check_access_keys_regenerated(session: AzureSession) -> RequirementResult:
-    """ADA 5.7.1: Ensure Storage Account Access Keys are Periodically Regenerated."""
-    return make_result("5.7.1",
-        "Ensure that Storage Account Access Keys are Periodically Regenerated",
-        "Azure", Verdict.INCONCLUSIVE,
-        "Key regeneration timing cannot be determined via the management API. "
-        "Manual verification required: check key last regenerated date via Azure Portal.")
-
-
 def check_storage_key_access_disabled(session: AzureSession) -> RequirementResult:
     """ADA 5.7.2: Ensure Allow storage account key access is Disabled."""
     def _check(acct):
@@ -283,15 +262,6 @@ def check_storage_key_access_disabled(session: AzureSession) -> RequirementResul
 
     return _check_storage_property(session, "5.7.2",
         "Ensure 'Allow storage account key access' for Azure Storage Accounts is 'Disabled'", _check)
-
-
-def check_sas_expiry(session: AzureSession) -> RequirementResult:
-    """ADA 5.8.1: Ensure SAS Tokens Expire Within an Hour."""
-    return make_result("5.8.1",
-        "Ensure that Shared Access Signature Tokens Expire Within an Hour",
-        "Azure", Verdict.INCONCLUSIVE,
-        "SAS token expiry cannot be determined from account configuration alone. "
-        "Manual verification required: review SAS token generation practices.")
 
 
 # --- Additional Storage checks ---
@@ -335,6 +305,7 @@ def check_arm_delete_lock(session: AzureSession) -> RequirementResult:
 
         lock_client = ManagementLockClient(session.credential, session.subscription_id)
         non_compliant = []
+        unread = []
 
         for acct in accounts:
             try:
@@ -352,14 +323,13 @@ def check_arm_delete_lock(session: AzureSession) -> RequirementResult:
                 if not has_delete_lock:
                     non_compliant.append(
                         f"{acct.name} (no CanNotDelete lock)")
-            except Exception:
-                non_compliant.append(f"{acct.name} (unable to check locks)")
+            except Exception as e:
+                unread.append(unread_label(e, f"{acct.name}: locks"))
 
-        if non_compliant:
-            return make_result(spec_id, title, "Azure", Verdict.FAIL,
-                             "Storage accounts without delete locks:\n" +
-                             "\n".join(non_compliant))
-        return make_result(spec_id, title, "Azure", Verdict.PASS,
-                         f"All {len(accounts)} storage accounts have ARM delete locks")
+        return finding_result(
+            spec_id, title, "Azure", non_compliant, unread,
+            fail_evidence="Storage accounts without delete locks:\n" + "\n".join(non_compliant),
+            pass_evidence=f"All {len(accounts)} storage accounts have ARM delete locks",
+            unread_what="the locks of every storage account")
     except Exception as e:
         return make_result(spec_id, title, "Azure", Verdict.INCONCLUSIVE, f"Error: {e}")

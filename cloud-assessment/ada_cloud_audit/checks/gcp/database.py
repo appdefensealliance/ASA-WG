@@ -1,6 +1,6 @@
 """GCP Database checks for ADA Cloud assessment.
 
-Covers 22 requirements for Cloud SQL instances:
+Covers 21 requirements for Cloud SQL instances:
 - 6.1.1, 6.2.1, 6.5.4-6.5.6, 6.6.1-6.6.3, 6.10.1: Database flag checks
 - 6.15.2-6.15.7: PostgreSQL logging flags
 - 6.15.11: PostgreSQL log_error_verbosity flag
@@ -8,7 +8,6 @@ Covers 22 requirements for Cloud SQL instances:
 - 6.3.4: SSL required for all connections
 - 6.5.3: No 0.0.0.0/0 in authorized networks
 - 6.8.1: Instance IP assignment set to private
-- 6.9.1: MySQL anonymous admin login (INCONCLUSIVE)
 - 6.12.2: Cloud SQL configured with automated backups
 """
 
@@ -400,19 +399,6 @@ def check_private_ip(session: GCPSession) -> RequirementResult:
     return make_result(spec_id, title, "GCP", Verdict.PASS,
                      f"All {len(compliant)} Cloud SQL instances use private IP only",
                      {"compliant": compliant})
-
-
-def check_mysql_admin_access(session: GCPSession) -> RequirementResult:
-    """ADA 6.9.1: Ensure MySQL database does not allow anonymous admin login (INCONCLUSIVE)."""
-    return make_result(
-        "6.9.1",
-        "Ensure Cloud SQL MySQL instance does not allow anyone to connect with administrative privileges",
-        "GCP",
-        Verdict.INCONCLUSIVE,
-        "This check requires a network-level MySQL connection to verify anonymous admin access. "
-        "Manual verification required: connect to the MySQL instance and run "
-        "'SELECT user, host FROM mysql.user WHERE user = \"\"' to check for anonymous accounts.",
-    )
 
 
 # Special handling for user_options: flag should NOT be configured

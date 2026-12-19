@@ -42,9 +42,7 @@ def mock_azure_modules():
         "azure.mgmt.rdbms",
         "azure.mgmt.rdbms.postgresql_flexibleservers",
         "azure.mgmt.rdbms.mysql_flexibleservers",
-        "azure.keyvault",
-        "azure.keyvault.keys",
-        "azure.keyvault.secrets",
+        "azure.mgmt.mysqlflexibleservers",
     ]
 
     saved = {}
@@ -56,7 +54,6 @@ def mock_azure_modules():
     # Wire up the hierarchy
     sys.modules["azure"].mgmt = sys.modules["azure.mgmt"]
     sys.modules["azure"].identity = sys.modules["azure.identity"]
-    sys.modules["azure"].keyvault = sys.modules["azure.keyvault"]
 
     mgmt = sys.modules["azure.mgmt"]
     mgmt.storage = sys.modules["azure.mgmt.storage"]
@@ -67,14 +64,11 @@ def mock_azure_modules():
     mgmt.sql = sys.modules["azure.mgmt.sql"]
     mgmt.web = sys.modules["azure.mgmt.web"]
     mgmt.rdbms = sys.modules["azure.mgmt.rdbms"]
+    mgmt.mysqlflexibleservers = sys.modules["azure.mgmt.mysqlflexibleservers"]
 
     rdbms = sys.modules["azure.mgmt.rdbms"]
     rdbms.postgresql_flexibleservers = sys.modules["azure.mgmt.rdbms.postgresql_flexibleservers"]
     rdbms.mysql_flexibleservers = sys.modules["azure.mgmt.rdbms.mysql_flexibleservers"]
-
-    kv = sys.modules["azure.keyvault"]
-    kv.keys = sys.modules["azure.keyvault.keys"]
-    kv.secrets = sys.modules["azure.keyvault.secrets"]
 
     yield mocks
 

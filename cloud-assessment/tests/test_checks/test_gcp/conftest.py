@@ -8,7 +8,9 @@ unittest.mock.patch for module-level references.
 import sys
 from unittest.mock import MagicMock
 
+import googleapiclient as real_googleapiclient
 import pytest
+from googleapiclient import discovery as real_discovery
 
 from ada_cloud_audit.checks.gcp.base import GCPSession
 
@@ -48,8 +50,6 @@ def mock_google_modules():
         "google.cloud.logging_v2.services",
         "google.cloud.logging_v2.services.config_service_v2",
         "google.cloud.monitoring_v3",
-        "google.cloud.dns",
-        "google.cloud.dns.client",
         "google.cloud.storage",
         "google.cloud.sql_v1beta4",
         "google.iam",
@@ -80,7 +80,6 @@ def mock_google_modules():
     gc.asset_v1 = sys.modules["google.cloud.asset_v1"]
     gc.logging_v2 = sys.modules["google.cloud.logging_v2"]
     gc.monitoring_v3 = sys.modules["google.cloud.monitoring_v3"]
-    gc.dns = sys.modules["google.cloud.dns"]
     gc.storage = sys.modules["google.cloud.storage"]
 
     yield mocks
@@ -143,3 +142,85 @@ def mock_vm_instance():
 
         return inst
     return _create
+
+
+class FakeIamHttp:
+    """Answers IAM v1 service account and key list requests, page by page.
+
+    ``account_pages`` is a list of pages, each a list of service account emails;
+    page N is returned for ``pageToken=pN``, and every page but the last carries
+    a ``nextPageToken``. ``keys`` maps an email to the user-managed keys
+    ``keys().list`` returns for it.
+    """
+
+    def __init__(self, project, account_pages, keys):
+        self.project = project
+        self.account_pages = account_pages
+        self.keys = keys
+        self.requests = []
+
+    def request(self, uri, method="GET", body=None, headers=None, **kwargs):
+        import json
+        from urllib.parse import parse_qs, unquote, urlparse
+
+        import httplib2
+
+        parsed = urlparse(uri)
+        path = unquote(parsed.path)
+        query = parse_qs(parsed.query)
+        self.requests.append(uri)
+        accounts = f"/v1/projects/{self.project}/serviceAccounts"
+        if path == accounts:
+            token = query.get("pageToken", [None])[0]
+            index = int(token[1:]) if token else 0
+            page = {"accounts": [
+                {"name": f"projects/{self.project}/serviceAccounts/{email}", "email": email,
+                 "projectId": self.project, "uniqueId": str(1000 + n)}
+                for n, email in enumerate(self.account_pages[index])]}
+            if index + 1 < len(self.account_pages):
+                page["nextPageToken"] = f"p{index + 1}"
+            return httplib2.Response({"status": "200"}), json.dumps(page).encode()
+        if path.startswith(accounts + "/") and path.endswith("/keys"):
+            assert query.get("keyTypes") == ["USER_MANAGED"], uri
+            email = path[len(accounts) + 1:-len("/keys")]
+            return httplib2.Response({"status": "200"}), json.dumps({"keys": self.keys.get(email, [])}).encode()
+        error = {"error": {"code": 404, "message": f"unexpected request {uri}"}}
+        return httplib2.Response({"status": "404"}), json.dumps(error).encode()
+
+
+def iam_key(email, valid_after, project="test-project-123"):
+    """A user-managed service account key as IAM v1 returns it."""
+    return {
+        "name": f"projects/{project}/serviceAccounts/{email}/keys/{abs(hash((email, valid_after))):x}",
+        "validAfterTime": valid_after,
+        "validBeforeTime": "9999-12-31T23:59:59Z",
+        "keyAlgorithm": "KEY_ALG_RSA_2048",
+        "keyOrigin": "GOOGLE_PROVIDED",
+        "keyType": "USER_MANAGED",
+    }
+
+
+@pytest.fixture
+def iam_api(mock_google_modules):
+    """Install a real IAM v1 service (static discovery document) backed by FakeIamHttp."""
+    def install(account_pages, keys=None):
+        http = FakeIamHttp("test-project-123", account_pages, keys or {})
+        # The autouse fixture replaced googleapiclient in sys.modules with mocks;
+        # build the real service with the real modules.
+        saved = {name: sys.modules.get(name) for name in ("googleapiclient", "googleapiclient.discovery")}
+        sys.modules["googleapiclient"] = real_googleapiclient
+        sys.modules["googleapiclient.discovery"] = real_discovery
+        try:
+            service = real_discovery.build("iam", "v1", http=http, static_discovery=True)
+        finally:
+            sys.modules.update(saved)
+
+        def build(api, version, **kwargs):
+            assert (api, version) == ("iam", "v1")
+            return service
+
+        discovery = mock_google_modules["googleapiclient.discovery"]
+        mock_google_modules["googleapiclient"].discovery = discovery
+        discovery.build.side_effect = build
+        return http
+    return install
