@@ -38,6 +38,9 @@ def _report(ids=None, lab="Lab A", list_sha=None):
         provider_key="aws",
         lab_name=lab,
         list_sha256=list_sha or REQ_LIST.sha256,
+        scope={"scope_id": "111122223333"},
+        started_at="2026-12-01T09:00:00Z",
+        finished_at="2026-12-01T10:00:00Z",
         results=[
             RequirementResult(
                 spec_id=i, title="t", platform="AWS", section_id="s", section_name="s",
@@ -196,6 +199,12 @@ def test_collect_run_files(tmp_path):
     assert got == [d / "a.json", d / "b.json", missing]
 
 
+@pytest.fixture(autouse=True)
+def _run_in_tmp(tmp_path, monkeypatch):
+    # A passing verify writes ./verify-output; keep it out of the checkout.
+    monkeypatch.chdir(tmp_path)
+
+
 def _cli_setup(tmp_path, *docs_keys):
     trusted = _trusted(tmp_path, ("Lab A", KEY))
     paths = [_write(tmp_path, d, name=f"run{i}.json", key=k) for i, (d, k) in enumerate(docs_keys)]
@@ -203,10 +212,12 @@ def _cli_setup(tmp_path, *docs_keys):
 
 
 def test_verify_valid_set_exits_zero(tmp_path, capsys):
-    trusted, paths = _cli_setup(tmp_path, (_doc(), KEY), (_doc(), KEY))
+    other = _doc()
+    other["metadata"]["scope"] = {"scope_id": "444455556666"}
+    trusted, paths = _cli_setup(tmp_path, (_doc(), KEY), (other, KEY))
     cli.main(["verify", *map(str, paths), "--trusted-keys", str(trusted)])
     out = capsys.readouterr().out.splitlines()
-    assert out == [f"VERIFIED {p} (Lab A)" for p in paths]
+    assert out == [f"VERIFIED {p} (Lab A)" for p in paths] + ["Roll-up written to: verify-output"]
 
 
 def test_verify_failure_exits_one(tmp_path, capsys):

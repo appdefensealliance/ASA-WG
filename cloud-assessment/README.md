@@ -241,8 +241,18 @@ usage: ada-cloud-audit [-h] [--provider {aws,azure,gcp}] [--profile PROFILE]
                        [--region REGION] [--output-dir OUTPUT_DIR]
                        [--lab-name LAB_NAME] [--app-name APP_NAME]
                        [--app-version APP_VERSION] [--company COMPANY]
-                       [--json-only] [--coverage] [--verbose]
+                       [--json-only] [--coverage] [--signing-key PATH]
+                       [--verbose]
 ```
+
+`--signing-key` is described under [Signing results](#signing-results). Two
+subcommands have their own options:
+
+- `ada-cloud-audit keygen --out-dir DIR [--name NAME]` creates a signing key
+  pair.
+- `ada-cloud-audit verify PATH... --trusted-keys FILE [--scope FILE]
+  [--out-dir DIR]` checks results files and combines them. Run either with
+  `-h` for details.
 
 ## Output
 
@@ -254,6 +264,23 @@ Each run produces:
 - `Cloud App and Config Developer Test Report.docx` -- developer-facing test
   report (unless `--json-only` is used)
 
+The file names are fixed, so give each run its own `--output-dir`; a second run
+into the same directory overwrites the first. A directory passed to
+`ada-cloud-audit verify` is read non-recursively (only the `*.json` files
+directly in it), so keep each run's results file where `verify` can reach it, for
+example by copying them into one directory under distinct names.
+
+The run metadata in the JSON records what was assessed and by whom:
+
+- `scope` -- the account, subscription or project assessed (its `scope_id`
+  identifies it);
+- `principal` -- the identity the tool ran as;
+- `started_at` and `finished_at` -- when the run began and ended (UTC);
+- `lab_name` -- from `--lab-name`;
+- `list_sha256` -- a hash of the requirement list the run used.
+
+A signed results file also has a `signature` field (see below).
+
 DOCX generation requires the report templates in
 `Submission Forms and Templates/Lab Templates/`.
 
@@ -261,7 +288,118 @@ DOCX reports are deprecated and will be removed in a later release.
 `assessment_results.json` is the tool's complete record of a run.
 
 The run stops without writing results if the packaged requirement list cannot
-be loaded or checked.
+be loaded or checked, or if the tool cannot identify the account, subscription
+or project it is running against.
+
+## Signing results
+
+A lab can sign each results file so that a reviewer can check it was not
+changed after the run. Signing uses an Ed25519 key pair.
+
+Create a key pair once:
+
+```bash
+ada-cloud-audit keygen --out-dir ./keys --name my-lab
+```
+
+This writes `my-lab.key` (private) and `my-lab.pub` (public) and prints the
+public key's fingerprint. **The private key stays with the lab.** Only the
+public key is given to the reviewer.
+
+Sign a run by passing the private key, or by setting `ADA_EVIDENCE_SIGNING_KEY`
+to its path:
+
+```bash
+ada-cloud-audit --signing-key ./keys/my-lab.key --output-dir ./results/account-1
+```
+
+The key is loaded before the tool contacts the cloud provider, so a bad key
+path stops the run at once. Without a key the tool still writes the results,
+but prints a warning that the file is unsigned and will fail `verify`.
+
+## Checking results files
+
+A reviewer checks results files with `verify`. It reads only the files and the
+trusted-keys file; it needs no cloud credentials and no cloud SDK.
+
+The trusted-keys file lists each lab's public key:
+
+```json
+{
+  "keys": [
+    {"lab_name": "Example Security Lab", "public_key": "<base64 of the raw 32-byte public key>"}
+  ]
+}
+```
+
+The `public_key` value is the base64 text in the lab's `.pub` file. One key may
+not be listed under two lab names.
+
+```bash
+ada-cloud-audit verify ./results/account-1 ./results/account-2/assessment_results.json \
+  --trusted-keys trusted_keys.json --out-dir ./verify-output
+```
+
+For each file it prints `VERIFIED <file> (<lab>)` or `FAILED <file>: <reason>`.
+The reasons are:
+
+- `unreadable` -- the file is missing, is not valid JSON, or repeats a key;
+- `unsupported format_version` -- the file is in a format this version of the
+  tool does not read;
+- `unsigned` -- the file has no signature;
+- `untrusted key` -- the signature is by a key that is not in the trusted-keys
+  file;
+- `invalid signature` -- the file was changed after signing, or the signature
+  is malformed;
+- `list mismatch` -- the run used a different requirement list from the one in
+  this version of the tool;
+- `requirement IDs differ` -- the results are missing requirements, or hold
+  extra or duplicate ones, compared with the list (the message names them).
+
+Exit codes: `0` if every file verified (and nothing is missing from the scope
+manifest), `1` if any file failed, a run could not be placed in the roll-up, or
+a manifest unit has no run, and `2` if `verify` could not start (for example a
+bad trusted-keys file, an unreadable manifest, or no results files found).
+
+### Roll-up
+
+When every file verifies, `verify` combines the runs and writes two files to
+`--out-dir` (default `./verify-output`), replacing any earlier ones:
+
+- `rollup.json` -- the runs, any files superseded by a later run, warnings, a
+  per-scope count of verdicts, and for every requirement its result in each
+  scope and an `overall` value;
+- `rollup.csv` -- one row per requirement and one column per scope
+  (`<provider>:<scope_id>`), for a spreadsheet.
+
+A requirement's `overall` is `retired` if the list retires it, otherwise `fail`
+if any scope failed, `incomplete` if any scope is inconclusive or manual, and
+`no_failures_found` if not. `NA` does not make a requirement incomplete.
+
+If two runs cover the same provider and scope, the one that finished last is
+used and the other is listed as superseded. Each run is attributed to the lab
+whose key signed it. `verify` warns when the run's own `lab_name` differs or is
+empty. If any file fails, no roll-up is written; if one from an earlier run is
+in `--out-dir`, `verify` warns that it was not updated.
+
+### Scope manifest
+
+With `--scope FILE`, `verify` also checks that every scope unit expected has a
+run. The manifest is a CSV file with a header row containing the columns
+`provider` (`aws`, `azure` or `gcp`) and `scope_id` (the account ID,
+subscription ID or project ID). Other columns are ignored, and values are
+trimmed.
+
+```csv
+provider,scope_id
+aws,111122223333
+azure,00000000-0000-0000-0000-000000000000
+gcp,my-gcp-project
+```
+
+A unit in the manifest with no run is printed as `MISSING <provider>:<scope_id>`,
+no roll-up is written, and the exit code is `1`. A run for a unit that is not in
+the manifest only produces a warning, which is also recorded in the roll-up.
 
 ## Running tests
 

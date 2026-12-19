@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
 import os
@@ -25,6 +26,8 @@ from ada_cloud_audit.requirements_list import PROVIDER_KEYS
 from ada_cloud_audit.runner import RunnerError, RunPlan, build_report, prepare_run, run_checks
 
 logger = logging.getLogger("ada_cloud_audit")
+
+ROLLUP_FILES = ("rollup.json", "rollup.csv")
 
 UNSIGNED_WARNING = (
     "WARNING: no signing key supplied; the results file is unsigned and will fail "
@@ -238,6 +241,12 @@ def keygen_main(argv: list[str]) -> None:
 
 def verify_main(argv: list[str]) -> None:
     """``ada-cloud-audit verify``: check a lab's results files. Needs no cloud access."""
+    from ada_cloud_audit.evidence.rollup import (
+        RollupError,
+        build_rollup,
+        check_manifest,
+        rollup_csv_rows,
+    )
     from ada_cloud_audit.evidence.verify import collect_run_files, verify_file
     from ada_cloud_audit.requirements_list import ListError, load_requirement_list
 
@@ -249,6 +258,16 @@ def verify_main(argv: list[str]) -> None:
     parser.add_argument("paths", nargs="+", metavar="PATH", help="Results files or directories of them")
     parser.add_argument(
         "--trusted-keys", required=True, help="JSON file listing the trusted labs' public keys"
+    )
+    parser.add_argument(
+        "--scope",
+        metavar="FILE",
+        help="Scope manifest (CSV with provider and scope_id columns): the units that must have a run",
+    )
+    parser.add_argument(
+        "--out-dir",
+        default="./verify-output",
+        help="Directory for rollup.json and rollup.csv (default: ./verify-output)",
     )
     args = parser.parse_args(argv)
     try:
@@ -267,8 +286,49 @@ def verify_main(argv: list[str]) -> None:
             print(f"VERIFIED {outcome.path} ({outcome.lab_name})")
         else:
             print(f"FAILED {outcome.path}: {outcome.reason}")
+    out_dir = Path(args.out_dir)
+
+    def stop(code: int, warnings: list[str] = ()) -> None:
+        for text in warnings:
+            print(f"WARNING: {text}", file=sys.stderr)
+        stale = [n for n in ROLLUP_FILES if (out_dir / n).exists()]
+        if stale:
+            print(
+                f"WARNING: {' and '.join(stale)} in {out_dir} are left over from an earlier "
+                f"run and were not updated",
+                file=sys.stderr,
+            )
+        sys.exit(code)
+
     if not all(o.ok for o in outcomes):
-        sys.exit(1)
+        stop(1)
+    try:
+        rollup = build_rollup(outcomes, req_list)
+    except RollupError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        stop(1)
+    if args.scope:
+        try:
+            missing, unexpected = check_manifest(rollup, Path(args.scope))
+        except RollupError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            stop(2)
+        rollup["warnings"].extend(
+            f"{unit} has a run but is not in the scope manifest" for unit in unexpected
+        )
+        if missing:
+            for unit in missing:
+                print(f"MISSING {unit}")
+            stop(1, rollup["warnings"])
+    for text in rollup["warnings"]:
+        print(f"WARNING: {text}", file=sys.stderr)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "rollup.json").write_text(
+        json.dumps(rollup, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    with open(out_dir / "rollup.csv", "w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows(rollup_csv_rows(rollup))
+    print(f"Roll-up written to: {out_dir}")
 
 
 # Subcommands are dispatched on the first argument; any other argument list
