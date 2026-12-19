@@ -276,7 +276,13 @@ def verify_main(argv: list[str]) -> None:
     except (SigningError, ListError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(2)
-    files = collect_run_files([Path(p) for p in args.paths])
+    skipped: list[Path] = []
+    unchecked: list[str] = []
+    files = collect_run_files([Path(p) for p in args.paths], skipped, unchecked)
+    for path in skipped:
+        print(f"SKIPPED {path}: roll-up file")
+    for text in unchecked:
+        print(f"WARNING: {text}", file=sys.stderr)
     if not files:
         print("ERROR: no run files found", file=sys.stderr)
         sys.exit(2)
@@ -322,6 +328,7 @@ def verify_main(argv: list[str]) -> None:
             stop(1, rollup["warnings"])
     for text in rollup["warnings"]:
         print(f"WARNING: {text}", file=sys.stderr)
+    rollup["warnings"][:0] = unchecked  # printed when the files were collected
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "rollup.json").write_text(
         json.dumps(rollup, indent=2, ensure_ascii=False), encoding="utf-8"

@@ -309,3 +309,74 @@ def test_verify_signature_with_unsigned_members_fails(tmp_path):
     path.write_text(json.dumps(doc))
     out = _check(tmp_path, path)
     assert (out.ok, out.reason) == (False, "invalid signature")
+
+
+def _runs_dir_with_subdirectories(tmp_path):
+    d = tmp_path / "runs"
+    (d / "acct2").mkdir(parents=True)
+    (d / "notes").mkdir()
+    (d / "old-verify").mkdir()
+    (d / "a.json").write_text("{}")
+    (d / "rollup.json").write_text("{}")
+    (d / "acct2" / "assessment_results.json").write_text("{}")
+    (d / "notes" / "readme.txt").write_text("x")
+    (d / "old-verify" / "rollup.json").write_text("{}")
+    return d
+
+
+def test_collect_run_files_notes_skipped_rollup_and_unchecked_subdirectory(tmp_path):
+    d = _runs_dir_with_subdirectories(tmp_path)
+    skipped, warnings = [], []
+    got = verify.collect_run_files([d], skipped, warnings)
+    assert got == [d / "a.json"]
+    assert skipped == [d / "rollup.json"]
+    assert warnings == [
+        f"{d / 'acct2'} contains .json files that were not checked; pass it as its own argument"
+    ]
+
+
+def test_collect_run_files_no_warning_for_subdirectory_also_given(tmp_path):
+    d = _runs_dir_with_subdirectories(tmp_path)
+    for extra in (d / "acct2", d / "acct2" / "assessment_results.json"):
+        warnings = []
+        verify.collect_run_files([d, extra], [], warnings)
+        assert warnings == []
+
+
+def test_verify_cli_warns_about_unchecked_subdirectory(tmp_path, capsys):
+    trusted = _trusted(tmp_path, ("Lab A", KEY))
+    d = tmp_path / "runs"
+    d.mkdir()
+    _write(d, _doc(), name="run.json")
+    (d / "rollup.json").write_text("{}")
+    other = _doc()
+    other["metadata"]["scope"] = {"scope_id": "444455556666"}
+    (d / "acct2").mkdir()
+    _write(d / "acct2", other, name="run.json")
+    cli.main(["verify", str(d), "--trusted-keys", str(trusted), "--out-dir", str(tmp_path / "o")])
+    captured = capsys.readouterr()
+    warning = (
+        f"WARNING: {d / 'acct2'} contains .json files that were not checked; "
+        "pass it as its own argument"
+    )
+    assert captured.err.splitlines().count(warning) == 1
+    assert captured.out.splitlines()[:2] == [
+        f"SKIPPED {d / 'rollup.json'}: roll-up file",
+        f"VERIFIED {d / 'run.json'} (Lab A)",
+    ]
+    written = json.loads((tmp_path / "o" / "rollup.json").read_text(encoding="utf-8"))
+    assert warning.removeprefix("WARNING: ") in written["warnings"]
+    assert [r["scope_id"] for r in written["runs"]] == ["111122223333"]
+
+
+def test_verify_cli_only_subdirectories_warns_then_errors(tmp_path, capsys):
+    trusted = _trusted(tmp_path, ("Lab A", KEY))
+    d = tmp_path / "runs"
+    (d / "acct1").mkdir(parents=True)
+    _write(d / "acct1", _doc(), name="run.json")
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["verify", str(d), "--trusted-keys", str(trusted)])
+    assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert f"WARNING: {d / 'acct1'} contains .json files that were not checked" in err
+    assert "ERROR: no run files found" in err

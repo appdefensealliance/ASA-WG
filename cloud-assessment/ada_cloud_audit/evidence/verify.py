@@ -37,28 +37,63 @@ def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
-def collect_run_files(paths: list[Path]) -> list[Path]:
+def _resolved(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except (OSError, RuntimeError):  # for example a symlink loop
+        return Path(os.path.abspath(path))
+
+
+def _json_files(directory: Path) -> list[Path]:
+    return sorted(p for p in directory.glob("*.json") if not p.is_dir())
+
+
+def collect_run_files(
+    paths: list[Path],
+    skipped: list[Path] | None = None,
+    warnings: list[str] | None = None,
+) -> list[Path]:
     """Expand directories to their sorted ``*.json`` files (not ``rollup.json``).
 
     Explicit files are kept as given, so a missing one is reported by
-    ``verify_file``. A file named twice is kept once.
+    ``verify_file``. A file named twice is kept once. Directories are not
+    searched recursively: ``skipped`` (if given) receives each directory's
+    ``rollup.json``, and ``warnings`` a message for each subdirectory whose
+    ``*.json`` files were not collected.
     """
     files: list[Path] = []
     seen: set[Path] = set()
+    directories: list[Path] = []
     for path in paths:
         path = Path(path)
         if path.is_dir():
-            found = sorted(p for p in path.glob("*.json") if p.name != ROLLUP_NAME and not p.is_dir())
+            directories.append(path)
+            found = []
+            for item in _json_files(path):
+                if item.name != ROLLUP_NAME:
+                    found.append(item)
+                elif skipped is not None and item not in skipped:
+                    skipped.append(item)
         else:
             found = [path]
         for item in found:
-            try:
-                resolved = item.resolve()
-            except (OSError, RuntimeError):  # for example a symlink loop
-                resolved = Path(os.path.abspath(item))
+            resolved = _resolved(item)
             if resolved not in seen:
                 seen.add(resolved)
                 files.append(item)
+    if warnings is not None:
+        for directory in directories:
+            for sub in sorted(directory.glob("*/")):
+                unchecked = [
+                    p for p in _json_files(sub)
+                    if p.name != ROLLUP_NAME and _resolved(p) not in seen
+                ]
+                message = (
+                    f"{sub} contains .json files that were not checked; "
+                    "pass it as its own argument"
+                )
+                if unchecked and message not in warnings:
+                    warnings.append(message)
     return files
 
 
