@@ -14,6 +14,7 @@ from ada_cloud_audit.evidence.signing import (
     generate_keypair,
     load_signing_key,
     load_trusted_keys,
+    redact_key_content,
 )
 from ada_cloud_audit.identity import IdentityError, identify
 from ada_cloud_audit.models import AssessmentReport, Provider, Status, Verdict, overall_value
@@ -31,8 +32,25 @@ UNSIGNED_WARNING = (
 )
 
 
+class ArgumentParser(argparse.ArgumentParser):
+    """An argument parser whose error messages never repeat key content.
+
+    argparse quotes the arguments it rejects, and an unquoted
+    ``--signing-key=$(cat lab.key)`` splits the key into several arguments.
+    """
+
+    _args: list[str] = []
+
+    def parse_known_args(self, args=None, namespace=None):
+        self._args = list(sys.argv[1:] if args is None else args)
+        return super().parse_known_args(args, namespace)
+
+    def error(self, message: str):
+        super().error(redact_key_content(message, self._args))
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
+    parser = ArgumentParser(
         prog="ada-cloud-audit",
         description="ADA Cloud App and Config assessment automation tool. "
         "Runs security checks against a cloud tenant and generates compliance reports.",
@@ -215,7 +233,7 @@ def run_assessment(args: argparse.Namespace, plan: RunPlan) -> AssessmentReport:
 
 def keygen_main(argv: list[str]) -> None:
     """``ada-cloud-audit keygen``: write a lab's signing key pair."""
-    parser = argparse.ArgumentParser(
+    parser = ArgumentParser(
         prog="ada-cloud-audit keygen",
         description="Generate an Ed25519 key pair for signing results files. "
         "Keep the .key file private; the .pub file goes in the verifier's trusted keys.",
@@ -247,7 +265,7 @@ def verify_main(argv: list[str]) -> None:
     from ada_cloud_audit.evidence.verify import collect_run_files, verify_file
     from ada_cloud_audit.requirements_list import ListError, load_requirement_list
 
-    parser = argparse.ArgumentParser(
+    parser = ArgumentParser(
         prog="ada-cloud-audit verify",
         description="Check results files: signature, requirement list and requirement IDs. "
         "Exits 1 if any file fails.",

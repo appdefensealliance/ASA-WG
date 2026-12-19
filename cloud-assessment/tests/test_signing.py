@@ -377,10 +377,36 @@ def _key_setting(key, form):
         "pem_one_line": " ".join(pem.split()),
         "body": body[0],
         "body_newline": body[0] + "\n",
+        # docker --env-file keeps quotes; a BOM or a NAME= prefix comes from
+        # copying a line out of a file.
+        "body_double_quoted": f'"{body[0]}"',
+        "body_single_quoted": f"'{body[0]}'",
+        "body_bom": "\ufeff" + body[0],
+        "body_name_prefix": f"ADA_EVIDENCE_SIGNING_KEY={body[0]}",
     }[form]
 
 
-@pytest.mark.parametrize("form", ["pem", "pem_crlf", "pem_one_line", "body", "body_newline"])
+def key_fragments(key) -> list[str]:
+    """Text that must never be printed: the PEM lines, the raw key, and any
+    12 characters of the base64 body past the prefix every Ed25519 key shares."""
+    pem = _pem(key).decode()
+    raw = key.private_bytes(
+        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
+    )
+    body = next(line for line in pem.splitlines() if not line.startswith("-----"))
+    fragments = [line for line in pem.splitlines() if line]
+    fragments += ["PRIVATE KEY", base64.b64encode(raw).decode(), raw.hex()]
+    fragments += [body[i:i + 12] for i in range(21, len(body) - 11)]
+    return fragments
+
+
+KEY_CONTENT_FORMS = [
+    "pem", "pem_crlf", "pem_one_line", "body", "body_newline",
+    "body_double_quoted", "body_single_quoted", "body_bom", "body_name_prefix",
+]
+
+
+@pytest.mark.parametrize("form", KEY_CONTENT_FORMS)
 @pytest.mark.parametrize("source", ["--signing-key", "ADA_EVIDENCE_SIGNING_KEY"])
 def test_key_content_in_setting_refused_without_echo(
     tmp_path, monkeypatch, capsys, caplog, source, form
@@ -407,18 +433,12 @@ def test_key_content_in_setting_refused_without_echo(
     ) in captured.err
     assert calls == []
     assert not out.exists()
-    pem = _pem(key).decode()
-    raw = key.private_bytes(
-        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
-    )
-    forbidden = [line for line in pem.splitlines() if line]
-    forbidden += ["PRIVATE KEY", base64.b64encode(raw).decode(), raw.hex()]
     for text in (captured.out, captured.err, caplog.text):
-        for needle in forbidden:
+        for needle in key_fragments(key):
             assert needle not in text
 
 
-@pytest.mark.parametrize("form", ["pem", "pem_one_line", "body"])
+@pytest.mark.parametrize("form", KEY_CONTENT_FORMS)
 def test_load_private_key_refuses_key_content_without_echo(form):
     key = Ed25519PrivateKey.generate()
     value = _key_setting(key, form)
@@ -426,8 +446,8 @@ def test_load_private_key_refuses_key_content_without_echo(form):
         load_private_key(value)
     message = str(e.value)
     assert "looks like key content, not a file path" in message
-    for line in _pem(key).decode().splitlines():
-        assert line not in message
+    for needle in key_fragments(key):
+        assert needle not in message
 
 
 def test_signing_key_help_says_path(capsys):

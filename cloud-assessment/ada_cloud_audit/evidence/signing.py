@@ -17,6 +17,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -33,6 +34,10 @@ SIGNATURE_MEMBERS = frozenset({"algorithm", "key_fingerprint", "value"})
 # How an Ed25519 PKCS8 private key starts in base64 (RFC 8410 version 1, and
 # version 2, which also carries the public key).
 _KEY_CONTENT_PREFIXES = ("MC4CAQAwBQYDK2Vw", "MFECAQEwBQYDK2Vw")
+
+REDACTED = "[redacted: looks like key content]"
+# A run of base64 long enough to be a line of any PEM body.
+_BASE64_RUN = re.compile(r"[A-Za-z0-9+/=]{40,}")
 
 
 class SigningError(Exception):
@@ -77,13 +82,45 @@ def _public_raw(key: Ed25519PrivateKey) -> bytes:
 
 
 def looks_like_key_content(value: str) -> bool:
-    """True if a signing key setting holds the key itself rather than a path to it."""
+    """True if a signing key setting holds the key itself rather than a path to it.
+
+    The base64 prefixes are matched anywhere, so quotes, a byte order mark or
+    a ``NAME=`` in front of the key don't hide it; no real path contains them.
+    """
     return (
         "\n" in value
         or "\r" in value
         or "-----BEGIN" in value
-        or value.strip().startswith(_KEY_CONTENT_PREFIXES)
+        or any(prefix in value for prefix in _KEY_CONTENT_PREFIXES)
     )
+
+
+def _may_be_key_part(arg: str) -> bool:
+    """True for an argument that is, or may be a piece of, a private key."""
+    return (
+        looks_like_key_content(arg)
+        or "PRIVATE" in arg
+        or "-----" in arg  # PEM armour, split off by the shell
+        or _BASE64_RUN.search(arg) is not None
+    )
+
+
+def redact_key_content(text: str, args: list[str]) -> str:
+    """``text`` (an error message quoting ``args``) with any key content replaced.
+
+    Each argument that may be part of a key is replaced, as given and as
+    ``repr`` quotes it, by ``REDACTED``; if the result still looks like key
+    content, the whole text is.
+    """
+    suspect = {str(a) for a in args if a and _may_be_key_part(str(a))}
+    forms = suspect | {repr(a)[1:-1] for a in suspect}
+    for form in sorted(forms, key=len, reverse=True):
+        text = text.replace(form, REDACTED)
+    marker = re.escape(REDACTED)
+    text = re.sub(rf"{marker}(?:\s+{marker})+", REDACTED, text)
+    if "PRIVATE KEY" in text or looks_like_key_content(text):
+        return REDACTED
+    return text
 
 
 def _key_content_error(setting: str) -> SigningError:

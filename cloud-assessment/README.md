@@ -319,7 +319,7 @@ ada-cloud-audit --signing-key ./keys/my-lab.key --output-dir ./results/account-1
 ```
 
 Both settings take a path, never the key itself. A value that looks like key
-content (it contains a line break or `-----BEGIN`, or starts like a base64
+content (it contains a line break, `-----BEGIN` or the start of a base64
 Ed25519 private key) is refused without being printed, so a key held in a CI
 variable does not end up in the job log; write it to a file readable only by the
 job and pass that file's path.
@@ -328,6 +328,9 @@ The key is loaded before the tool contacts the cloud provider, so a bad key
 path stops the run at once. Without a key the tool still writes the results,
 but prints a warning, before the run and again after the results file is
 written, that the file is unsigned and will fail `verify`.
+
+Text in the results that has no UTF-8 form (for example a lone surrogate in a
+cloud API's answer) is written, and signed, as `?`.
 
 ## Checking results files
 

@@ -140,3 +140,55 @@ def test_json_has_scope_principal_and_times(tmp_path, monkeypatch):
     for key in ("started_at", "finished_at"):
         assert meta[key].endswith("+00:00") and "." not in meta[key]
     assert meta["started_at"] <= meta["finished_at"]
+
+
+REDACTED = "[redacted: looks like key content]"
+
+# What a shell passes for an unquoted $(cat lab.key): the PEM split at whitespace.
+# Each entry builds argv from those words; True if argparse would quote them.
+KEY_IN_ARGUMENTS = {
+    "signing-key-equals-unquoted": (lambda w: ["--signing-key=" + w[0], *w[1:]], True),
+    "signing-key-space-unquoted": (lambda w: ["--signing-key", *w], False),
+    "ambiguous-option-prefix": (lambda w: ["--s=" + w[3]], True),
+    "invalid-choice": (lambda w: ["--provider", w[3]], True),
+    "invalid-choice-quoted-pem": (
+        lambda w: ["--provider", f"{' '.join(w[:3])}\n{w[3]}\n{' '.join(w[4:])}\n"], True
+    ),
+    "keygen": (lambda w: ["keygen", "--out-dir", "keys", "--name=" + w[0], *w[1:]], True),
+    "verify": (
+        lambda w: ["verify", "x.json", "--trusted-keys", "t.json", "--scope=" + w[0], *w[1:]],
+        True,
+    ),
+}
+
+
+@pytest.mark.parametrize("case", KEY_IN_ARGUMENTS)
+def test_argument_errors_never_echo_key_content(tmp_path, monkeypatch, capsys, case):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    from tests.test_signing import _pem, key_fragments
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli, "run_assessment", lambda *a: pytest.fail("the run started"))
+    key = Ed25519PrivateKey.generate()
+    make_argv, quoted = KEY_IN_ARGUMENTS[case]
+    with pytest.raises(SystemExit) as e:
+        cli.main(make_argv(_pem(key).decode().split()))
+    assert e.value.code == 2
+    captured = capsys.readouterr()
+    assert "error: " in captured.err
+    if quoted:
+        assert REDACTED in captured.err
+    for text in (captured.out, captured.err):
+        for needle in key_fragments(key):
+            assert needle not in text
+    assert not (tmp_path / "keys").exists()
+
+
+def test_argument_errors_still_name_ordinary_arguments(capsys):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--provider", "oracle", "--bogus", "x"])
+    assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "unrecognized arguments: --bogus x" in err or "invalid choice: 'oracle'" in err
+    assert REDACTED not in err
