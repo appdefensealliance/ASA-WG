@@ -70,9 +70,12 @@ def _check(tmp_path, path, key=KEY):
 
 
 def test_verify_valid_file(tmp_path):
+    from ada_cloud_audit.evidence.signing import fingerprint
+
     out = _check(tmp_path, _write(tmp_path, _doc()))
     assert out.ok and out.reason is None
     assert out.lab_name == "Lab A"
+    assert out.key_fingerprint == fingerprint(_public_raw(KEY))
     assert out.doc["metadata"]["lab_name"] == "Lab A"
 
 

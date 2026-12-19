@@ -26,7 +26,7 @@ GCP_ACTIVE = [r.id for r in REQ_LIST.for_provider("gcp") if r.status == "active"
 
 
 def _doc(provider="aws", scope="111", finished="2026-12-01T10:00:00+00:00", lab="Lab A",
-         verdicts=None, manual=(), drop_scope=False, drop_finished=False):
+         verdicts=None, manual=(), drop_scope=False, drop_finished=False, tool_version=None):
     verdicts = verdicts or {}
     results = []
     for r in REQ_LIST.for_provider(provider):
@@ -43,11 +43,13 @@ def _doc(provider="aws", scope="111", finished="2026-12-01T10:00:00+00:00", lab=
         del metadata["scope"]
     if drop_finished:
         del metadata["finished_at"]
+    if tool_version is not None:
+        metadata["tool_version"] = tool_version
     return {"format_version": 2, "metadata": metadata, "results": results}
 
 
-def _outcome(name="a.json", doc=None, lab="Lab A", **kwargs):
-    return FileOutcome(Path(name), True, None, doc or _doc(**kwargs), lab)
+def _outcome(name="a.json", doc=None, lab="Lab A", key_fingerprint="sha256:aa", **kwargs):
+    return FileOutcome(Path(name), True, None, doc or _doc(**kwargs), lab, key_fingerprint)
 
 
 def _by_id(rollup):
@@ -103,9 +105,30 @@ def test_rollup_superseded_latest_wins():
     new = _outcome("new.json", scope="A", finished="2026-12-02T10:00:00+00:00")
     rollup = build_rollup([new, old], REQ_LIST)
     assert [r["file"] for r in rollup["runs"]] == ["new.json"]
-    assert rollup["superseded"] == [{"file": "old.json", "superseded_by": "new.json"}]
+    assert [(e["file"], e["superseded_by"]) for e in rollup["superseded"]] == [
+        ("old.json", "new.json")]
     assert _by_id(rollup)[("aws", AWS_ACTIVE[0])]["overall"] == "no_failures_found"
     assert len(rollup["scope_counts"]) == 1
+
+
+def test_rollup_records_each_runs_tool_version_and_signing_key():
+    # The top-level tool_version is the verifier's; each run says which
+    # version produced it and which key signed it.
+    old = _outcome("old.json", scope="A", finished="2026-12-01T10:00:00+00:00",
+                   tool_version="0.1.0", key_fingerprint="sha256:11")
+    new = _outcome("new.json", scope="A", finished="2026-12-02T10:00:00+00:00",
+                   tool_version="0.2.0", key_fingerprint="sha256:22")
+    bare = _outcome("bare.json", scope="B", key_fingerprint="sha256:33")
+    rollup = build_rollup([old, new, bare], REQ_LIST)
+    runs = {r["file"]: r for r in rollup["runs"]}
+    assert (runs["new.json"]["tool_version"], runs["new.json"]["key_fingerprint"]) == (
+        "0.2.0", "sha256:22")
+    assert (runs["bare.json"]["tool_version"], runs["bare.json"]["key_fingerprint"]) == (
+        None, "sha256:33")
+    assert rollup["superseded"] == [{
+        "file": "old.json", "superseded_by": "new.json",
+        "tool_version": "0.1.0", "key_fingerprint": "sha256:11",
+    }]
 
 
 def test_rollup_superseded_compares_instants_not_strings():
@@ -120,7 +143,8 @@ def test_rollup_equal_finished_at_keeps_later_file_and_warns():
     b = _outcome("b.json", scope="A")
     rollup = build_rollup([a, b], REQ_LIST)
     assert [r["file"] for r in rollup["runs"]] == ["b.json"]
-    assert rollup["superseded"] == [{"file": "a.json", "superseded_by": "b.json"}]
+    assert [(e["file"], e["superseded_by"]) for e in rollup["superseded"]] == [
+        ("a.json", "b.json")]
     assert any("a.json" in w and "b.json" in w for w in rollup["warnings"])
 
 
@@ -243,6 +267,17 @@ def test_rollup_cli_writes_json_and_csv(tmp_path, capsys):
     with open(out / "rollup.csv", encoding="utf-8", newline="") as f:
         rows = list(csv.reader(f))
     assert rows[0] == ["provider", "id", "title", "overall", "aws:A", "aws:B"]
+
+
+def test_rollup_cli_runs_carry_tool_version_and_key_fingerprint(tmp_path):
+    from ada_cloud_audit.evidence.signing import fingerprint
+    from tests.test_verify import _public_raw
+
+    argv, out = _cli(tmp_path, [_doc(scope="A", tool_version="0.1.9")])
+    assert _run(argv) == 0
+    run = json.loads((out / "rollup.json").read_text(encoding="utf-8"))["runs"][0]
+    assert run["tool_version"] == "0.1.9"
+    assert run["key_fingerprint"] == fingerprint(_public_raw(KEY))
 
 
 def test_rollup_cli_default_out_dir(tmp_path, monkeypatch):

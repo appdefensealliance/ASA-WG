@@ -25,6 +25,7 @@ class FileOutcome:
     reason: str | None
     doc: dict | None
     lab_name: str | None
+    key_fingerprint: str | None = None  # of the trusted key that signed the file
 
 
 def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
@@ -168,4 +169,7 @@ def verify_file(
     difference = _id_difference(doc, metadata, req_list)
     if difference:
         return _fail(path, difference, doc)
-    return FileOutcome(path=path, ok=True, reason=None, doc=doc, lab_name=key.lab_name)
+    return FileOutcome(
+        path=path, ok=True, reason=None, doc=doc, lab_name=key.lab_name,
+        key_fingerprint=key.fingerprint,
+    )

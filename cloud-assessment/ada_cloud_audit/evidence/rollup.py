@@ -63,6 +63,9 @@ class _Run:
         self.cells = dict(_cell(outcome.path, e) for e in doc["results"])
         self.lab_name = outcome.lab_name
         self.run_lab = metadata.get("lab_name")
+        tool_version = metadata.get("tool_version")
+        self.tool_version = tool_version if isinstance(tool_version, str) else None
+        self.key_fingerprint = outcome.key_fingerprint
 
 
 def build_rollup(outcomes: list[FileOutcome], req_list: RequirementList) -> dict:
@@ -95,7 +98,12 @@ def build_rollup(outcomes: list[FileOutcome], req_list: RequirementList) -> dict
         for run in group:
             if run is winner:
                 continue
-            superseded.append({"file": run.file, "superseded_by": winner.file})
+            superseded.append({
+                "file": run.file,
+                "superseded_by": winner.file,
+                "tool_version": run.tool_version,
+                "key_fingerprint": run.key_fingerprint,
+            })
             if run.moment == winner.moment:
                 warnings.append(
                     f"{run.file} and {winner.file} both finished at {winner.finished_at} for "
@@ -147,6 +155,8 @@ def build_rollup(outcomes: list[FileOutcome], req_list: RequirementList) -> dict
                 "scope_id": r.scope_id,
                 "lab_name": r.lab_name,
                 "finished_at": r.finished_at,
+                "tool_version": r.tool_version,
+                "key_fingerprint": r.key_fingerprint,
             }
             for r in kept
         ],
