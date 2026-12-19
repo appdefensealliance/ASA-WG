@@ -97,10 +97,13 @@ def write_json_report(
     """Write the assessment report as a JSON file, signed if a key is given.
 
     The document is round-tripped through JSON first, so values JSON can't
-    encode natively (datetimes) are signed in the form they are written.
-    Without a key, ``signature`` is ``null``.
+    encode natively (datetimes) are signed in the form they are written, and
+    text with no UTF-8 form (a lone surrogate) is written and signed as "?"
+    instead of failing the run at the end. Without a key, ``signature`` is
+    ``null``.
     """
-    doc = json.loads(json.dumps(report_to_dict(report), default=str))
+    text = json.dumps(report_to_dict(report), default=str, ensure_ascii=False)
+    doc = json.loads(text.encode("utf-8", "replace"))
     if signing_key is None:
         doc["signature"] = None
     else:

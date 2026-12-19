@@ -475,3 +475,17 @@ def test_unsigned_warning_repeated_after_report_written(tmp_path, monkeypatch):
     written = lines.index(f"JSON report written to: {out / 'assessment_results.json'}")
     assert lines[:written].count(UNSIGNED_WARNING) == 1
     assert lines[written + 1:].count(UNSIGNED_WARNING) == 1
+
+
+def test_lone_surrogate_in_report_still_writes_a_signed_file(tmp_path):
+    # Text with no UTF-8 form (here from a cloud API's answer) must not lose
+    # the run at the very end: it is written, and signed, with "?" in its place.
+    key = Ed25519PrivateKey.generate()
+    report = _report()
+    report.results[1].evidence = "Root keys exist \ud800"
+    report.results[1].details = {"name\udc80": "value\udfff"}
+    path = _signed_file(tmp_path, key, report)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["results"][1]["evidence"] == "Root keys exist ?"
+    assert doc["results"][1]["details"] == {"name?": "value?"}
+    assert verify_signature(doc, _trusted(tmp_path, ("Test Lab", key))).lab_name == "Test Lab"
