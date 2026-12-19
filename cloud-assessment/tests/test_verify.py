@@ -252,3 +252,39 @@ def test_verify_needs_no_credentials(tmp_path, monkeypatch, capsys):
     trusted, paths = _cli_setup(tmp_path, (_doc(), KEY))
     cli.main(["verify", str(paths[0]), "--trusted-keys", str(trusted)])
     assert capsys.readouterr().out.startswith("VERIFIED ")
+
+
+@pytest.mark.parametrize("spec_id", ["1.²", "9" * 5000])
+def test_verify_unusual_extra_id_does_not_crash(tmp_path, spec_id):
+    out = _check(tmp_path, _write(tmp_path, _doc(ids=_ids() + [spec_id])))
+    assert out.ok is False and out.reason.startswith("requirement IDs differ")
+
+
+def _symlink(link, target):
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks not supported")
+
+
+def test_verify_symlink_loop_is_unreadable(tmp_path, capsys):
+    trusted = _trusted(tmp_path, ("Lab A", KEY))
+    loop = tmp_path / "loop.json"
+    _symlink(loop, loop)
+    good = _write(tmp_path, _doc())
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["verify", str(loop), str(good), "--trusted-keys", str(trusted)])
+    assert exc.value.code == 1
+    assert capsys.readouterr().out.splitlines() == [
+        f"FAILED {loop}: unreadable",
+        f"VERIFIED {good} (Lab A)",
+    ]
+
+
+def test_verify_dangling_symlink_in_directory_is_unreadable(tmp_path):
+    d = tmp_path / "runs"
+    d.mkdir()
+    _symlink(d / "x.json", tmp_path / "nowhere.json")
+    files = verify.collect_run_files([d])
+    assert files == [d / "x.json"]
+    assert _check(tmp_path, files[0]).reason == "unreadable"

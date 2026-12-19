@@ -6,6 +6,7 @@ Needs no cloud credentials and imports no provider SDK.
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -47,11 +48,14 @@ def collect_run_files(paths: list[Path]) -> list[Path]:
     for path in paths:
         path = Path(path)
         if path.is_dir():
-            found = sorted(p for p in path.glob("*.json") if p.name != ROLLUP_NAME and p.is_file())
+            found = sorted(p for p in path.glob("*.json") if p.name != ROLLUP_NAME and not p.is_dir())
         else:
             found = [path]
         for item in found:
-            resolved = item.resolve()
+            try:
+                resolved = item.resolve()
+            except (OSError, RuntimeError):  # for example a symlink loop
+                resolved = Path(os.path.abspath(item))
             if resolved not in seen:
                 seen.add(resolved)
                 files.append(item)
@@ -73,9 +77,11 @@ def _read(path: Path) -> dict | None:
 
 
 def _id_sort_key(spec_id: str) -> tuple:
+    # Numeric order without int(): isdigit() admits characters int() rejects,
+    # and int() refuses very long digit strings.
     parts = spec_id.split(".")
-    if all(p.isdigit() for p in parts):
-        return (0, tuple(int(p) for p in parts), spec_id)
+    if all(p.isascii() and p.isdecimal() for p in parts):
+        return (0, tuple((len(p.lstrip("0")), p.lstrip("0")) for p in parts), spec_id)
     return (1, (), spec_id)
 
 
